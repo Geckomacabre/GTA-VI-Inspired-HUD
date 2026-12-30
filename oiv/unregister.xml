@@ -13,9 +13,15 @@
         <add xpath="/SMandatoryPacksData/Paths[not(Item[.='dlcpacks:/vihudfonts/'])] | /SMandatoryPacksData/ViHudScratch" append="Last">
           <Item>dlcpacks:/vihudfonts/</Item>
         </add>
+        <add xpath="/SMandatoryPacksData/Paths[not(Item[.='dlcpacks:/vihudweapons/'])] | /SMandatoryPacksData/ViHudScratch" append="Last">
+          <Item>dlcpacks:/vihudweapons/</Item>
+        </add>
+        <!-- MORE ADDS -->
         <remove xpath="/SMandatoryPacksData/ViHudScratch" />
         <remove xpath="/SMandatoryPacksData/Paths/Item[.='dlcpacks:/vihud/']" />
         <remove xpath="/SMandatoryPacksData/Paths/Item[.='dlcpacks:/vihudanims/']" />
         <remove xpath="/SMandatoryPacksData/Paths/Item[.='dlcpacks:/vihudfonts/']" />
+        <remove xpath="/SMandatoryPacksData/Paths/Item[.='dlcpacks:/vihudweapons/']" />
+        <!-- MORE PACKS -->
       </xml>
     </archive>

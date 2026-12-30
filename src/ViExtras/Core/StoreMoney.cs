@@ -39,7 +39,7 @@ namespace ViExtras
             if (!On || !GameReady.Now) return;
             try
             {
-                int now = Environment.TickCount;
+                int now = RealTime.Tick;
                 if (unchecked(now - _checkAt) >= CheckMs)
                 {
                     _checkAt = now;

@@ -8,3 +8,5 @@ honor_pop_down_bad 120.00 92.00 16.95 16.24 86.11 59.52
 honor_pop_down_terrible 120.00 92.00 16.95 16.24 86.11 59.52
 honor_pop_up_good 120.00 92.00 16.95 16.24 86.11 59.52
 honor_pop_up_terrible 120.00 92.00 16.95 16.24 86.11 59.52
+honor_pop_sign_up 120.00 92.00 16.95 16.24 86.11 59.52
+honor_pop_sign_down 120.00 92.00 16.95 16.24 86.11 59.52

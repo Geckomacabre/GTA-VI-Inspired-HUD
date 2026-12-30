@@ -18,15 +18,25 @@ namespace ViExtras.NpcMemory
 
         // ---- general --------------------------------------------------------------
         public static bool Enabled, Debug, DuringMissions, NpcSpeech, PlayerSpeech;
+        public static bool NoFightsOnDuty;   // N24
+        public static bool TurnedOnUsIsSelfDefence;   // N49
         public static Keys StandingKey;
 
         // ---- Config.Interact --------------------------------------------------------
-        public static bool Interact, Cops, ReportHonor, YieldToConversations;
+        public static bool Interact, Cops, ReportHonor, YieldToConversations, HoldAim, ShowWithGunOut, PromptOnPerson;
         public static Keys GreetKey, AntagonizeKey;
         public static int PadGreet, PadAntagonize;
-        public static float Range, Cone;
+        public static float Range, Cone, FacingCone;
         public static int ScanMs, PlayerCooldownMs, PedCooldownMs, ReactDelayMs, StageResetMs, HideGreetAfterAntagonizeMs;
         public static int DefuseInFightChance, GangWeaponChance, CopObstructionStars, HonorStreakCount, HonorStreakWindowMs;
+
+        public static bool SteadyFocusAim, DefuseWhenAngry, PlayerLinesTheyHave, FocusPastProps, TalkToScriptPeds, TalkFromVehicle;
+        public static float VehicleTalkSpeed;
+        // beta 11 (beta 9 and 10 reports)
+        public static bool KeepSpeechRetries, TalkDuringSearch, UnarmedFocusOnly;
+        public static bool TalkWhileWanted, DefuseInFights, TalkWhileRunning, FistsUpIsNoFight, AntagonizeEndsInFight, PlayerLinesVary;
+        public static float ApproachRange;
+        public static int AssaultMinDamage;
 
         // ---- Config.Ambient ---------------------------------------------------------
         public static int AmbientScanMs;
@@ -58,11 +68,18 @@ namespace ViExtras.NpcMemory
             Enabled = Config.Get(S, "Enabled", true);
             Debug = Config.Get(S, "Debug", false);
             DuringMissions = Config.Get(S, "DuringMissions", false);
+            NoFightsOnDuty = Config.Get(S, "NoFightsOnLspdfrDuty", true);
             NpcSpeech = Config.Get(S, "NpcSpeech", true);
             PlayerSpeech = Config.Get(S, "PlayerSpeech", true);
             StandingKey = Config.Get(S, "StandingKey", Keys.None);
 
             Interact = Config.Get(S, "Interact", true);
+            // 3.0 (bug_2026-12-03_greet_needs_aim): the prompt comes up when you walk up to someone and look at them,
+            // as GTA VI does; holding aim to bring it up (RDR2's focus) is the option, no longer the default
+            HoldAim = Config.Get(S, "HoldAim", true);
+            PromptOnPerson = Config.Get(S, "PromptOnPerson", false);
+            // with a gun in hand the prompt waits (holster to greet), so the pad's B still reloads in a fight
+            ShowWithGunOut = Config.Get(S, "ShowWithGunOut", false);
             // um_memory's own prompt was G / H; GTA6Hud has both in single player.
             GreetKey = Config.Get(S, "GreetKey", Keys.Y);
             AntagonizeKey = Config.Get(S, "AntagonizeKey", Keys.U);
@@ -70,6 +87,8 @@ namespace ViExtras.NpcMemory
             PadAntagonize = Config.Get(S, "PadAntagonize", 194);
             Range = Config.Get(S, "Range", 3.5f);
             Cone = Config.Get(S, "Cone", 30f);
+            // degrees either side of the way you face (0 = any): you must be facing them, not only the camera
+            FacingCone = Config.Get(S, "FacingCone", 90f);
             ScanMs = Config.Get(S, "ScanMs", 150);
             PlayerCooldownMs = Config.Get(S, "PlayerCooldownMs", 1500);
             PedCooldownMs = Config.Get(S, "PedCooldownMs", 3500);
@@ -84,6 +103,35 @@ namespace ViExtras.NpcMemory
             HonorStreakCount = Config.Get(S, "HonorStreakCount", 3);
             HonorStreakWindowMs = Config.Get(S, "HonorStreakWindowMs", 60000);
             YieldToConversations = Config.Get(S, "YieldToGta6HudConversations", true);
+
+            SteadyFocusAim = Config.Get(S, "SteadyFocusAim", true);
+            // Chill: someone angry with you could only be antagonized again (focus put your fists up on them)
+            DefuseWhenAngry = Config.Get(S, "DefuseWhenAngry", true);
+            // Chill: Franklin said nothing (his voice has no GENERIC_INSULT_HIGH; nobody's has GENERIC_HOWS_IT_GOING)
+            PlayerLinesTheyHave = Config.Get(S, "PlayerLinesTheyHave", true);
+            // Chill: some people never got the prompt (a table or bench in the way, or the nearest one hidden)
+            FocusPastProps = Config.Get(S, "FocusPastProps", true);
+            TalkToScriptPeds = Config.Get(S, "TalkToScriptPeds", false);
+            TalkFromVehicle = Config.Get(S, "TalkFromVehicle", false);
+            VehicleTalkSpeed = Config.Get(S, "VehicleTalkSpeed", 1.5f);
+            // beta 11. No chatting with stars up (Defuse on someone coming at you and Intimidate on the witness stay)
+            TalkWhileWanted = Config.Get(S, "TalkWhileWanted", false);
+            // someone fighting you is found from further off and to the side, and can be talked down the moment they swing
+            DefuseInFights = Config.Get(S, "DefuseInFights", true);
+            // running up to someone with aim held: your fists stay down on the way (ApproachRange metres ahead)
+            TalkWhileRunning = Config.Get(S, "TalkWhileRunning", true);
+            ApproachRange = Config.Get(S, "ApproachRange", 12f);
+            // the game's fists-up stance on its own no longer counts as a fist fight (it hid the prompt for the next presses of aim)
+            FistsUpIsNoFight = Config.Get(S, "FistsUpIsNoFight", true);
+            // keep antagonizing and ordinary people square up, then fight; the timid still run
+            AntagonizeEndsInFight = Config.Get(S, "AntagonizeEndsInFight", true);
+            // never the same greeting or insult twice running, and a line this voice doesn't have is left out
+            TalkDuringSearch = Config.Get(S, "TalkDuringSearch", true);
+            UnarmedFocusOnly = Config.Get(S, "UnarmedFocusOnly", true);
+            KeepSpeechRetries = Config.Get(S, "KeepSpeechRetries", true);
+            PlayerLinesVary = Config.Get(S, "PlayerLinesVary", true);
+            // a hit must take this much health (or knock them down) to be an assault; 0: any hurt counts
+            AssaultMinDamage = Config.Get(S, "AssaultMinDamage", 8);
 
             AmbientScanMs = Config.Get(S, "AmbientScanMs", 500);
             Follow = Config.Get(S, "Follow", true);
@@ -161,6 +209,7 @@ namespace ViExtras.NpcMemory
             BodyNearPlayerRange = Config.Get(S, "BodyNearPlayerRange", 80f);
             Gossip = Config.Get(S, "Gossip", true);
             GossipStars = Config.Get(S, "GossipStars", 1);
+            TurnedOnUsIsSelfDefence = Config.Get(S, "TurnedOnUsIsSelfDefence", true);
 
             foreach (KeyValuePair<string, Crime> c in Crimes)
                 c.Value.Stars = Config.Get(S, Pascal(c.Key) + "Stars", c.Value.Stars);
@@ -326,6 +375,27 @@ namespace ViExtras.NpcMemory
             new[] { "GENERIC_INSULT_MED", "GENERIC_CURSE_MED" },
             new[] { "GENERIC_INSULT_HIGH", "GENERIC_CURSE_HIGH" },
             new[] { "GENERIC_FUCK_YOU", "GENERIC_INSULT_HIGH" },
+        };
+
+        // PlayerLinesTheyHave (beta 9): only lines Michael's, Franklin's and Trevor's normal voices all have recorded
+        // (counted in the game's own speech banks, x64\audio\sfx\S_MISC.rpf *_normal.awc). Franklin has no
+        // GENERIC_INSULT_HIGH (only his angry voice does) and none of the three has GENERIC_HOWS_IT_GOING, so those
+        // said nothing. Who you speak to picks the male or female line.
+        public static readonly string[] PlayerLinesGreetMale = { "GENERIC_HI", "GENERIC_HI_MALE", "HOWS_IT_GOING_MALE" };
+        public static readonly string[] PlayerLinesGreetFemale = { "GENERIC_HI", "GENERIC_HI_FEMALE", "HOWS_IT_GOING_FEMALE" };
+        public static readonly string[][] PlayerLinesAntagonizeMale =
+        {
+            null,
+            new[] { "GENERIC_INSULT_MED", "GENERIC_CURSE_MED" },
+            new[] { "GENERIC_INSULT_MALE", "GENERIC_CURSE_HIGH" },
+            new[] { "GENERIC_FUCK_YOU", "GENERIC_CURSE_HIGH" },
+        };
+        public static readonly string[][] PlayerLinesAntagonizeFemale =
+        {
+            null,
+            new[] { "GENERIC_INSULT_MED", "GENERIC_CURSE_MED" },
+            new[] { "GENERIC_INSULT_FEMALE", "GENERIC_CURSE_HIGH" },
+            new[] { "GENERIC_FUCK_YOU", "GENERIC_CURSE_HIGH" },
         };
 
         // NPC speech on top of the animations, unless NpcSpeech is off (Config.Lines).

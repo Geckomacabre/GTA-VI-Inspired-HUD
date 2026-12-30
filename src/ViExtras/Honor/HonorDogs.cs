@@ -66,8 +66,21 @@ namespace ViExtras
         /// <summary>A dog is being petted: the player is busy.</summary>
         public bool Busy => _phase != 0;
 
+        // E / d-pad right, this frame, the way DogWalkers reads it: GTA6Hud turns INPUT_CONTEXT off for its own prompts,
+        // so the control itself often never reads as pressed (E on a dog did nothing).
+        private bool _contextWasDown;
+
+        private bool ContextJustPressed()
+        {
+            bool down = KeyBinds.Down("Interact") || (Glyphs.UsingPad && Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, Context));
+            bool just = down && !_contextWasDown;
+            _contextWasDown = down;
+            return just;
+        }
+
         public void Tick(Ped player, int now, bool hidden)
         {
+            bool pressed = ContextJustPressed();   // every frame, so a press is only ever counted once
             if (_phase != 0)
             {
                 Petting(player, now);
@@ -82,7 +95,7 @@ namespace ViExtras
             if (_dog == null || !_dog.Exists() || hidden) return;
 
             Draw(player, _dog);
-            if (Function.Call<bool>(Hash.IS_CONTROL_JUST_PRESSED, 0, Context)) Start(player, _dog, now);
+            if (pressed) Start(player, _dog, now);
         }
 
         private static bool CanPet(Ped player)
@@ -93,7 +106,7 @@ namespace ViExtras
             if (Function.Call<bool>(Hash.IS_PED_CLIMBING, player) || Function.Call<bool>(Hash.IS_PED_CUFFED, player)) return false;
             if (Function.Call<bool>(Hash.IS_PLAYER_FREE_AIMING, Game.Player)) return false;
             if (Function.Call<bool>(Hash.IS_PED_IN_COMBAT, player, 0)) return false;
-            if (HudBridge.Paused || HudBridge.Busy || HudBridge.HudMenuOpen) return false;
+            if (HudBridge.Paused || ScreenCover.Covered || HudBridge.Busy || HudBridge.HudMenuOpen) return false;
             return true;
         }
 
@@ -198,7 +211,7 @@ namespace ViExtras
             var sx = new OutputArgument();
             var sy = new OutputArgument();
             if (!Function.Call<bool>(Hash.GET_SCREEN_COORD_FROM_WORLD_COORD, head.X, head.Y, head.Z, sx, sy)) return;
-            float x = sx.GetResult<float>() * Canvas.W;
+            float x = Canvas.FromScreen(sx.GetResult<float>() * Canvas.RealW);
             float y = sy.GetResult<float>() * Canvas.H;
 
             Art.Entry shared = Glyphs.ForControl(Context);

@@ -37,7 +37,7 @@ namespace ViExtras
 
         private static bool ReadIni()
         {
-            try { return ScriptSettings.Load(Path.Combine(Paths.Scripts ?? ".", "GTA6Hud.ini")).GetValue("Cinematics", "CrashCamera", true); }
+            try { return Config.Load(Path.Combine(Paths.Scripts ?? ".", "GTA6Hud.ini")).GetValue("Cinematics", "CrashCamera", true); }
             catch { return true; }
         }
 

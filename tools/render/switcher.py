@@ -14,7 +14,7 @@ ViExtras draws them at CARD (Switcher.cs) and everything here scales with it.
   switch_face_neutral
   switch_face_broken
   switch_name_*      the names under the cards, in GTA Art Deco, white
-  switch_lucia       256 x 256  Lucia's portrait: FBICat's (scripts/Hud/Swap/lucia.png) on the card backdrop
+  switch_lucia       256 x 256  Lucia's portrait: GTA6Hud's (scripts/Hud/Swap/lucia.png) on the card backdrop
   switch_jason       256 x 256  Jason's portrait on the card backdrop, from art/switch_jason.png beside this script
                                  (JASON_ART names another folder with a switch_jason.png)
 
@@ -33,7 +33,10 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 ART = os.path.join(ROOT, "scripts", "ViExtras", "Art")
 GROUP = "switch"
 ICONS = os.path.join(os.path.dirname(ROOT), "GTA-VI-Inspired-HUD-for-FiveM", "resources", "vice_hud", "html", "icons")
-FONT = os.path.join(ROOT, "scripts", "ViExtras", "Fonts", "GTAArtDecoMedium.ttf")
+# 3.0.2: GTA VI's own GTA Art Deco bold (its gfxfontlib), the old medium if it isn't there
+FONT = os.path.join(ROOT, "scripts", "ViExtras", "Fonts", "GTAVI-ArtDeco-Bold.ttf")
+if not os.path.exists(FONT):
+    FONT = os.path.join(ROOT, "scripts", "ViExtras", "Fonts", "GTAArtDecoMedium.ttf")
 CARD = 256
 FACE = 96
 OUTLINE = (8, 32, 40, 255)      # vice_hud's faces' outline

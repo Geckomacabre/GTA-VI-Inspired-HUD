@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The 3D pause map's renderer (C7 part 2): scripts\ViMap3D.dll. GTA6Hud calls ViMap3D.Map3D.Frame by reflection.
+         dotnet build -c Release -p:ShvdnDir=<folder with ScriptHookVDotNet3.dll> -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ViMap3D</AssemblyName>
+    <RootNamespace>ViMap3D</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>disable</Nullable>
+    <NoWarn>CS0618</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ShvdnDir Condition="'$(ShvdnDir)' == ''">D:\Games\GTAV</ShvdnDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="ScriptHookVDotNet3"><HintPath>$(ShvdnDir)\ScriptHookVDotNet3.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

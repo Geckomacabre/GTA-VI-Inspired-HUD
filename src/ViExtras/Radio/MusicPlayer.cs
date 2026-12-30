@@ -141,9 +141,16 @@ namespace ViExtras
             }
             finally
             {
-                StopTrack();
-                CloseDevice();
-                if (mf) Mf.MFShutdown();
+                // This is a thread of our own: anything thrown out of it (a Media Foundation or sound-device release
+                // failing) is unhandled and .NET closes the whole game with it (N1 audit). The catch above doesn't
+                // cover the clean-up, so it has its own.
+                try
+                {
+                    StopTrack();
+                    CloseDevice();
+                    if (mf) Mf.MFShutdown();
+                }
+                catch (Exception ex) { Log.Write("Radio", "music player clean-up: " + ex.Message); }
             }
         }
 

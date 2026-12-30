@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Reflection;
+using GTA;
 
 namespace ViExtras
 {
@@ -15,6 +16,12 @@ namespace ViExtras
     /// filled in once it has built them, by reflection. Its CloseWheel does
     /// nothing for a tile without a weapon in it; the pick is read here, on the
     /// frame the wheel shuts.
+    ///
+    /// GTA6Hud from chain step 82 has its own EQUIPMENT tile on the weapon wheel
+    /// ([Wheel] EquipmentTile in GTA6Hud.ini: the flashlight and the binoculars on
+    /// one tile). Then no tile is added here; its BINOCULARS pick is still these
+    /// binoculars: GTA6Hud is told every frame (_viEquipExtAt) that they're here,
+    /// so it leaves that pick to us, and a FLASHLIGHT pick is never ours.
     /// </summary>
     internal static class BinocularsWheel
     {
@@ -25,7 +32,8 @@ namespace ViExtras
         private static bool _looked, _wasOpen;
         private static FieldInfo _open, _tab, _slots, _highlight;
         private static FieldInfo _ring, _weapon, _isUnarmed, _isEquipment, _label, _available, _variationIndex, _variationCount;
-        private static int _icon = 1;        // GTA6Hud.EquipmentNames: FLASHLIGHT, BINOCULARS, FISHING ROD
+        private static FieldInfo _extAt;     // GTA6Hud (step 82+): the frame ViExtras' binoculars were last here
+        private static int _icon = 1;        // GTA6Hud.EquipmentNames: FLASHLIGHT, BINOCULARS
 
         private static bool Look(object hud)
         {
@@ -48,6 +56,7 @@ namespace ViExtras
                 }
                 if (t.GetField("EquipmentNames", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(null) is string[] names)
                     _icon = Array.IndexOf(names, Label);
+                _extAt = t.GetField("_viEquipExtAt", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
                 _open = t.GetField("_wheelOpen", Own);
                 _tab = t.GetField("_wheelTab", Own);
                 _slots = t.GetField("_slots", Own);
@@ -71,7 +80,9 @@ namespace ViExtras
             }
         }
 
-        private static bool Ours(object slot) => (bool)_isEquipment.GetValue(slot) && _weapon.GetValue(slot) == null;
+        // the binoculars tile: ours, or GTA6Hud's EQUIPMENT tile showing the binoculars (not the flashlight)
+        private static bool Ours(object slot) => (bool)_isEquipment.GetValue(slot) && _weapon.GetValue(slot) == null &&
+                                                 (_label.GetValue(slot) as string) == Label;
 
         private static bool Empty(object slot) => _weapon.GetValue(slot) == null && !(bool)_isUnarmed.GetValue(slot) && !(bool)_isEquipment.GetValue(slot);
 
@@ -82,7 +93,7 @@ namespace ViExtras
             for (int i = 0; i < slots.Count; i++)
             {
                 object s = slots[i];
-                if (Ours(s)) return;
+                if ((bool)_isEquipment.GetValue(s)) return;    // ours already, or GTA6Hud's own EQUIPMENT tile
                 if (!Empty(s)) continue;
                 int away = (((int)_ring.GetValue(s) - ring) % 8 + 8) % 8;    // the first empty one clockwise from `ring`
                 if (away < best) { best = away; target = i; }
@@ -107,6 +118,7 @@ namespace ViExtras
             if (hud == null || !Look(hud)) return false;
             try
             {
+                if (_extAt != null) _extAt.SetValue(null, Game.GameTime);    // these binoculars take its BINOCULARS pick
                 bool open = (bool)_open.GetValue(hud);
                 bool shut = _wasOpen && !open;
                 _wasOpen = open;

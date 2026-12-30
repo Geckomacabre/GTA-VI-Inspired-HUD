@@ -1,0 +1,98 @@
+# VIHud's Help pages (pause menu > Help). Laid out like GTA VI's Help; the words are the mod's own.
+#   @TAB name        a tab along the top
+#   #SECTION name    a heading in the list
+#   *Topic title     a row; the lines under it are its page (a blank line starts a new paragraph)
+#   **word**         bold, as GTA VI writes "Tip:" and menu names
+# Lines starting with # are notes (except #SECTION). Saved as UTF-8.
+
+@TAB BASICS
+#SECTION THE HUD
+*Peeking at the HUD
+Hold **Z** (controller: d-pad down) to peek at your money and what you're doing.
+
+Your money also comes up by itself when it changes, like when you buy something.
+
+**Tip:** choose what shows on the HUD in **Settings**, or hold **V** (controller: the camera button) for HUD OPTIONS.
+*Money and BuckMe
+Two kinds of money show at the top right: the cash in your pocket, and **BuckMe**, your character's own bank account.
+
+BuckMe pays at Leonida Customs and for businesses for sale. Withdraw cash at an ATM.
+*The Compass
+The strip at the top of the screen shows the way you face, places nearby and your destination with the distance left.
+
+When you're wanted it turns red, and the gap in it points the way out of the search area.
+*Minimap and GPS
+The minimap sits at the bottom left. A teal route leads to your waypoint and a pink one to your mission.
+
+**Map In Vehicle Only** in **Settings** keeps it to vehicles and chases.
+
+Set a waypoint on the **Map**: point at a place and press **Enter** (controller: Cross).
+#SECTION THIS MENU
+*Getting Around
+**Esc** (controller: Start) opens this menu. **P** opens the map straight away.
+
+On the map, **Q** and **E** (controller: L1 and R1) switch between Jason & Lucia, Map, Brief and Progress.
+
+@TAB CHARACTERS
+#SECTION SWITCHING
+*Switching Character
+Hold **Left Alt** (controller: hold d-pad right, then press R1) and the characters come up as a row of cards. Pick one with **Q / E** (controller: L1 / R1) and let go to switch (controller: let go of d-pad right).
+
+Jason and Lucia need their models, which aren't included with the mod.
+*Skills
+Your character gets better at what they do. See their skills on the **Jason & Lucia** tab of the map, or press **K**.
+
+Train at the gym at Muscle Beach. **N** does push-ups and **Shift + N** sit-ups.
+
+@TAB WANTED
+#SECTION THE POLICE
+*Wanted Stars
+Commit a crime in front of the police, or get reported, and stars come up. The wanted box tells you what the police know about you.
+
+Police lights flash at the edge of the screen while you're wanted.
+*Losing the Police
+Get out of the search area on the minimap and stay out of sight until the stars go.
+
+The compass points the way out: head for the gap in the red.
+*Surrendering
+With stars, look at a police officer and hold **E** to surrender.
+
+The police shoot to kill only when you're armed at 3 stars or more. Otherwise they tase and arrest you.
+
+@TAB VEHICLES
+#SECTION DRIVING
+*Fuel
+Cars burn fuel as you drive. On foot at a gas station, **E** at a pump takes the nozzle and **E** at the car's fuel cap fills it.
+
+Or stop at a pump in the car and hold **E** for SERVICES.
+*Nitrous
+In a car with a nitrous bottle, hold **Left Shift** (controller: Square) for a boost.
+
+Fit nitrous at Leonida Customs.
+*Leonida Customs
+Drive into a Los Santos Customs garage and stop to mod your car. Hold **Backspace** for 2 seconds to leave from anywhere.
+*Radio and On Demand
+Hold the radio button in a car (**Q**; controller: d-pad left) for the radio wheel. **O** mutes it.
+
+Press **Down** in the wheel for **On Demand**, your own music from the CustomMusic folder.
+
+@TAB ON FOOT
+#SECTION MOVING
+*Crouching and Crawling
+Press **Left Ctrl** twice to crouch. **Right Ctrl** lies down; then **W / S** crawl.
+*Sitting
+Stand still facing a bench, a low wall or a ledge and press **E** at **SIT**.
+*Scuba Diving
+Buy scuba gear at a dive shop (the diver on the map). Swimming over deep water, press **H** (controller: Square) at **DIVE**.
+#SECTION PEOPLE
+*Greeting People
+Press **Y** to greet someone and **U** to antagonize them. People remember how you treated them.
+
+@TAB ROBBERIES
+#SECTION HEISTS
+*Casing a Job
+Before you rob a bank or Vangelico, case it: walk round without aiming and look at each camera and guard until its ring fills.
+*Pulling It Off
+Pull a gun to start. Aim at a customer or a teller and hold **E** to take a hostage.
+
+Get the bag to a stash, then lose the police.

@@ -5,7 +5,7 @@
 # Vangelico's first is the jewel heist's store guard; the patched GTA6Hud uses them, older builds don't).
 # F spot lines: what you look at to case the site, with its guards (only things you can see before a
 # robbery, from the interiors' own rooms; the patched GTA6Hud uses them, older builds case in 6 seconds).
-# The fork: only the banks and Vangelico here. FBICat's 2.1 robs the 19 shops (gas, liquor, 24/7) with
+# This mod: only the banks and Vangelico here. GTA6Hud 2.1 robs the 19 shops (gas, liquor, 24/7) with
 # its own hold-ups and till robberies, so their heist sites are left out and the two never both run.
 SITE	FLEECA	145.417	-1039.277	28.438	159.8	dt1_23_interior_v_genbank_milo_.ymap
 F	cam	prop_cctv_cam_07a	146.523	-1038.198	31.020	159.8

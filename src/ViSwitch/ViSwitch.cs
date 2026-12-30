@@ -1,4 +1,4 @@
-// ViSwitch: GTA-style sky switches for FBICat's GTA6Hud character wheel (Michael, Franklin, Trevor, Lucia).
+// ViSwitch: GTA-style sky switches for GTA6Hud's character wheel (Michael, Franklin, Trevor, Lucia).
 //
 // GTA6Hud's wheel swaps Lucia in and out instantly with SET_PLAYER_MODEL. ViSwitch takes the wheel over
 // (it keeps GTA6Hud's own drawing, portraits and blur, and stands GTA6Hud's wheel down by clearing
@@ -100,14 +100,6 @@ namespace ViSwitch
         const ulong MISSION_ENTITY = 0x0A7B270912999B3C;      // IS_ENTITY_A_MISSION_ENTITY
         const ulong OURS = 0xDDE6DF5AE89981D2;                // DOES_ENTITY_BELONG_TO_THIS_SCRIPT
 
-        // The game's selector only switches on a character-select key that is held until its wheel is open
-        // and has drawn the pick, then released (selector.c: func_134 held, func_133 released). The wheel
-        // opens 300 ms into the hold and only once its scaleform has loaded, and the pick is recorded on the
-        // first frame it draws, so GTA6Hud's 4-frame tap never switched and a 450 ms hold had no margin.
-        // ViSwitch holds the key only until the wheel has opened and lets go the next frame, so the game's own
-        // wheel, its slow motion and its colour filter show for a frame or two (the user does not want to see
-        // it; at 13:21 a fixed 900 ms on the game clock left it up for 4 s of slow motion). SelectHoldMs is the
-        // longest it waits for the wheel, in real milliseconds.
         const int SelectHoldMs = 1200; // real ms; normally the key goes up the frame after the wheel opens
         const ulong POSTFX_RUNNING = 0x36AD3E690DA5ACEB;  // ANIMPOSTFX_IS_RUNNING
         const ulong POSTFX_STOP = 0x068E835A1D0DC0E3;     // ANIMPOSTFX_STOP
@@ -141,6 +133,16 @@ namespace ViSwitch
         // there), not F5 / F6 / F7, so a pad player's switch read as "rebound", was only simulated and never happened
         // (a player: "tf it dosent", the cards up and Franklin picked, no switch). The keyboard's own, last seen.
         readonly string[] _keyboardBinding = new string[3];
+        // 3.0 (N18): other mods on F5 / F6 / F7 open with every switch (Map Editor's menu is F7, Rampage's F5), because
+        // the key is pressed for real. GTA's own Settings > Key Bindings can move Select Michael / Franklin / Trevor off
+        // those keys; a rebound key used to be "simulated only", which the game never takes, so the switch failed. Now
+        // the key GTA shows for the control (read while the keyboard is in use) is pressed instead, when it's one of
+        // these: F1-F12, a letter, a digit, a numpad digit or plain punctuation. [Switcher] SwitchKeyFollowsGame =
+        // False: beta 6's way (only F5 / F6 / F7 are pressed; a rebound key is simulated only).
+        bool _followGameKeys = true;
+        int _bindingReadAt;
+        [DllImport("user32.dll")] static extern short VkKeyScan(char ch);
+        [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint mapType);
 
         [StructLayout(LayoutKind.Sequential)]
         struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
@@ -179,7 +181,9 @@ namespace ViSwitch
         static readonly string[] StoryNames = { "Michael", "Franklin", "Trevor" };
         // In a vehicle Q / LB, which step the wheel, are also the radio's (radio wheel 85, next / previous station
         // 81 / 82), so those are held off too while the wheel is open.
-        static readonly int[] WheelBlocked = { 37, 44, 51, 205, 206, 174, 175, 189, 190, 85, 81, 82 };
+        // With the cards opened from a pad (D-pad Right + RB) in a vehicle, D-pad Right is also the headlights (74) and
+        // RB the handbrake (76): held off too.
+        static readonly int[] WheelBlocked = { 37, 44, 51, 205, 206, 174, 175, 189, 190, 85, 81, 82, 74, 76 };
         // On duty in LSPDFR: the game's character wheel and its Michael / Franklin / Trevor / Online picks.
         static readonly int[] SwitchControls = { 19, 166, 167, 168, 169 };
         // LSPDFR's shift, as the game shows it: the player in SECURITY_GUARD, the max wanted level 0
@@ -222,7 +226,7 @@ namespace ViSwitch
         // GTA6Hud bridge
         object _hud;
         int _hudLookAt;
-        FieldInfo _fSwapBlend, _fSwapSel, _fWheelOpen, _fSettingsOpen, _fLuciaHost, _fRefSwapEnabled, _fRefLuciaEnabled, _fRefLuciaModel;
+        FieldInfo _fSwapBlend, _fSwapSel, _fWheelOpen, _fSettingsOpen, _fWardrobePhase, _fLuciaHost, _fRefSwapEnabled, _fRefLuciaEnabled, _fRefLuciaModel;
         FieldInfo _fRefHeat, _fRefBrain;
         // GTA6Hud 2.1: the wheel's movie state and the select pulse it asks for after a switch back from Lucia
         FieldInfo _fSwapOpen, _fSwapMovieShown, _fSwapHideAt, _fSwapPulse, _fSwapPulseInput;
@@ -258,6 +262,48 @@ namespace ViSwitch
 
         // wheel state
         bool _open, _busy, _sceneActive;
+
+        enum PadMode { DpadLeftRb, DpadRightRb, DpadDown, Off }
+
+        PadMode _padMode = PadMode.DpadRightRb;
+        const int FrontendLeft = 189, VehRadioWheel = 85, VehPrevRadio = 82;
+        bool _padLeftWas, _holdArmed;
+        const int FrontendRight = 190, FrontendLb = 205, FrontendRb = 206;   // D-pad Right, LB, RB on a pad
+        const int Context = 51, Cover = 44, VehHeadlight = 74, VehHandbrake = 76, CellRight = 175;
+        // In a vehicle GTA6Hud opens its weapon wheel on D-pad Right held 180 ms ([Wheel] VehicleOpenControl). For this
+        // long after D-pad Right goes down the button is pointed elsewhere (ViExtras' HudBridge.HoldVehicleWheelButton),
+        // waiting for RB; without RB it's handed back and the weapon wheel opens as before, a little later.
+        const int ChordWindowMs = 350, PadHoldMs = 400;
+        int _wheelKeySince = -1;
+        bool _padRightWas, _chordArmed, _openedByPad, _skipRb, _wheelButtonHeld;
+        int _armedAt;
+        // 3.0 (N27): an RB that went down up to ChordWindowMs before D-pad Right counts as the chord too (pressed together,
+        // RB often lands a frame first, and the chord then never armed: in a vehicle the weapon wheel opened instead). An
+        // RB held longer (handbrake, cover) still keeps D-pad Right its own. [Switcher] PadRbFirst = False: beta 6's way.
+        bool _padRbFirst = true, _rbWas;
+        int _rbDownAt = -1;
+        // Beta 11 (switching characters from a pad while driving). In a vehicle the cards open on D-pad Right + RB, and
+        // that RB stepped nothing (_skipRb): let go of D-pad Right and nobody was picked, so nothing switched. On foot
+        // (and with PadButton = DpadLeft+RB in a vehicle) the same RB already was the first step. Now it is in a vehicle
+        // too: D-pad Right + RB picks the next character, RB again the one after, letting go switches.
+        // The step is made here, once, as the cards open (not left to a button's "just pressed"). With RB down a moment
+        // before D-pad Right the cards open on D-pad Right's own press, which GTA6Hud's row reads as a step as well: that
+        // press isn't counted on top (_openStepped, until the cards close; D-pad Right stays held all that time).
+        // [Switcher] PadVehicleRbSteps = False: as before.
+        bool _respectHelp = true;
+        bool _padVehicleRbSteps = true, _stepOnOpen, _rbStepped, _openStepped;
+        bool RbChord(bool rb)
+        {
+            if (rb && !_rbWas) _rbDownAt = RealNow();
+            _rbWas = rb;
+            return rb && _padRbFirst && _rbDownAt >= 0 && RealNow() - _rbDownAt <= ChordWindowMs;
+        }
+        MethodInfo _mHoldWheelButton;   // ViExtras.HudBridge.HoldVehicleWheelButton(bool)
+        PropertyInfo _pRadioOpen;       // ViExtras.Radio.IsOpen
+        bool _viExtrasLooked, _retryBindings = true;
+        long _bindAfter;
+        const ulong PHONE_TASK = 0x2AFE52F782F25775;          // IS_PED_RUNNING_MOBILE_PHONE_TASK
+        const ulong IN_VEHICLE = 0x997ABD671D25CA0B;          // IS_PED_IN_ANY_VEHICLE
         int _sel, _current, _pulseInput, _lastScene = -1;
         int _pulseUntil = -1, _pulseCheckUntil = -1, _pulseTicks, _pulseSeen, _pulseSeenDisabled, _pulseWasDisabled, _lastModel;
         int _pulseReleaseUntil = -1, _pulseWheelAt = -1;
@@ -279,7 +325,9 @@ namespace ViSwitch
         static readonly int[] UnseenHeld = { 21, 22, 24, 25, 30, 31, 37, 44 };   // sprint, jump, attack, aim, move, wheel, cover
         const int ChainQuietMs = 1200, ChainTries = 3, ChainMaxMs = 25000;
         bool _pulseWheelBefore;
-        string _pulseWho;
+        string _pulseWho, _pulseFKey;
+        bool _pulseRealKey;
+        List<string> _pulseReasons;
         float _blend;
 
         // test hook: a line "michael", "franklin", "trevor" or "lucia" in scripts\ViSwitch.cmd switches to them
@@ -298,7 +346,12 @@ namespace ViSwitch
             // the last session's log stays beside the new one: a script reload mid-game starts a new log
             try { if (File.Exists(_log)) File.Copy(_log, Path.Combine(BaseDirectory, "ViSwitch.prev.log"), true); } catch { }
             try { File.WriteAllText(_log, ""); } catch { }
-            _enabled = ReadIniBool(Path.Combine(BaseDirectory, "GTA6Hud.ini"), "Swap", "Enabled", true);
+            // GTA6Hud.ini [Menus] CharacterWheel (3.0 toggles, HUD OPTIONS: False = GTA V's own wheel), else the old
+            // [Swap] Enabled, else on; GTA6Hud reads them the same way (new key, alias, default)
+            string g6 = Path.Combine(BaseDirectory, "GTA6Hud.ini");
+            string wheel = ReadIniString(g6, "Menus", "CharacterWheel", null) ?? ReadIniString(g6, "Swap", "Enabled", null);
+            _enabled = wheel == null || !wheel.Trim().Equals("False", StringComparison.OrdinalIgnoreCase);
+            ReadPadMode();
             try
             {
                 string game = Path.GetDirectoryName(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
@@ -306,22 +359,13 @@ namespace ViSwitch
             }
             catch { }
             InitJason();
-            Log("loaded; GTA6Hud [Swap] Enabled=" + _enabled + (_lspdfr ? "; LSPDFR installed: no switching while on duty" : ""));
+            Log("loaded; GTA6Hud [Menus] CharacterWheel ([Swap] Enabled)=" + _enabled + "; pad button " + _padMode + (_lspdfr ? "; LSPDFR installed: no switching while on duty" : ""));
             Interval = 0;
             Tick += OnTick;
-            Aborted += (s, e) => { ReleaseRealKey(); RemoveShopBlips(); }; // never leave a pressed F key, or our shop icons, behind
+            Aborted += (s, e) => { ReleaseRealKey(); RemoveShopBlips(); HoldWheelButton(false); }; // never leave a pressed F key, our shop icons or the weapon wheel button's hold behind
             DisarmIgnoredByPoliceRead();
         }
 
-        // Enhanced only. ScriptHookVDotNet Enhanced reads Player.IgnoredByPolice from memory: the player ped's
-        // CPlayerInfo pointer at NativeMemory.PedPlayerInfoOffset (GetCPlayerInfoAddress uses it with no null or
-        // sanity check), then a bit in its CWanted. GTA6Hud's Heat reads it every frame, and on 2026-10-19 the game
-        // crashed twice in Heat right after a Lucia swap (10:43:10, 11:05:22: access violations through the CLR,
-        // pointers made of float data). With PedPlayerInfoOffset at 0 every CPlayerInfo read returns its default
-        // without touching memory. Of all the installed scripts (GTA6Hud, ViExtras, ViCustoms, ViCrouch, ViWasted,
-        // ViMinimap) only GTA6Hud's three IgnoredByPolice reads go through it, so those read false: the "police
-        // ignore you" state another script may set is lost to GTA6Hud's police systems, and nothing else changes.
-        // (CWantedIgnorePlayerFlagOffset itself is a get-only static, which the JIT folds into a constant.)
         void DisarmIgnoredByPoliceRead()
         {
             try
@@ -368,6 +412,172 @@ namespace ViSwitch
             }
             catch { }
             return fallback;
+        }
+
+        // ViExtras' bridge (looked up once): the vehicle weapon wheel's button hold and the radio menu's state.
+        void LookViExtras()
+        {
+            if (_viExtrasLooked || RealNow() < _bindAfter) return;
+            _bindAfter = RealNow() + 2000;
+            _viExtrasLooked = !_retryBindings;
+            foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                if (asm.GetName().Name != "ViExtras") continue;
+                const BindingFlags S = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                Type hb = asm.GetType("ViExtras.HudBridge", false);
+                _mHoldWheelButton = hb != null ? hb.GetMethod("HoldVehicleWheelButton", S) : null;
+                Type radio = asm.GetType(_retryBindings ? "ViExtras.RadioWheel" : "ViExtras.Radio", false);
+                _pRadioOpen = radio != null ? radio.GetProperty("IsOpen", S) : null;
+                if (_mHoldWheelButton != null && _pRadioOpen != null) _viExtrasLooked = true;
+                break;
+            }
+        }
+
+        bool RadioMenuOpen() { try { return _pRadioOpen != null && (bool)_pRadioOpen.GetValue(null, null); } catch { return false; } }
+
+        void HoldWheelButton(bool hold)
+        {
+            if (hold == _wheelButtonHeld || (_retryBindings && _mHoldWheelButton == null)) return;
+            _wheelButtonHeld = hold;
+            try { if (_mHoldWheelButton != null) _mHoldWheelButton.Invoke(null, new object[] { hold }); } catch { }
+        }
+
+        // The pad's button (beta 6 default): hold D-pad Right and the cards open (in a vehicle D-pad Right, then RB). True while it holds the cards open (D-pad Right still down once
+        // RB has opened them). While D-pad Right is down and the chord could still come, RB's own uses (cover on foot,
+        // the handbrake in a vehicle) and D-pad Right's (the headlights, GTA6Hud's vehicle weapon wheel) are held off.
+        // D-pad Right is the game's context button on foot (E): a prompt within reach takes its press, as it always has.
+        bool PadChord(int ped, bool keyboard, bool blocked)
+        {
+            // 3.0.3: IS_USING_KEYBOARD_AND_MOUSE flips to "keyboard" with any mouse movement, which also turned the
+            // whole pad chord off (the arrow keys read as FRONTEND_RIGHT too, so it can't be dropped). The pad's own
+            // buttons, read straight from XInput while GTA has focus, count as well.
+            int xi = XInputButtons();
+            bool right = (!keyboard && Call<bool>(DIS_PRESSED, 0, FrontendRight)) || (xi & XiDpadRight) != 0;
+            bool rb = (!keyboard && Call<bool>(DIS_PRESSED, 0, FrontendRb)) || (xi & XiRightShoulder) != 0;
+            bool rbChord = RbChord(rb);
+            bool rising = right && !_padRightWas;
+            _padRightWas = right;
+            if (!right)
+            {
+                _chordArmed = false;
+                HoldWheelButton(false);
+                return false;
+            }
+            bool inVehicle = Call<bool>(IN_VEHICLE, ped, false);
+            if (_open && _openedByPad)
+            {
+                if (inVehicle) HoldWheelButton(true);   // the weapon wheel stays off D-pad Right while the cards are up
+                return true;
+            }
+            if (rising)
+            {
+                // only a fresh press with nothing else using the d-pad (the radio menu steps on it, the phone too)
+                bool radio = RadioMenuOpen(), phone = Call<bool>(PHONE_TASK, ped);
+                _chordArmed = (!rb || rbChord) && !blocked && !radio && !phone;
+                _armedAt = RealNow();
+                // what the pad chord saw, so a "it doesn't open" report says why
+                Log("pad: D-pad Right down (" + ((xi & XiDpadRight) != 0 ? "XInput" : "GTA control") + "); keyboard mode " + keyboard
+                    + "; armed " + _chordArmed + (rbChord ? " (RB went down first, " + (RealNow() - _rbDownAt) + " ms before)" : "")
+                    + (_chordArmed ? "" : " (rb " + rb + ", wheel kept shut " + blocked + ", radio menu " + radio + ", phone " + phone + ")"));
+            }
+            if (!_chordArmed) return false;
+            // Leave a held context press to GTA until the button comes up, even if the hint disappears.
+            if (!inVehicle && !rb && _respectHelp && Function.Call<bool>(Hash.IS_HELP_MESSAGE_BEING_DISPLAYED))
+            {
+                _chordArmed = false;
+                Log("pad: leaving D-pad Right to a GTA help prompt");
+                return false;
+            }
+            if (!inVehicle)
+            {
+
+                Call(DISABLE_CONTROL, 0, Cover, true);
+                if (!rb && RealNow() - _armedAt < PadHoldMs) return false;
+                _skipRb = false;
+                Log(rb ? "pad: D-pad Right + RB: the cards open" : "pad: D-pad Right held " + PadHoldMs + " ms: the cards open");
+                return true;
+            }
+            // in a vehicle a held D-pad Right is GTA6Hud's weapon wheel, so there the cards open on D-pad Right + RB
+            if (!rb && RealNow() - _armedAt > ChordWindowMs)
+            {
+                // no RB in time: it was the weapon wheel's button press
+                _chordArmed = false;
+                HoldWheelButton(false);
+                return false;
+            }
+            HoldWheelButton(true);
+            Call(DISABLE_CONTROL, 0, VehHandbrake, true);
+            Call(DISABLE_CONTROL, 0, VehHeadlight, true);
+            if (!rb) return false;
+            _skipRb = true;   // the RB that opened the cards isn't a step of its own (its "just pressed" is swallowed) ...
+            _stepOnOpen = _padVehicleRbSteps;   // ... the cards open one along instead (beta 11), unless switched off
+            Log("pad: D-pad Right + RB in a vehicle: the cards open" + (_stepOnOpen ? " on the next character" : ""));
+            return true;
+        }
+
+        // [Switcher] PadButton = DpadLeft+RB (beta 5's default): true while D-pad Left holds the cards open. On foot they open
+        // once D-pad Left has been held PadHoldMs; in a vehicle on D-pad Left + RB within ChordWindowMs (GTA's radio wheel,
+        // a held D-pad Left there, is held off meanwhile and handed back without RB).
+        bool PadHold(int ped, bool keyboard, bool blocked)
+        {
+            int xi = XInputButtons();
+            bool left = (!keyboard && Call<bool>(DIS_PRESSED, 0, FrontendLeft)) || (xi & XiDpadLeft) != 0;
+            bool rb = (!keyboard && Call<bool>(DIS_PRESSED, 0, FrontendRb)) || (xi & XiRightShoulder) != 0;
+            bool rbChord = RbChord(rb);
+            bool rising = left && !_padLeftWas;
+            _padLeftWas = left;
+            if (!left) { _holdArmed = false; return false; }
+            bool inVehicle = Call<bool>(IN_VEHICLE, ped, false);
+            if (_open && _openedByPad)
+            {
+                Call(DISABLE_CONTROL, 0, VehRadioWheel, true);
+                Call(DISABLE_CONTROL, 0, VehPrevRadio, true);
+                return true;
+            }
+            if (rising)
+            {
+                bool radio = RadioMenuOpen(), phone = Call<bool>(PHONE_TASK, ped);
+                _holdArmed = (!rb || rbChord) && !blocked && !radio && !phone;
+                _armedAt = RealNow();
+                Log("pad: D-pad Left down (" + ((xi & XiDpadLeft) != 0 ? "XInput" : "GTA control") + "); in a vehicle " + inVehicle + "; armed " + _holdArmed
+                    + (_holdArmed ? "" : " (rb " + rb + ", wheel kept shut " + blocked + ", radio menu " + radio + ", phone " + phone + ")"));
+            }
+            if (!_holdArmed) return false;
+            if (inVehicle)
+            {
+                if (!rb && RealNow() - _armedAt > ChordWindowMs) { _holdArmed = false; return false; }   // the radio's
+                Call(DISABLE_CONTROL, 0, VehRadioWheel, true);
+                Call(DISABLE_CONTROL, 0, VehPrevRadio, true);
+                Call(DISABLE_CONTROL, 0, VehHandbrake, true);
+                if (!rb) return false;
+                _skipRb = false;   // this RB is the first step
+                Log("pad: D-pad Left + RB in a vehicle: the cards open");
+                return true;
+            }
+            if (RealNow() - _armedAt < PadHoldMs) return false;
+            _skipRb = false;
+            Log("pad: D-pad Left held " + PadHoldMs + " ms: the cards open");
+            return true;
+        }
+
+        // The pad's buttons straight from XInput (a pad that GTA reads as a gamepad is one; DualShock / DualSense through
+        // Steam Input or DS4Windows too). Only while GTA has focus; 0 when there's no XInput or no pad.
+        const int XiDpadLeft = 0x0004, XiDpadRight = 0x0008, XiRightShoulder = 0x0200;
+        [StructLayout(LayoutKind.Sequential)]
+        struct XINPUT_STATE { public uint Packet; public ushort Buttons; public byte Lt, Rt; public short Lx, Ly, Rx, Ry; }
+        [DllImport("xinput1_4.dll", EntryPoint = "XInputGetState")] static extern uint XInputGetState(uint user, out XINPUT_STATE state);
+        bool _xiBroken;
+        int XInputButtons()
+        {
+            if (_xiBroken || !GameHasFocus()) return 0;
+            try
+            {
+                XINPUT_STATE st;
+                for (uint i = 0; i < 4; i++)
+                    if (XInputGetState(i, out st) == 0) return st.Buttons;
+            }
+            catch (Exception ex) { _xiBroken = true; Log("pad: XInput isn't usable (" + ex.Message + "); the pad is read through GTA's controls only"); }
+            return 0;
         }
 
         void WaitUntil(Func<bool> done, int timeoutMs)
@@ -447,6 +657,7 @@ namespace ViSwitch
                 _fSwapSel = t.GetField("_swapSel", I);
                 _fWheelOpen = t.GetField("_wheelOpen", I);
                 _fSettingsOpen = t.GetField("_settingsOpen", I);
+                _fWardrobePhase = t.GetField("_wPhase", I);   // the clothes / barber menu: 0 shut, 1 walking in, 2 open, 3 leaving
                 _fLuciaHost = t.GetField("_luciaHost", I);
                 _fLuciaPed = t.GetField("_luciaPed", I);
                 _fLuciaPos = t.GetField("_luciaPos", I);
@@ -490,6 +701,9 @@ namespace ViSwitch
         }
 
         bool HudBool(FieldInfo f) { try { return f != null && (bool)f.GetValue(_hud); } catch { return false; } }
+
+        // GTA6Hud's clothes or barber menu is up (or on its way): D-pad Down there picks a colour, not the wheel
+        bool WardrobeUp() { try { return _fWardrobePhase != null && (int)_fWardrobePhase.GetValue(_hud) != 0; } catch { return false; } }
 
         // ViExtras' nitrous boosts on Left Alt (control 19) in a car with a bottle, the same key as the wheel,
         // and its binoculars zoom out on D-pad down (control 19 too). While ViExtras.Nitrous.HoldsCharacterKey or
@@ -541,6 +755,19 @@ namespace ViSwitch
             return false;
         }
 
+        bool _chopMission = true, _chopRuns;
+        int _chopLookAt;
+        bool ChopRuns()
+        {
+            int now = RealNow();
+            if (now < _chopLookAt && _chopLookAt - now <= 1000) return _chopRuns;
+            _chopLookAt = now + 500;
+            bool was = _chopRuns;
+            try { _chopRuns = Call<int>(THREADS, Game.GenerateHash("franklin0")) > 0; } catch { _chopRuns = false; }
+            if (was != _chopRuns) Log(_chopRuns ? "the mission with Chop runs: the game's own character wheel" : "the mission with Chop is over: our character wheel again");
+            return _chopRuns;
+        }
+
         bool OnDuty()
         {
             if (!_lspdfr) return false;
@@ -562,14 +789,103 @@ namespace ViSwitch
         }
 
         // ---------------- tick ----------------
+        // [Switcher] PadButton, read at start and once more ReadPadAgainMs later: ViExtras' settings layer writes an
+        // update's new defaults into ViExtras.ini when ViExtras starts, which may be after this constructor (beta 6 resets
+        // PadButton to DpadRight+RB once; read only at start, the first launch after the update kept beta 5's D-pad Left)
+        const int ReadPadAgainMs = 8000;
+        bool _padReadAgain;
+        void ReadPadMode()
+        {
+            string pad = (ReadIniString(Path.Combine(BaseDirectory, "ViExtras.ini"), "Switcher", "PadButton", "DpadRight+RB") ?? "")
+                .Replace(" ", "").ToLowerInvariant();
+            PadMode was = _padMode;
+            _padMode = pad == "dpaddown" ? PadMode.DpadDown : pad == "off" ? PadMode.Off
+                : pad == "dpadleft+rb" || pad == "dpadleft" ? PadMode.DpadLeftRb : PadMode.DpadRightRb;
+            if (!_padReadAgain || was != _padMode) Log("pad: [Switcher] PadButton " + _padMode + (_padReadAgain ? " (read again)" : ""));
+            string ini = Path.Combine(BaseDirectory, "ViExtras.ini");
+            bool follow = !"False".Equals((ReadIniString(ini, "Switcher", "SwitchKeyFollowsGame", "True") ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
+            bool rbFirst = !"False".Equals((ReadIniString(ini, "Switcher", "PadRbFirst", "True") ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
+            bool rbSteps = !"False".Equals((ReadIniString(ini, "Switcher", "PadVehicleRbSteps", "True") ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
+            if (!_padReadAgain || follow != _followGameKeys || rbFirst != _padRbFirst || rbSteps != _padVehicleRbSteps)
+                Log("[Switcher] SwitchKeyFollowsGame " + follow + ", PadRbFirst " + rbFirst + ", PadVehicleRbSteps " + rbSteps + (_padReadAgain ? " (read again)" : ""));
+            _followGameKeys = follow;
+            _padRbFirst = rbFirst;
+            _retryBindings = !"False".Equals((ReadIniString(ini, "Switcher", "RetryBindings", "True") ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
+            _respectHelp = !"False".Equals((ReadIniString(ini, "Switcher", "RespectHelp", "True") ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
+            _padVehicleRbSteps = rbSteps;
+            _chopMission = !"False".Equals((ReadIniString(ini, "Switcher", "ChopMission", "True") ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        // GTA's keyboard keys for Select Michael / Franklin / Trevor, read every 2 s while the keyboard is in use (on a pad
+        // the button string is the pad's, so the last keyboard reading stays)
+        void LearnKeyboardBindings(bool keyboard)
+        {
+            if (!keyboard || RealNow() < _bindingReadAt) return;
+            _bindingReadAt = RealNow() + 2000;
+            for (int t = 0; t < 3; t++)
+            {
+                string key = null;
+                try { key = Call<string>(BUTTON_STRING, 0, SelectInputs[t], true); } catch { }
+                if (string.IsNullOrEmpty(key) || key == _keyboardBinding[t]) continue;
+                if (_keyboardBinding[t] != null || key != DefaultBindings[t])
+                    Log("GTA's key for Select " + StoryNames[t] + ": " + key + " (" + KeyLabel(key) + ")");
+                _keyboardBinding[t] = key;
+            }
+        }
+
+        // The scan code of a key as GTA's button string names it ("b_170".."b_181" F1-F12, "b_136".."b_145" numpad 0-9,
+        // "t_X" a letter, digit or punctuation key); 0 for anything else (extended keys, mouse, pad).
+        static readonly ushort[] FScans = { 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0x57, 0x58 };
+        static readonly ushort[] NumScans = { 0x52, 0x4F, 0x50, 0x51, 0x4B, 0x4C, 0x4D, 0x47, 0x48, 0x49 };
+        static ushort ScanFor(string raw)
+        {
+            if (raw == null || raw.Length < 3) return 0;
+            int pct = raw.IndexOf('%');
+            if (pct > 0) raw = raw.Substring(0, pct);
+            string kind = raw.Substring(0, 2), body = raw.Substring(2);
+            if ((kind == "t_" || kind == "T_") && body.Length == 1)
+            {
+                char c = body[0];
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || "`-=[]\\;',./".IndexOf(c) >= 0)) return 0;
+                try
+                {
+                    short vk = VkKeyScan(char.ToLowerInvariant(c));
+                    if (vk == -1) return 0;
+                    return (ushort)MapVirtualKey((uint)(vk & 0xFF), 0); // MAPVK_VK_TO_VSC
+                }
+                catch { return 0; }
+            }
+            int n;
+            if (kind != "b_" || !int.TryParse(body, out n)) return 0;
+            if (n >= 170 && n <= 181) return FScans[n - 170];
+            if (n >= 136 && n <= 145) return NumScans[n - 136];
+            return 0;
+        }
+
+        static string KeyLabel(string raw)
+        {
+            if (raw == null) return "?";
+            int pct = raw.IndexOf('%');
+            if (pct > 0) raw = raw.Substring(0, pct);
+            int n;
+            if (raw.StartsWith("b_") && int.TryParse(raw.Substring(2), out n))
+            {
+                if (n >= 170 && n <= 181) return "F" + (n - 169);
+                if (n >= 136 && n <= 145) return "NUM" + (n - 136);
+            }
+            if ((raw.StartsWith("t_") || raw.StartsWith("T_")) && raw.Length == 3) return raw.Substring(2).ToUpperInvariant();
+            return raw;
+        }
+
         void OnTick(object sender, EventArgs e)
         {
-            // On duty in LSPDFR there's no character switching of any kind (the user's call): switching away
-            // from the cop mid-shift pulls LSPDFR's character out from under it. Our wheel and GTA6Hud's stay
-            // shut and the game's own switch keys are held, whatever [Swap] says.
+            if (!_padReadAgain && RealNow() > ReadPadAgainMs) { _padReadAgain = true; try { ReadPadMode(); } catch { } }
+
             if (OnDuty())
             {
                 if (_open) { _open = false; WantBlur(false); }
+                _openedByPad = _skipRb = _chordArmed = _rbStepped = _openStepped = false;
+                HoldWheelButton(false);
                 _blend = 0f;
                 if (_enabled && FindHud())
                 {
@@ -580,6 +896,19 @@ namespace ViSwitch
                 return;
             }
             if (!_enabled || !FindHud()) return;
+            // Beta 14: in the mission with Chop (franklin0) the game's own wheel has Chop on it and ours hasn't: ours
+            // stays shut and the game's button (Left Alt, D-pad Down) is the game's. ViExtras.ini [Switcher] ChopMission.
+            if (_chopMission && ChopRuns())
+            {
+                if (_open) { _open = false; WantBlur(false); }
+                _openedByPad = _skipRb = _chordArmed = _rbStepped = _openStepped = false;
+                HoldWheelButton(false);
+                _blend = 0f;
+                try { _fRefSwapEnabled.SetValue(null, false); } catch { }
+                try { if (_hudSwitches) { _fSwapOpen.SetValue(_hud, false); _fSwapBlend.SetValue(_hud, 0f); } } catch { }
+                if (_cardsDrawer) { try { PublishWheel((bool)_fRefLuciaEnabled.GetValue(null)); } catch { } }
+                return;
+            }
             bool luciaOn;
             try { luciaOn = (bool)_fRefLuciaEnabled.GetValue(null); } catch { return; }
             CheckJason();
@@ -610,44 +939,70 @@ namespace ViSwitch
             }
             if (_luciaHeld) SettleLucia(ped);
             SettleJason(ped);
+            JasonCash(ped);
             JasonMission(ped);
             JasonStoreDoors(ped);
             JasonWardrobe(ped);
             ShopBlips(ped);
             if (_sceneActive) EndSceneOnInput(ped);
             CheckTestCommand(ped);
+            KeepWhoDied(ped);
 
             // The game's own wheel must not open on Left Alt, but INPUT_CHARACTER_WHEEL is only disabled while Alt
             // is down: disabled every frame (as GTA6Hud's wheel did) it also disables a physically held F5-F8
             // (11:28 test: the real F5 read disabled on all 19 frames), so the game never switched to Michael or
             // Trevor, not even from the player's own F keys. The game's wheel needs 300 ms of hold to open, so the
             // first frame of an Alt press getting through does nothing.
-            bool altDown = Call<bool>(DIS_PRESSED, 0, 19);
-            // what can keep the wheel shut, asked only with Alt down or the wheel open (nothing else uses it)
-            bool blocked = (altDown || _open)
-                           && (_busy || !Call<bool>(ENTITY_EXISTS, ped) || Call<bool>(ENTITY_DEAD, ped, false)
-                               || HudBool(_fWheelOpen) || HudBool(_fSettingsOpen) || Call<bool>(SWITCH_IN_PROGRESS) || Game.IsPaused
-                               || NitrousHoldsKey() || _chainTarget >= 0 || _flyTo != null || _lookOpen);
-            if (altDown || _open) Call(DISABLE_CONTROL, 0, 19, true);
-            bool held = !blocked && altDown;
+            // INPUT_CHARACTER_WHEEL is Left Alt on the keyboard and D-pad Down (held) on a pad. It opens the cards from
+            // the keyboard, and from a pad only with [Switcher] PadButton = DpadDown; it's held off whenever it's down
+            // either way, so the game's own wheel never opens on it.
+            bool wheelKey = Call<bool>(DIS_PRESSED, 0, 19);
+            bool keyboard = true;
+            try { keyboard = Call<bool>(USING_KEYBOARD, 2); } catch { }
+            LearnKeyboardBindings(keyboard);
+            // [Switcher] PadButton = DpadDown: D-pad Down must be held a moment (PadHoldMs) before the cards open, so a
+            // tap on the d-pad (a menu, the radio, the phone) isn't hijacked.
+            if (!wheelKey) _wheelKeySince = -1; else if (_wheelKeySince < 0) _wheelKeySince = RealNow();
+            bool altDown = wheelKey && (keyboard || (_padMode == PadMode.DpadDown && (_open || RealNow() - _wheelKeySince >= PadHoldMs)));
+            if (_padMode == PadMode.DpadRightRb || _padMode == PadMode.DpadLeftRb) LookViExtras();
+            bool canOpen = !(_busy || !Call<bool>(ENTITY_EXISTS, ped) || Call<bool>(ENTITY_DEAD, ped, false)
+                             || HudBool(_fWheelOpen) || HudBool(_fSettingsOpen) || WardrobeUp() || Call<bool>(SWITCH_IN_PROGRESS) || Game.IsPaused
+                             || _chainTarget >= 0 || _flyTo != null || _lookOpen);
+            bool padDown = _padMode == PadMode.DpadRightRb ? PadChord(ped, keyboard, !canOpen)
+                : _padMode == PadMode.DpadLeftRb && PadHold(ped, keyboard, !canOpen);
+            // what can keep the wheel shut, asked only with the button down or the wheel open (nothing else uses it)
+            bool blocked = (altDown || padDown || _open) && (!canOpen || (altDown && NitrousHoldsKey()));
+            if (wheelKey || _open) Call(DISABLE_CONTROL, 0, 19, true);
+            bool held = !blocked && (altDown || padDown);
             if (held && !_open)
             {
+                _openedByPad = padDown && !altDown;
                 _open = true;
                 _current = CurrentIndex(ped);
                 _sel = _current >= 0 ? _current : 0;
+                // in a vehicle, the RB of D-pad Right + RB is the first step (PadVehicleRbSteps)
+                _rbStepped = _openStepped = _stepOnOpen && _openedByPad;
+                if (_rbStepped) _sel = RowStep(_sel, 1, luciaOn);
                 WantBlur(true);
             }
             else if (!held && _open)
             {
                 _open = false;
+                _openedByPad = _skipRb = _rbStepped = _openStepped = false;
                 WantBlur(false);
                 if (!blocked && _sel != _current) SwitchTo(_sel);
             }
-            if (_open && blocked) { _open = false; WantBlur(false); }
+            _stepOnOpen = false;   // only for the frame the chord opened the cards
+            if (_open && blocked) { _open = false; _openedByPad = _skipRb = _rbStepped = _openStepped = false; WantBlur(false); }
             if (_open)
             {
                 foreach (int c in WheelBlocked) Call(DISABLE_CONTROL, 0, c, true);
-                bool next = Pressed(206, Keys.E) | Pressed(190, Keys.Right);
+                // the RB that opened the cards from a pad steps nothing; the next one does
+                // (when that RB was already counted as the first step, it must be up for XInput too before the next one
+                // counts: XInput can show a press a frame before GTA's control does, and that frame would step twice)
+                if (_skipRb && !Call<bool>(DIS_PRESSED, 0, FrontendRb) && !(_rbStepped && (XInputButtons() & XiRightShoulder) != 0)) _skipRb = _rbStepped = false;
+                // (and the D-pad Right press that opened them one along is not a second step: _openStepped)
+                bool next = (_skipRb ? false : Pressed(206, Keys.E)) | (_openStepped ? false : Pressed(190, Keys.Right));
                 bool prev = Pressed(205, Keys.Q) | Pressed(189, Keys.Left);
                 // along GTA VI's row: Michael, Franklin, Trevor, Jason, Lucia (whoever's in the game)
                 if (next) _sel = RowStep(_sel, 1, luciaOn);
@@ -705,13 +1060,20 @@ namespace ViSwitch
             if (!keyboard) key = binding + " on the keyboard, a pad in use";
             ReleaseRealKey();
             string how;
-            if (binding != DefaultBindings[target]) how = "simulated only: the key is rebound";
+            ushort scan = 0;
+            string label = "F" + (5 + target);
+            if (binding == DefaultBindings[target]) scan = FKeyScans[target];
+            else if (_followGameKeys && (scan = ScanFor(binding)) != 0) label = KeyLabel(binding);
+            if (scan == 0) how = "simulated only: the key is rebound" + (_followGameKeys ? " to one the HUD can't press" : " ([Switcher] SwitchKeyFollowsGame = False)");
             else if (!GameHasFocus()) how = "simulated only: GTA does not have focus";
             else
             {
-                try { SendScan(FKeyScans[target], false); _realKeyDown = FKeyScans[target]; how = "real F" + (5 + target) + " key"; }
+                try { SendScan(scan, false); _realKeyDown = scan; how = "real " + label + " key"; }
                 catch (Exception ex) { how = "simulated only: SendInput failed (" + ex.Message + ")"; }
             }
+            _pulseRealKey = _realKeyDown != 0;
+            _pulseFKey = label;
+            _pulseReasons = Reasons();   // what stood in the way as the key went down (a wanted level can go before the check)
             Log("  holding input " + _pulseInput + " (" + key + ", " + how + ") until the game's wheel opens, at most " + SelectHoldMs + " ms; blockers: " + Blockers());
         }
 
@@ -764,8 +1126,45 @@ namespace ViSwitch
                     + " (the game also refuses while on a mission or before that character is unlocked)");
                 _pulseCheckUntil = -1;
                 // the game's own wheel says nothing; a switch on from Lucia's host tries again first (UpdateChain)
-                if (_chainTarget < 0) Tell("The game won't switch to " + _pulseWho + " right now. It refuses during missions, and before the story unlocks a character.");
+                if (_chainTarget < 0) Tell(WhyNot());
             }
+        }
+
+        // The pop-up when the game didn't switch: what stopped it, as far as ViSwitch can tell. It used to always
+        // blame a mission or the story, so a player with another mod on F7 (Swap Main Rides) was sent the wrong way.
+        string WhyNot()
+        {
+            var why = new List<string>(_pulseReasons ?? new List<string>());
+            foreach (string r in Reasons()) if (!why.Contains(r)) why.Add(r);
+            // each reason translated on its own, joined with "; " (no English "and" between translated reasons)
+            if (why.Count > 0)
+            {
+                for (int i = 0; i < why.Count; i++) why[i] = ViExtras.Tr.T(why[i]);
+                return "The game won't switch to " + _pulseWho + ": " + string.Join("; ", why) + ".";
+            }
+            if (_pulseRealKey)
+                return "The game didn't switch to " + _pulseWho + ". The HUD switches with " + _pulseFKey + ": if another mod uses "
+                    + _pulseFKey + ", change that mod's key. Otherwise the story isn't letting you switch to " + _pulseWho + " yet.";
+            return "The game didn't switch to " + _pulseWho + ". The story may not be letting you switch to " + _pulseWho + " yet.";
+        }
+
+        // Blockers() for the player: the ones a player can do something about, in plain words.
+        List<string> Reasons()
+        {
+            var r = new List<string>();
+            try
+            {
+                int ped = Me(), player = Call<int>(PLAYER_ID);
+                if (Call<int>(WANTED_LEVEL, player) > 0) r.Add("you're wanted by the police");
+                if (Call<bool>(MISSION_FLAG)) r.Add("a mission is running");
+                if (Call<bool>(CUTSCENE_PLAYING)) r.Add("a cutscene is playing");
+                if (Call<bool>(ARRESTED, player, true)) r.Add("you're being arrested");
+                if (Call<bool>(RAGDOLL, ped)) r.Add("you're knocked down");
+                if (Threads("appcamera") > 0) r.Add("the phone camera is open");
+                if (Threads("selector") == 0) r.Add("the game has switching turned off right now");
+            }
+            catch { }
+            return r;
         }
 
         // What the game's selector checks before it opens (selector.c func_120), as far as natives can see it.
@@ -963,19 +1362,6 @@ namespace ViSwitch
             StartGameSwitch(_chainTarget);
         }
 
-        // From Lucia to the story character who isn't her host, in one flight, the game's own. GTA6Hud's way is two
-        // (its sky switch back to the host, then the game's switch on: "switched to michael and i still got switched
-        // to franklin but like 2 seconds later it did another switch"), and a fade with the host brought in under it
-        // left the game refusing its switch in the dark for 25 s, then the host where Lucia stood ("I switched to
-        // trevor and got fucking franklin"). The game's switch (its sky camera, the character's own scene, outfit
-        // and weapons) only starts from a story character, so: the host goes unseen just behind Lucia and the player
-        // is handed to him (what GTA6Hud does at the top of its switch: her outfit noted, the host's events back on,
-        // Lucia left in the world; it notices the player isn't Lucia any more and saves her spot itself), and the
-        // game's switch is asked for at once. Its camera rises from her spot with her standing in it. The host comes
-        // back where he was before her once he's off screen (UpdateHiddenHost). Jason leaves the same way, from his
-        // host. A host who isn't in the world any more (GTA6Hud keeps one only for the session it made him in: after a
-        // restart as Lucia it swapped you into him first, then switched) is a stand-in in his saved clothes, sent to
-        // one of his own spots from the sky and given back to the game after. False when it can't: GTA6Hud's way then.
         bool BackToHostAt(Ped from, int target, Ped host, int hostIndex)
         {
             if (_mLeaveInWorld == null || from == null || !from.Exists()) return false;
@@ -1129,8 +1515,6 @@ namespace ViSwitch
 
         static string Who(int i) { return i == 3 ? "Lucia" : i == 4 ? "Jason" : (i >= 0 && i < 3 ? StoryNames[i] : "?"); }
 
-        // A random scene of the owner's (all of them for -1), not the last one, nor one within minDistance of
-        // awayFrom while there are others.
         Scene PickScene(int owner, Vector3 awayFrom = default(Vector3), float minDistance = 0f)
         {
             var pool = new List<int>();

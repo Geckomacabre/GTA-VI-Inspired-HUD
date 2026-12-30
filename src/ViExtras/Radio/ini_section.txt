@@ -6,7 +6,22 @@
 ; (D-pad Down) mutes while it is open, MuteKey mutes anywhere.
 ; GTA6Hud has a radio wheel of its own on the same button. This one stays off
 ; while GTA6Hud.ini [Radio] Enabled is True: set that False to use this one.
+; Gta6Look: the menu as in GTA VI. On the left VEHICLE / RADIO / ON DEMAND, Up /
+; Down (the right stick up / down) to move between them; LB / RB step too. On
+; RADIO, Space or Enter (Cross, or a right-stick click) is TURN OFF / TURN ON:
+; while off every tile dims and stepping only browses, and TURN ON puts on the
+; station in the frame. MuteKey turns it off and on the same way, anywhere.
+; On Demand keeps its own keys. False brings back the old wheel, with its RADIO
+; OFF tile and mute icon.
+; VehicleTab: the car's controls on the VEHICLE row (headlights, hazards,
+; underglow, engine, trunk, hood, doors, windows, seat, indicators, interior
+; light). Space does the tile's action; on DOORS, WINDOWS and SEAT, ListKey
+; (Square on a pad) opens a list of each one. A passenger can open it on VEHICLE
+; alone (their own door and window, and SEAT) while the radio is the driver's.
 Enabled = True
+Gta6Look = True
+VehicleTab = True
+ListKey = X
 Key = Q
 MuteKey = O
 ScrollRadio = True
@@ -16,6 +31,8 @@ AutoRepeatRate = 120
 Controller = True
 ControllerDeadzone = 0.5
 ControllerLockCamera = True
+; Space (a right-stick click) mutes in the wheel; with Gta6Look on ON DEMAND
+; only (on RADIO it is TURN OFF / TURN ON).
 MuteInWheel = True
 ; Keep the game's own radio wheel and next / previous station keys off.
 DisableVanillaRadioControls = True
@@ -36,13 +53,16 @@ RadioSounds = True
 SoundVolume = 20
 ; The HUD. Under the station name go the song and its artist; with no song
 ; (a talk station) the genre, which Subtitle = none drops. MuteDim drains it of
-; colour while muted. SlideTime is real ms.
+; colour while muted (the old look; Gta6Look dims it as off). SideIcons: the
+; switch and mute icon (Gta6Look: the category column and the prompts).
+; SlideTime is real ms (170 is GTA VI's; the old wheel had 110).
 Hud = True
 MuteDim = True
 SideIcons = True
 Subtitle = genre
-SlideTime = 110
-; Stations: every one the game has unlocked, plus a RADIO OFF tile. Hide some
+SlideTime = 170
+; Stations: every one the game has unlocked, plus a RADIO OFF tile (not with
+; Gta6Look, which turns the radio off instead). Hide some
 ; by their game names, comma separated (e.g. RADIO_05_TALK_01, RADIO_11_TALK_02).
 IncludeOff = True
 OffLabel = RADIO OFF

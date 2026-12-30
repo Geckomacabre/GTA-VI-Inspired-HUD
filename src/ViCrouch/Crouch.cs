@@ -65,6 +65,15 @@ namespace ViExtras
         private GTA.Math.Vector3 _pivot;
         private readonly bool _bodyCapsule;
         private bool _crouchWas, _crawlWas;
+        // Beta 11: crouch on a tap, stealth on a hold, as an option. [Crouch] TapHold = True: a tap of the crouch key
+        // (let go before HoldMs) crouches or stands up again; holding it HoldMs switches GTA's stealth mode on or off,
+        // once per hold. With the key on Left Ctrl, GTA's own stealth key (INPUT_DUCK), GTA doesn't get the key while
+        // this has it, so one press never does both. Off by default: it changes what a tap does today (the first tap is
+        // stealth, a second inside a second crouches). False: as before.
+        private readonly bool _tapHold;
+        private readonly int _holdMs;
+        private bool _tapArmed, _holdFired;   // the key is down and still a tap / the hold has done its stealth switch
+        private long _tapAt;
 
         public static bool IsCrouched { get; private set; }
         public static bool IsProne { get; private set; }
@@ -76,6 +85,8 @@ namespace ViExtras
             _crouchKey = Config.Get("Crouch", "Key", Keys.LControlKey);
             _overrideStealth = Config.Get("Crouch", "OverrideStealthMode", false);
             _fpsMode = Config.Get("Crouch", "FpsMode", false);
+            _tapHold = Config.Get("Crouch", "TapHold", false);
+            _holdMs = Math.Max(150, Math.Min(1500, Config.Get("Crouch", "HoldMs", 300)));
             _crawlOn = Config.Get("Crawl", "Enabled", true);
             _crawlKey = Config.Get("Crawl", "Key", Keys.RControlKey);
             _ownCrawl = Config.Get("Crawl", "OwnClips", true);
@@ -101,6 +112,7 @@ namespace ViExtras
                 if ((_crouched || _prone) && (_stancePed == null || _stancePed.Handle != ped.Handle)) DropStances();
                 bool crouchKey = _crouchOn && IsKeyHeld(_crouchKey), crawlKey = _crawlOn && IsKeyHeld(_crawlKey);
                 bool crouchPressed = crouchKey && !_crouchWas, crawlPressed = crawlKey && !_crawlWas;
+                bool crouchReleased = !crouchKey && _crouchWas;
                 _crouchWas = crouchKey;
                 _crawlWas = crawlKey;
 
@@ -109,9 +121,20 @@ namespace ViExtras
                 if (crouchPressed || crawlPressed)
                 {
                     bool keysFree = GameInFront() && !HudBridge.UiInTheWay && !BinocularsUp() && !ped.IsInVehicle();
-                    if (crouchPressed && keysFree) CrouchKeyPressed(ped);
+                    if (crouchPressed && keysFree)
+                    {
+                        if (_tapHold)
+                        {
+                            // TapHold: nothing yet; the release (a tap) or HoldMs (a hold) decides
+                            _tapArmed = true;
+                            _holdFired = false;
+                            _tapAt = RealTime.Ms;
+                        }
+                        else CrouchKeyPressed(ped);
+                    }
                     if (crawlPressed && keysFree) CrawlKeyPressed(ped);
                 }
+                if (_tapHold) TapHoldFrame(Game.Player.Character, crouchKey, crouchReleased);
 
                 if (_crouched) CrouchFrame(Game.Player.Character);
                 if (_prone) CrawlFrame(Game.Player.Character);
@@ -192,6 +215,7 @@ namespace ViExtras
                 Function.Call(Hash.SET_PED_CONFIG_FLAG, p, 48, false);   // CPED_CONFIG_FLAG_BlockWeaponSwitching
             }
             _crouched = _prone = _crawling = _inAction = _forceEndProne = false;
+            _tapArmed = _holdFired = false;
             _loopDir = null;
             _stopPending = false;
             ResetTurn();
@@ -277,6 +301,39 @@ namespace ViExtras
             Function.Call(Hash.SET_PED_STRAFE_CLIPSET, p, "move_ped_crouched_strafing");
         }
 
+        // [Crouch] TapHold, every frame: the key this press belongs to is kept from GTA (Left Ctrl is its stealth key),
+        // HoldMs of holding switches stealth once, and letting go before that is the tap (crouch / stand up).
+        private void TapHoldFrame(Ped p, bool keyDown, bool released)
+        {
+            if (!_tapArmed && !_holdFired) return;   // not a press that was ours (a menu had the keys, or in a vehicle)
+            if (_crouchKey == Keys.LControlKey) Function.Call(Hash.DISABLE_CONTROL_ACTION, 0, 36, true);   // INPUT_DUCK
+            if (keyDown && _tapArmed && RealTime.Ms - _tapAt >= _holdMs)
+            {
+                _tapArmed = false;
+                _holdFired = true;
+                StealthHold(p);
+            }
+            if (!released && keyDown) return;
+            // the key is up (this frame still without INPUT_DUCK, above)
+            bool tap = _tapArmed;
+            _tapArmed = _holdFired = false;
+            if (tap) CrouchKeyPressed(p);
+        }
+
+        // A hold of the crouch key: GTA's stealth mode on, or off again. From a crouch: up out of it, into stealth.
+        private void StealthHold(Ped p)
+        {
+            if (_inAction || HudBridge.Busy || _prone || p == null || !p.Exists()) return;
+            if (!CanCrouchCrawl(p) || !Function.Call<bool>(Hash.IS_PED_HUMAN, p)) return;
+            bool on = Function.Call<bool>(Hash.GET_PED_STEALTH_MOVEMENT, p);
+            if (_crouched)
+            {
+                _crouched = false;
+                ResetCrouch(p);
+            }
+            Function.Call(Hash.SET_PED_STEALTH_MOVEMENT, p, !on, "DEFAULT_ACTION");
+        }
+
         private void CrouchKeyPressed(Ped p)
         {
             if (_inAction || HudBridge.Busy) return;
@@ -290,7 +347,9 @@ namespace ViExtras
 
             // Left Ctrl is GTA's duck (stealth) key too: the first tap is stealth,
             // a second inside a second (while in stealth) is the crouch.
-            if (_crouchKey == Keys.LControlKey)
+            // (TapHold: the tap is the crouch at once; GTA never got the key, see TapHoldFrame)
+            if (_tapHold) { }
+            else if (_crouchKey == Keys.LControlKey)
             {
                 if (_overrideStealth) Function.Call(Hash.DISABLE_CONTROL_ACTION, 0, 36, true);
                 else if (!_prone)

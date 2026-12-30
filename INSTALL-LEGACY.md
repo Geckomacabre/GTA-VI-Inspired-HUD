@@ -11,11 +11,9 @@ Use the **[Enhanced guide](INSTALL-ENHANCED.md)** instead.
 
 > [!IMPORTANT]
 > ### 💬 Need help? Join our support Discord
-> This version is a **fork of FBICat's VI HUD** with extra features. So it has its own support:
+> Questions or problems? Ask us here:
 > - **[discord.gg/geckomacabre](https://discord.gg/geckomacabre)**
 > - or a [GitHub issue](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues)
->
-> FBICat's Discord is there for his original mod. Please bring questions about this version to ours. Thank you!
 
 > ⚠️ **Mods are for Story Mode only.** Never go into GTA Online with mods installed. You can get banned.
 > (Script Hook V, one of the tools below, closes the game if you try.)
@@ -184,7 +182,7 @@ load in, or when your own music starts.
 
 | To... | Do this |
 | --- | --- |
-| **Switch character** | Hold **Left Alt** (controller: hold **D-pad down**).<br>Pick with **Q / E** or **Left / Right** (controller: **LB / RB**).<br>Then let go.<br>Jason and Lucia need their models (not included, see Step 5). |
+| **Switch character** | Hold **Left Alt** (controller: hold **D-pad Right**, then press **RB**).<br>Pick with **Q / E** or **Left / Right** (controller: **LB / RB**, D-pad Right still held).<br>Then let go.<br>Jason and Lucia need their models (not included, see Step 5). |
 | **See the minimap** | Get in a car. It only shows in vehicles, or when you're wanted. |
 | **Open the HUD settings** | Hold **V**. |
 | **Play your own music** | Put `.mp3` files in **`scripts\Hud\Radio\CustomMusic`** in your game folder.<br>In a car, hold the radio button (**Q**) and press **Down** (controller: right stick down) for **On Demand**.<br>A folder in `CustomMusic` is a station of its own.<br>**Left / Right** (right stick) switch stations.<br>The **mouse wheel** (D-pad Right / Up) changes the song. |
@@ -193,7 +191,7 @@ load in, or when your own music starts.
 
 ## Optional: VI loading screens
 
-**What you get:** FBICat's GTA VI start screen and loading screens, with Rockstar's Vice City pictures.
+**What you get:** The GTA VI start screen and loading screens, with Rockstar's Vice City pictures.
 **What you need:** **`GTA-VI-Inspired-HUD-<version>-LoadingScreens-Legacy.oiv`** from the same release as the HUD.
 The HUD works without it: install it only if you want them.
 
@@ -262,7 +260,7 @@ any settings.
    <Item>dlcpacks:/jasonped/</Item>
    ```
 8. Press **Ctrl + S** to save, and close the window.
-9. Start the game and hold **Left Alt** (controller: hold **D-pad Down**). Jason's card is after Trevor's.
+9. Start the game and hold **Left Alt** (controller: hold **D-pad Right**, then press **RB**). Jason's card is after Trevor's.
 
 ### Not working?
 
@@ -330,7 +328,7 @@ Below, **her archive** is **`luciaped.rpf`** for pack A, and **`luciaped_streame
    <Item>dlcpacks:/luciaped/</Item>
    ```
 8. Press **Ctrl + S** to save, and close the window.
-9. Start the game and hold **Left Alt** (controller: hold **D-pad Down**). Lucia's card is the last one.
+9. Start the game and hold **Left Alt** (controller: hold **D-pad Right**, then press **RB**). Lucia's card is the last one.
 
 ### Not working?
 
@@ -600,6 +598,7 @@ Or [open an issue](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues).
 
 | What happens | What to do |
 | --- | --- |
+| The game **crashes or shows a black screen while loading**, before any script runs, and it stops when the **`vihudweapons`** pack is taken out | The Slim Jim and Poo Bag weapons add weapon data to the game, so they can clash with other add-on weapon mods. They're a pack of their own so the rest of the HUD doesn't depend on them.<br>1. Close the game.<br>2. Open **`mods\update\update.rpf`** (**`update\update.rpf`** if your game has no `mods` folder), then `common\data\dlclist.xml`, and delete the line **`<Item>dlcpacks:/vihudweapons/</Item>`**. Deleting the **`vihudweapons`** folder in **`x64\dlcpacks`** works too.<br>3. Start the game. The HUD, the animations and the props keep working. The Slim Jim and the Poo Bag stay out of the weapon wheel, and `scripts\ViExtras.log` says so once.<br>If it still crashes, do the same with the `vihudanims` line, then send `ScriptHookVDotNet.log` and the list of your other weapon mods. |
 | A Script Hook V message says **"unknown game version"** | GTA V just updated. Script Hook V hasn't caught up yet.<br>1. Wait for a new Script Hook V.<br>2. Redo Step 2. |
 | The game starts but **the new HUD doesn't show** | Your Script Hook V .NET is too old, or one of its files is missing.<br>Redo Step 3 with the newest version, copying all 5 files. |
 | The HUD doesn't show, and `asiloader.log` in your game folder says **"ScriptHookVDotNet.asi" failed to load** | Windows couldn't start Script Hook V .NET. That's about Windows, not your game files, so a fresh copy of the game won't help.<br>1. Install [.NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/thank-you/net48-web-installer). If it says it's already installed, that's fine.<br>2. Install the [Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe). If it offers **Repair**, pick that.<br>3. Check your antivirus's quarantine for `ScriptHookVDotNet.asi`, and allow it if it's there.<br>4. Restart your PC and start the game.<br>**Still failing?** Check that `ScriptHookV.dll` is next to `GTA5.exe` (Step 2). |
@@ -613,10 +612,20 @@ Or [open an issue](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues).
 | Your game folder has **`MiniMap.asi`** or **`MiniMapHudPresent.asi`** (from another 3D minimap mod or an older install) | 1. Delete it.<br>2. Delete **`scripts\MiniMap.dll`** too, if it's there. (The HUD's is `scripts\ViMinimap.dll`.)<br>3. Keep **`ViMinimap.asi`** next to `GTA5.exe`.<br>💡 It's an older copy of the minimap plugin. The HUD brings its own copy as `ViMinimap.asi`. Two copies loaded at once get in each other's way. |
 | The game **crashes while loading** | 1. Install the mod again (Step 6). It raises the game limits the HUD needs.<br>2. Have other big mods (extra characters, maps)? Try turning them off. |
 | The game **crashes while loading** since you added **Forests of San Andreas** or **GTA V Remastered** | The maps' many trees can fill three of the game's pools.<br>1. In OpenIV, switch on **Edit mode**.<br>2. Open: `mods` → `update` → `update.rpf` → `common` → `data` → **`gameconfig.xml`**.<br>3. Set the `PoolSize` `value` of **`Building`** to `70000`.<br>4. Set **`phInstGta`** to `20000`.<br>5. Set **`StaticBounds`** to `20000`.<br>Leave a value that's already higher.<br>⚠️ Don't install a different `gameconfig.xml` instead. It would replace the one the HUD set up. (If you did, install the mod again, as in Step 6.)<br>Still crashing? Add the [Heap Adjuster](https://www.gta5-mods.com/tools/heapadjuster), which the maps' own guide suggests too. |
+| The game **crashes** with **NaturalVision** (NVE) and the HUD together | We haven't found a clash, but two big mods can run into the game's limits, and the install order matters:<br>1. Install NVE first and the HUD **last** (Step 6). Installed NVE after it, or updated it? Install the HUD again.<br>2. Add the [Heap Adjuster](https://www.gta5-mods.com/tools/heapadjuster) and the [Packfile Limit Adjuster](https://www.gta5-mods.com/tools/packfile-limit-adjuster).<br>Still crashing? Post in the Discord with `ScriptHookVDotNet.log` and `scripts\ViExtras.log`, and say when it crashes (starting, loading or playing). |
 | A message says **Lucia is not registered** | Lucia isn't included with the HUD any more (see Step 5).<br>**Don't have her?** Set `Enabled = False` under `[Lucia]` in `scripts\GTA6Hud.ini`. The message goes away.<br>**Have a Lucia model?** Her pack is missing from `dlclist.xml`. Add its line.<br>💡 If the message mentions a `VIHudSetup.exe`, ignore that part. This mod doesn't use it. |
 | **Switching characters crashes**, and your game isn't in English | Players report this only happens when the game is set to another language.<br>Until it's fixed, set GTA V's language to **English** in your game launcher's settings for GTA V. |
+| **Switching characters doesn't work**, or a switch **opens another mod's menu** (a trainer, for example) | The HUD switches by pressing GTA's own character keys for you: **F5** for Michael, **F6** for Franklin, **F7** for Trevor. Another mod on one of those keys gets the press too: its menu opens, and it can stop the switch. Players have hit this with **Rampage Trainer** on F5 and **Swap Main Rides** on F7.<br>Change that mod's key in its own settings, so F5, F6 and F7 are free. |
 | The HUD says your game **won't save in its folder**, and a **Windows prompt** asks to let **icacls** make changes | Your game is in **Program Files**. Windows lets only administrators change files there. So the HUD can't save its settings (and ReShade can't save its own).<br>1. Click **Yes**. It lets your Windows user change the game folder.<br>(The same as doing it by hand in the folder's **Properties** → **Security**.)<br>2. Restart the game once.<br>**Clicked No?** You're asked again the next time you start the game.<br>To stop the question, set `[GameFolder] FixAccess = False` in `ViExtras.ini`. |
 | You want to **carry more than $20,000 in cash** | 1. Close the game.<br>2. Open **`scripts\GTA6Hud.ini`** with Notepad.<br>3. Under **`[TopRight]`**, change **`WalletCap = 20000`** to the amount you want, for example `WalletCap = 1000000`.<br>4. Save the file and start the game.<br>Cash over the limit goes into BuckMe, and ATMs let you withdraw up to the limit.<br>💡 You don't need this for Leonida Customs: what your cash can't cover comes out of BuckMe. |
+| The game **crashes after the loading screen**, and you have **two Script Hook V .NET** installs (for example `ScriptHookVDotNet-Loader.asi` next to `ScriptHookVDotNet.asi`) | Both load on every start and fight over the scripts. Keep only the one for your edition and delete the other's files. From 3.0 the HUD says so in the feed and in `scripts\ViExtras.log` ("two Script Hook V .NET runtimes load"). |
+| The minimap's icons **flicker** or there are **two minimaps** after a manual install | An old minimap mod is still there: `MiniMap.asi` or `MiniMapHudPresent.asi` next to the game's exe, or `scripts\MiniMap.dll`. Delete them: `ViMinimap.asi` replaces them. The HUD names any it finds in `scripts\ViExtras.log`. |
+| **No minimap at all**, and the rest of the HUD works | `ViMinimap.asi` must be next to the game's exe, not in `mods` or `scripts`. The HUD checks this at start (`scripts\ViExtras.log`, "isn't next to the game's exe"). |
+| The game stops with **ERR_SYS_INVALIDRESOURCE_5** ("corrupt game data") right after you install the HUD | The package for the other edition went in: its files are in the other game's format. `GTA5.exe` = **Legacy**, `GTA5_Enhanced.exe` = **Enhanced**.<br>1. Run the HUD's uninstaller (see "How to remove the mod").<br>2. Install the package whose name matches your game: `..._Legacy.oiv` or `..._Enhanced.oiv`.<br>If the game still starts, the HUD says so itself (in the feed and `scripts\ViExtras.log`: "the Legacy package's packs are installed on GTA V Enhanced" or the other way round). |
+| The HUD says **"the HUD's packs aren't loaded"**, or only the HUD's fonts show and none of its pictures | The game didn't load the HUD's packs. The message says why:<br>• **not installed**: install the HUD again (Step 6).<br>• **another mod's `dlclist.xml`**: a mod installed after the HUD replaced the list of packs. Install the HUD again, after your other mods.<br>• **OpenIV.asi missing**: in OpenIV, **Tools** → **ASI Manager** → install **OpenIV.asi**.<br>To turn this check off: `[SetupCheck] Packs = False` in `scripts\ViExtras.ini`. |
+| The game **crashes while loading** since a **GTA V update**, and stops when you move **`mods\update`** out of the way | Your `mods\update\update.rpf` is an old copy of the game's, from before the update. OpenIV keeps using the copy that's there.<br>1. In `mods\update`, rename **`update.rpf`** to **`update.rpf.old`**.<br>2. Install the HUD again (Step 6). OpenIV makes a fresh copy from your game.<br>3. Install again any other mod that went into `update.rpf`. Its changes were in the old copy.<br>Working again? You can delete `update.rpf.old`. |
+| The pause menu's text shows **boxes (□□□)** in Russian, Ukrainian, Polish, Turkish or another language | Up to 3.0 beta 6 the HUD's pause menu screens only had the letters of English and Western Europe. **Install 3.0 beta 7 or newer**: they now have the Cyrillic, Polish, Turkish, Czech and other Central European letters too.<br>Still boxes, or Chinese, Japanese or Korean? Use GTA's own pause screens:<br>1. In **`scripts\ViPacks.ini`**, set **`PauseMovies = GTA`**.<br>2. Close the game.<br>3. In your game folder, right-click an empty spot → **Open in Terminal**, and run `powershell -ExecutionPolicy Bypass -File ViSetup.ps1 -Apply`. |
+| The **uninstaller fails**, or leaves the HUD behind | Use the uninstaller of the same version as your HUD: 3.0's knows the 3.0 packs (`vihudskin_hud`, `vihudskin_pause`, `vihudskin_switch`, Legacy also `viphone`), older ones don't.<br>Still there? Remove it by hand ("How to remove the mod" → "Or by hand"), and delete those packs' folders and `dlclist.xml` lines too. |
 | **Something else** | Ask in the **[support Discord](https://discord.gg/geckomacabre)**.<br>Or [open an issue](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues) and attach these files from your game folder:<br>`ScriptHookVDotNet.log`<br>`ViMinimap.log`<br>`scripts\GTA6Hud.perf.log`<br>`scripts\GTA6Hud.error.log` |
 
 ---
@@ -661,12 +670,15 @@ An `.oiv` is just a zip:
 1. Download **[GTA-VI-Inspired-HUD-Uninstall-Legacy.oiv](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/raw/main/extras/GTA-VI-Inspired-HUD-Uninstall-Legacy.oiv)**.
 2. In OpenIV: **Tools** → **Package Installer**, pick it, **Install**, and choose the **mods folder**, as for the HUD.
 
-It takes off only the HUD: its scripts, **`ViMinimap.asi`** and **`ViPreload.asi`**, its three packs and their lines in `dlclist.xml`, whichever
+It takes off only the HUD: its scripts, **`ViMinimap.asi`** and **`ViPreload.asi`**, its packs and their lines in `dlclist.xml`, whichever
 version you have. It also puts GTA's own minimap back where it was (the HUD moves it off the screen). Your other mods
 stay as they are.
 
 It leaves:
-- **Your progress**, in `scripts\Hud\Save`, in case you come back. Not coming back? Delete the **`scripts\Hud`** folder.
+- **Your progress** (money, cars, challenges, outfits, skills and the rest). From 3.0.0 beta test 4 it lives in
+  **`Documents\Rockstar Games\GTA V\GTA VI HUD`**, outside the game folder, so uninstalling, reinstalling or
+  updating keeps it. The first time each file is used, the HUD copies it there from the game folder, so progress
+  from older versions comes along. Not coming back? Delete that **`GTA VI HUD`** folder.
 - **The HUD's logs:** `scripts\GTA6Hud.perf.log`, `scripts\ViExtras.log` and the like, and `ViMinimap.log` next to
   `GTA5.exe`. You can delete them.
 - **`scripts\LemonUI.SHVDN3.dll`**, because other mods use it too.
@@ -687,10 +699,10 @@ It leaves:
    - the **`MiniMap.*`** files, unless you also use the standalone GTA VI MiniMap mod
    - the **`Hud`**, **`ViExtras`**, **`ViWasted`**, **`ViCustoms`** and **`ViCrouch`** folders
 4. In your game folder, open **`mods\update\x64\dlcpacks`** and delete the **`vihud`**, **`vihudfonts`** and
-   **`vihudanims`** folders.
+   **`vihudanims`** and **`vihudweapons`** folders, and (from 3.0) **`vihudskin_hud`**, **`vihudskin_pause`**, **`vihudskin_switch`** and **`viphone`**.
 5. Open **OpenIV** and click **Edit mode** at the top, so it's on.
 6. In OpenIV, open: `mods` → `update` → **`update.rpf`** → `common` → `data`. Right-click **`dlclist.xml`** → **Edit**.
-7. Delete the three lines with **`dlcpacks:/vihud/`**, **`dlcpacks:/vihudfonts/`** and **`dlcpacks:/vihudanims/`**.
+7. Delete the lines with **`dlcpacks:/vihud/`**, **`dlcpacks:/vihudfonts/`**, **`dlcpacks:/vihudanims/`** and **`dlcpacks:/vihudweapons/`**, and (from 3.0) the ones with `vihudskin_hud`, `vihudskin_pause`, `vihudskin_switch` and `viphone`.
    Leave every other line as it is.
 8. Press **Ctrl + S** to save, and close the window.
 9. Put GTA's own minimap back: open `update` → **`update.rpf`** → `common` → `data` → **`ui`** (the game's own, not

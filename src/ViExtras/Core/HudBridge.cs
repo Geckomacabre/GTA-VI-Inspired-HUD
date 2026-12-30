@@ -7,15 +7,17 @@ using GTA.Native;
 namespace ViExtras
 {
     /// <summary>
-    /// What the extras can see of FBICat's HUD and minimap, read the same way
+    /// What the extras can see of GTA6Hud and minimap, read the same way
     /// GTA6Hud itself talks to ViMinimap: public statics, found by reflection,
     /// so nothing here needs either DLL to build or to be installed.
     /// </summary>
     internal static class HudBridge
     {
         private static bool _looked;
+        private static long _retryLook;
         private static FieldInfo _menuOpen;      // ViMinimapBridge.HudMenuOpen
         private static FieldInfo _viPauseOpen;   // GTA6Hud.GTA6Hud.ViPauseOpen
+        private static FieldInfo _viPromptFrame; // GTA6Hud.GTA6Hud.ViPromptFrame (N55): GET_FRAME_COUNT while a world / hold prompt is drawn
         private static FieldInfo _wheelControl;  // GTA6Hud.Ref.WheelVehicleOpenControl ([Wheel] VehicleOpenControl)
         private static int _wheelHolds;
         private static int _wheelControlWas;
@@ -24,7 +26,8 @@ namespace ViExtras
 
         private static void Look()
         {
-            if (_looked) return;
+            if (_looked && (_wheelControl != null || RealTime.Ms < _retryLook)) return;
+            _retryLook = RealTime.Ms + 5000;
             _looked = true;
             foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
             {
@@ -34,6 +37,7 @@ namespace ViExtras
                     if (bridge != null) _menuOpen = bridge.GetField("HudMenuOpen", BindingFlags.Public | BindingFlags.Static);
                     Type hud = asm.GetType("GTA6Hud.GTA6Hud", false);
                     if (hud != null) _viPauseOpen = hud.GetField("ViPauseOpen", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static);
+                    if (hud != null) _viPromptFrame = hud.GetField("ViPromptFrame", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static);
                     Type refs = asm.GetType("GTA6Hud.Ref", false);
                     if (refs != null) _wheelControl = refs.GetField("WheelVehicleOpenControl", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static);
                 }
@@ -41,11 +45,45 @@ namespace ViExtras
             }
         }
 
-        /// <summary>
-        /// Hides the 3D minimap while held. ViMinimap hides itself whenever this
-        /// flag is up (GTA6Hud raises it for its own shops and cameras), and
-        /// GTA6Hud only writes it when its own menus open or close.
-        /// </summary>
+        private static int _topRightHolds;
+        private static readonly (string type, string field, bool hidden)[] TopRight =
+            { ("GTA6Hud.GTA6Hud", "_viStarsOff", true), ("GTA6Hud.GTA6Hud", "_viWeaponOff", true), ("GTA6Hud.Ref", "PoliceIconsEnabled", false) };
+        private static FieldInfo[] _topRightFields;
+        private static bool[] _topRightWas;
+
+        public static void HoldTopRightHidden(bool hold)
+        {
+            try
+            {
+                if (_topRightFields == null)
+                {
+                    _topRightFields = new FieldInfo[TopRight.Length];
+                    _topRightWas = new bool[TopRight.Length];
+                    foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+                        for (int i = 0; i < TopRight.Length; i++)
+                        {
+                            if (_topRightFields[i] != null) continue;
+                            Type t = null;
+                            try { t = asm.GetType(TopRight[i].type, false); } catch { }
+                            _topRightFields[i] = t?.GetField(TopRight[i].field, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static);
+                        }
+                }
+                if (hold) { if (_topRightHolds++ != 0) return; }
+                else if (_topRightHolds == 0 || --_topRightHolds != 0) return;
+                for (int i = 0; i < TopRight.Length; i++)
+                {
+                    FieldInfo f = _topRightFields[i];
+                    if (f == null || f.FieldType != typeof(bool)) continue;
+                    if (hold) { _topRightWas[i] = (bool)f.GetValue(null); f.SetValue(null, TopRight[i].hidden); }
+                    else if ((bool)f.GetValue(null) == TopRight[i].hidden) f.SetValue(null, _topRightWas[i]);
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>Something here holds the minimap hidden (radio wheel, weapon wheel, binoculars, crash camera, skills).</summary>
+        public static bool MinimapHeldHidden => _minimapHolds > 0;
+
         public static void HoldMinimapHidden(bool hold)
         {
             Look();
@@ -69,15 +107,8 @@ namespace ViExtras
             _menuKnown = false;   // HudMenuOpen reads the holds: asked afresh, even within the frame
         }
 
-        /// <summary>
-        /// Keeps GTA6Hud's in-vehicle weapon wheel off its pad / arrow button
-        /// ([Wheel] VehicleOpenControl, 190: Right arrow and D-pad Right) while
-        /// held. GTA6Hud reads that button even when it is disabled, and only stood
-        /// down for its own radio wheel; while the radio wheel here is open the same
-        /// button steps the station. The setting is pointed at F1 (Rockstar
-        /// Editor recording, 288) for as long as the hold lasts, and put back after.
-        /// Tab still opens GTA6Hud's wheel on a keyboard. Reference-counted.
-        /// </summary>
+        public static int VehicleWheelButtonHeldFrom => _wheelHolds > 0 ? _wheelControlWas : -1;
+
         public static void HoldVehicleWheelButton(bool hold)
         {
             Look();
@@ -261,7 +292,124 @@ namespace ViExtras
         private static FieldInfo _cardTop;
         private static bool _hudLogged;
 
-        /// <summary>GTA6Hud's running script, or null when it is not (yet) found.</summary>
+        private static MethodInfo _openTab;
+        private static bool _openTabLooked;
+        private static object _hudScript;
+
+        /// <summary>
+        /// Opens GTA6Hud's pause menu on one of its tabs (0: the character tab with the skills, 1: map, 2: brief,
+        /// 3: progress), through the static GTA6Hud.ViOpenPauseTab its 3.0 patch adds. False when this GTA6Hud has
+        /// no such tab or it could not open.
+        /// </summary>
+        public static bool OpenPauseTab(int tab)
+        {
+            try
+            {
+                if (!_openTabLooked)
+                {
+                    _openTabLooked = true;
+                    foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        Type t = asm.GetType("GTA6Hud.GTA6Hud", false);
+                        if (t == null) continue;
+                        _openTab = t.GetMethod("ViOpenPauseTab", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                        if (_openTab != null) break;
+                    }
+                    if (_openTab == null) Log.Write("HudBridge", "GTA6Hud has no pause menu character tab; K opens the skills panel");
+                }
+                if (_openTab == null) return false;
+                object hud = Gta6HudScript();
+                if (hud == null) return false;
+                return (bool)_openTab.Invoke(null, new object[] { hud, tab });
+            }
+            catch (Exception ex)
+            {
+                Log.Write("HudBridge", "pause menu tab: " + (ex.InnerException ?? ex).Message);
+                return false;
+            }
+        }
+
+        private static object Gta6HudScript()
+        {
+            if (_hudScript != null) return _hudScript;
+            foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type domain = asm.GetType("SHVDN.ScriptDomain", false);
+                if (domain == null) continue;
+                object current = domain.GetProperty("CurrentDomain", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+                if (!(domain.GetProperty("RunningScripts")?.GetValue(current) is System.Collections.IEnumerable scripts)) continue;
+                foreach (object s in scripts)
+                {
+                    object inst = s?.GetType().GetProperty("ScriptInstance")?.GetValue(s);
+                    if (inst != null && inst.GetType().FullName == "GTA6Hud.GTA6Hud") return _hudScript = inst;
+                }
+            }
+            return null;
+        }
+
+        private static FieldInfo _cardRight, _pauseHold;
+        private static bool _cardRightLooked, _pauseHoldLooked;
+
+        public static void HoldPause(int ms)
+        {
+            object hud = Gta6HudScript();
+            if (hud == null) return;
+            if (!_pauseHoldLooked)
+            {
+                _pauseHoldLooked = true;
+                _pauseHold = hud.GetType().GetField("ViPauseHoldUntil", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            }
+            try { _pauseHold?.SetValue(null, Game.GameTime + ms); } catch { _pauseHold = null; }
+        }
+
+        /// <summary>
+        /// GTA6Hud's vehicle card bottom-right for the next ms (GTA6Hud 3.0 alpha 2, ViHud30.ViCardRightUntil): GTA VI
+        /// shows the card there while its radio and vehicle menu is open. Nothing with an older GTA6Hud.
+        /// </summary>
+        public static void CardRightFor(int ms)
+        {
+            object hud = Gta6HudScript();
+            if (hud == null) return;
+            if (!_cardRightLooked)
+            {
+                _cardRightLooked = true;
+                _cardRight = hud.GetType().GetField("ViCardRightUntil", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            }
+            try { _cardRight?.SetValue(null, Game.GameTime + ms); } catch { _cardRight = null; }
+        }
+
+        private static FieldInfo _helpBottom, _helpAt;
+        private static bool _helpLooked;
+
+        /// <summary>
+        /// The bottom of GTA6Hud's help box (canvas px, frame coordinates) while it's on screen, or 0 (GTA6Hud 3.0 chain
+        /// step 28, ViHudFrame._viHelpBottom / _viHelpAt: the box grows down a line at a time, and a long one, or a
+        /// translated one, reached the wanted box). Nothing with an older GTA6Hud.
+        /// </summary>
+        public static float HelpBottom
+        {
+            get
+            {
+                object hud = Gta6HudScript();
+                if (hud == null) return 0f;
+                if (!_helpLooked)
+                {
+                    _helpLooked = true;
+                    const BindingFlags Stat = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+                    _helpBottom = hud.GetType().GetField("_viHelpBottom", Stat);
+                    _helpAt = hud.GetType().GetField("_viHelpAt", Stat);
+                }
+                if (_helpBottom == null || _helpAt == null) return 0f;
+                try
+                {
+                    int at = (int)_helpAt.GetValue(null);
+                    int age = Game.GameTime - at;
+                    return age >= 0 && age < 150 ? (float)_helpBottom.GetValue(null) : 0f;
+                }
+                catch { _helpBottom = null; return 0f; }
+            }
+        }
+
         public static object Gta6Hud()
         {
             if (_hud != null || RealTime.Ms < _hudLookAt) return _hud;
@@ -377,7 +525,6 @@ namespace ViExtras
         /// </summary>
         public static bool UiInTheWay => InTheWay() != null;
 
-        /// <summary>What has the keys (for the logs), or null when nothing does.</summary>
         public static string InTheWay()
         {
             Fresh();
@@ -428,6 +575,60 @@ namespace ViExtras
                 try { return _viPauseOpen != null && (bool)_viPauseOpen.GetValue(null); }
                 catch { return false; }
             }
+        }
+
+        /// <summary>
+        /// GTA6Hud drew one of its E / Square world or hold prompts this frame or the last (N55). False with a GTA6Hud
+        /// that doesn't have ViPromptFrame.
+        /// </summary>
+        public static bool Gta6HudPromptUp
+        {
+            get
+            {
+                Look();
+                if (_viPromptFrame == null) return false;
+                try { return (int)_viPromptFrame.GetValue(null) >= Game.FrameCount - 1; }
+                catch { return false; }
+            }
+        }
+
+#if !VICUSTOMS && !VICROUCH
+        private static int _keyAtPrompt = -1;
+
+        /// <summary>
+        /// The interact key for a prompt of ours. GTA6Hud's ContextDown takes E (and Enter; Cross / A on a pad) from the
+        /// game for the frame it's asked in, so it's only asked while our prompt is on screen (ours); otherwise the same
+        /// keys are only looked at, so the press edge stays right and the game's own prompts (shops, wardrobes, beds,
+        /// golf, the TV) keep their key. ViExtras.ini [Prompts] KeyOnlyAtPrompt = False: as before (asked either way).
+        /// </summary>
+        public static bool InteractDown(Func<bool> contextDown, bool ours)
+        {
+            if (contextDown == null) return false;
+            if (_keyAtPrompt < 0) _keyAtPrompt = Config.Get("Prompts", "KeyOnlyAtPrompt", true) ? 1 : 0;
+            if (ours || _keyAtPrompt == 0) return contextDown();
+            if (KeyBinds.Down("Interact")) return true;
+            return Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, Glyphs.UsingPad ? 201 : 51);
+        }
+#endif
+
+        /// <summary>ViPromptFrame as it is now (int.MinValue without it), to put back after a draw of our own.</summary>
+        public static int Gta6HudPromptFrame
+        {
+            get
+            {
+                Look();
+                if (_viPromptFrame == null) return int.MinValue;
+                try { return (int)_viPromptFrame.GetValue(null); }
+                catch { return int.MinValue; }
+            }
+        }
+
+        /// <summary>Puts ViPromptFrame back to what Gta6HudPromptFrame read (our own prompt's stamp taken back).</summary>
+        public static void Gta6HudPromptFrameBack(int value)
+        {
+            if (_viPromptFrame == null || value == int.MinValue) return;
+            try { _viPromptFrame.SetValue(null, value); }
+            catch { }
         }
 
         /// <summary>The game's pause menu, or the VI one, is open.</summary>
@@ -510,11 +711,6 @@ namespace ViExtras
             catch { }
         }
 
-        /// <summary>
-        /// A typed delegate over one of GTA6Hud's methods, made once (null when it
-        /// can't be: not there, or not the shape expected). MethodInfo.Invoke every
-        /// frame boxes every argument into a new array.
-        /// </summary>
         internal static T Bind<T>(object target, MethodInfo m) where T : class
         {
             if (m == null) return null;

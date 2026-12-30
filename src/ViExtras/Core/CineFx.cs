@@ -2,15 +2,7 @@ using System.Drawing;
 
 namespace ViExtras
 {
-    /// <summary>
-    /// vice_hud's cinematic overlay (#cine-fx, SetCinematicFx): the Focus
-    /// effect's vignette in black with thin bars top and bottom, the vignette
-    /// breathing on a 2600 ms ease-in-out between scale 1 and 1.04. The vignette
-    /// is vice_hud's own CSS rendered to Art\cine_vignette.png
-    /// (tools/render_fivem_art.py). In the CSS the bars are children of the
-    /// scaled element and breathe with it, which reads as the frame pulsing;
-    /// here they hold still at their resting size (the user's call).
-    /// </summary>
+
     internal sealed class CineFx
     {
         private const float PulseMs = 2600f;
@@ -42,20 +34,21 @@ namespace ViExtras
                 s = t < 0.5f ? Num.Lerp(1f, 1.04f, e) : Num.Lerp(1.04f, 1f, e);
             }
 
-            float w = Canvas.W, h = Canvas.H;
+            // the whole screen, framed or not (a 16:9 frame on a wider screen would leave the sides unshaded)
+            float w = Canvas.RealW, h = Canvas.H, left = Canvas.FullLeft;
             float strength = Num.Clamp(Strength, 0f, 2f);
             string art = Paths.Art("cine_vignette.png");
             // The art is strength 1. Above that CSS clamps each stop's alpha at 1;
             // a second, lighter pass is close enough.
-            Canvas.Image(art, w * 0.5f, h * 0.5f, w * s, h * s, Canvas.Alpha(Color.White, Num.Clamp01(strength)), centered: true);
+            Canvas.Image(art, left + w * 0.5f, h * 0.5f, w * s, h * s, Canvas.Alpha(Color.White, Num.Clamp01(strength)), centered: true);
             if (strength > 1f)
-                Canvas.Image(art, w * 0.5f, h * 0.5f, w * s, h * s, Canvas.Alpha(Color.White, strength - 1f), centered: true);
+                Canvas.Image(art, left + w * 0.5f, h * 0.5f, w * s, h * s, Canvas.Alpha(Color.White, strength - 1f), centered: true);
 
             // .cine-bar at scale 1: the full width, at the top and the bottom.
             float bar = Num.Clamp(Bars, 0f, 0.2f) * h;
             if (bar <= 0f) return;
-            Canvas.Rect(0f, 0f, w, bar, Color.Black);
-            Canvas.Rect(0f, h - bar, w, bar, Color.Black);
+            Canvas.Rect(left, 0f, w, bar, Color.Black);
+            Canvas.Rect(left, h - bar, w, bar, Color.Black);
         }
     }
 }

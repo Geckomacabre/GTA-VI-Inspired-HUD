@@ -31,6 +31,7 @@ namespace ViExtras
         private const int DrivingStyle = 786603;   // GTA6Hud's, for its patrols
 
         private readonly int _stillMs;
+        private readonly bool _backIn;   // N36: [BountyPatrols] DriverGetsBackIn
         private bool _looked, _broken;
         private FieldInfo _heatField, _patrolsField, _vehicleField, _crewField, _speedField;
         private MethodInfo _retire;
@@ -46,6 +47,7 @@ namespace ViExtras
             Paths.Init(this);
             if (!Config.Get("BountyPatrols", "KeepMoving", true)) return;
             _stillMs = (int)(Math.Max(3f, Config.Get("BountyPatrols", "StillSeconds", 10f)) * 1000f);
+            _backIn = Config.Get("BountyPatrols", "DriverGetsBackIn", true);
             Interval = CheckMs;
             Tick += OnTick;
         }
@@ -90,6 +92,21 @@ namespace ViExtras
                 if (w.StillMs < _stillMs) continue;
                 w.StillMs = 0;
                 // a driver out of his car this long (a crash, a fight) isn't getting back in
+                // N36: a driver out on foot (dealing with a crime, a fight) and still near is sent back in first: let go
+                // straight away, GTA6Hud deleted the car and its crew the moment they were off screen
+                // a driver in a fight (or making an arrest) is left to it this time round: neither sent back nor let go
+                if (!atWheel && _backIn && driver != null && driver.Exists() && !driver.IsDead && Function.Call<bool>(Hash.IS_PED_IN_COMBAT, driver, 0)) continue;
+                if (!atWheel && _backIn && w.Tries < Tries && driver != null && driver.Exists() && !driver.IsDead
+                    && !driver.IsInVehicle() && driver.Position.DistanceTo(car.Position) < 60f)
+                {
+                    w.Tries++;
+                    Function.Call(Hash.TASK_ENTER_VEHICLE, driver, car, 20000, -1, 1f, 1, 0);
+                    for (int c = 1; c < crew.Count && c <= 3; c++)
+                        if (crew[c] != null && crew[c].Exists() && !crew[c].IsDead && !crew[c].IsInVehicle())
+                            Function.Call(Hash.TASK_ENTER_VEHICLE, crew[c], car, 20000, c - 1, 1f, 1, 0);
+                    Log.Write("PatrolsKeepMoving", "patrol " + car.Handle + ": driver out of the car " + (_stillMs / 1000) + " s, sent back in (" + w.Tries + ")");
+                    continue;
+                }
                 if (!atWheel) { Retire(heat, patrols, i, car, "its driver left the car"); continue; }
                 if (w.Tries >= Tries) { Retire(heat, patrols, i, car, "stuck"); continue; }
                 w.Tries++;

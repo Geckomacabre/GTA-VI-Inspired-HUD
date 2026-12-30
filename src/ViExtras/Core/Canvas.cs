@@ -36,18 +36,72 @@ namespace ViExtras
         private static float _w;
         private static long _wAt = -AspectMs;
 
+        /// <summary>
+        /// The canvas width the HUD lays out in: the screen's (1080 x its shape), or 1920 when the HUD frame (HudFrame:
+        /// GTA6Hud.ini [Ultrawide] HudFrame, Auto by default) keeps the HUD in a centred 16:9 frame on a wider screen.
+        /// Everything drawn through Canvas is moved over by X0 then, so a right-anchored picture sits at the frame's edge.
+        /// RealW is the whole screen's width (full-screen fills, and anything placed from the world, use it: FromScreen).
+        /// </summary>
         public static float W
         {
             get
             {
-                long now = RealTime.Ms;
-                if (now - _wAt >= AspectMs)
-                {
-                    _wAt = now;
-                    _w = 1080f * Screen.AspectRatio;
-                }
+                Refresh();
+                return _framed ? HudFrame.FrameW : _w;
+            }
+        }
+
+        public static float RealW
+        {
+            get
+            {
+                Refresh();
                 return _w;
             }
+        }
+
+        /// <summary>True while the HUD lays out in the centred 16:9 frame (HudFrame).</summary>
+        public static bool Framed
+        {
+            get
+            {
+                Refresh();
+                return _framed;
+            }
+        }
+
+        /// <summary>How far the 16:9 frame's left edge is in from the screen's (0 unframed).</summary>
+        public static float X0
+        {
+            get
+            {
+                Refresh();
+                return _framed ? (_w - HudFrame.FrameW) * 0.5f : 0f;
+            }
+        }
+
+        /// <summary>A screen x (canvas px of the whole screen, e.g. WorldToScreen x 1.5) as a frame x.</summary>
+        public static float FromScreen(float x) => x - X0;
+
+        /// <summary>The whole screen's left edge in frame coordinates (for full-screen fills, with RealW).</summary>
+        public static float FullLeft => -X0;
+
+        private static int _frameMode = -1;
+        private static bool _framed;
+
+        private static void Refresh()
+        {
+            long now = RealTime.Ms;
+            if (now - _wAt < AspectMs) return;
+            _wAt = now;
+            float aspect = Screen.AspectRatio;
+            _w = HudFrame.ScreenW(aspect);
+            if (_frameMode < 0 && Paths.Scripts != null)
+            {
+                // one switch for the whole HUD (GTA6Hud, ViExtras, ViCustoms, ViMinimap): GTA6Hud.ini [Ultrawide] HudFrame
+                _frameMode = HudFrame.ReadMode(System.IO.Path.Combine(Paths.Scripts, "GTA6Hud.ini"));
+            }
+            _framed = HudFrame.Framed(aspect, _frameMode < 0 ? HudFrame.Auto : _frameMode);
         }
 
         private sealed class Tex
@@ -141,10 +195,18 @@ namespace ViExtras
 
         private static readonly Dictionary<string, bool> Dicts = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
-        // Asks for a texture dictionary; true once it is in memory. Kept loaded.
-        private static bool DictReady(string txd)
+        private static readonly Dictionary<string, int> DictChecked = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        internal static bool DictReady(string txd)
         {
-            if (Dicts.TryGetValue(txd, out bool ready) && ready) return true;
+            int now = RealTime.Tick;
+            if (Dicts.TryGetValue(txd, out bool ready) && ready)
+            {
+                if (DictChecked.TryGetValue(txd, out int at) && now - at < 1000) return true;
+                DictChecked[txd] = now;
+                if (Function.Call<bool>(Hash.HAS_STREAMED_TEXTURE_DICT_LOADED, txd)) return true;
+                Log.Write("Canvas", txd + " was dropped by the game (Alt-Tab?); asking for it again");
+            }
             Function.Call(Hash.REQUEST_STREAMED_TEXTURE_DICT, txd, false);
             ready = Function.Call<bool>(Hash.HAS_STREAMED_TEXTURE_DICT_LOADED, txd);
             Dicts[txd] = ready;
@@ -160,7 +222,7 @@ namespace ViExtras
             if (Art.Native(path, out string txd, out string tex))
             {
                 if (!DictReady(txd)) return;
-                float cx = centered ? x : x + w * 0.5f, cy = centered ? y : y + h * 0.5f, sw = W;
+                float cx = (centered ? x : x + w * 0.5f) + X0, cy = centered ? y : y + h * 0.5f, sw = RealW;
                 Function.Call(Hash.DRAW_SPRITE, txd, tex, cx / sw, cy / H, w / sw, h / H, rotation,
                     (int)color.R, (int)color.G, (int)color.B, (int)color.A, false);
                 return;
@@ -190,7 +252,7 @@ namespace ViExtras
             }
             CustomSprite s = t.Sprite;
             s.Centered = centered;
-            s.Position = new PointF(x * ToSprite, y * ToSprite);
+            s.Position = new PointF((x + X0) * ToSprite, y * ToSprite);
             s.Size = new SizeF(w * ToSprite, h * ToSprite);
             s.Color = color;
             s.Rotation = rotation;
@@ -200,7 +262,8 @@ namespace ViExtras
         public static void Rect(float x, float y, float w, float h, Color color)
         {
             if (w <= 0f || h <= 0f || color.A == 0) return;
-            float sw = W;
+            float sw = RealW;
+            x += X0;
             Function.Call(Hash.DRAW_RECT, (x + w * 0.5f) / sw, (y + h * 0.5f) / H, w / sw, h / H,
                 (int)color.R, (int)color.G, (int)color.B, (int)color.A, false);
         }
@@ -213,7 +276,8 @@ namespace ViExtras
         {
             if (w <= 0f || h <= 0f || color.A == 0 || u1 <= u0 || v1 <= v0) return;
             if (!Art.Native(path, out string txd, out string tex) || !DictReady(txd)) return;
-            float sw = W;
+            float sw = RealW;
+            x += X0;
             Function.Call(Hash.DRAW_SPRITE_ARX_WITH_UV, txd, tex, (x + w * 0.5f) / sw, (y + h * 0.5f) / H, w / sw, h / H,
                 u0, v0, u1, v1, 0f, (int)color.R, (int)color.G, (int)color.B, (int)color.A, false);
         }
@@ -225,7 +289,8 @@ namespace ViExtras
         public static void GamePart(string txd, string tex, float x, float y, float w, float h, float u0, float v0, float u1, float v1, Color color, float rotation = 0f)
         {
             if (w <= 0f || h <= 0f || color.A == 0 || u1 <= u0 || v1 <= v0 || !DictReady(txd)) return;
-            float sw = W;
+            float sw = RealW;
+            x += X0;
             Function.Call(Hash.DRAW_SPRITE_ARX_WITH_UV, txd, tex, (x + w * 0.5f) / sw, (y + h * 0.5f) / H, w / sw, h / H,
                 u0, v0, u1, v1, rotation, (int)color.R, (int)color.G, (int)color.B, (int)color.A, false);
         }
@@ -286,13 +351,25 @@ namespace ViExtras
             if (_fonts == null)
             {
                 _fonts = new PrivateFontCollection();
-                string[] files = { "GTAArtDecoRegular.ttf", "GTAArtDecoMedium.ttf", "GTAArtDecoBold.ttf" };
-                for (int i = 0; i < files.Length; i++)
+                // 3.0.2: GTA VI's own GTA Art Deco (its gfxfontlib, exported from the dump): its regular for Regular,
+                // its bold for Medium and Bold (GTA VI has no medium; its bold weighs what our Medium did). Without
+                // them, the earlier GTA Art Deco files.
+                string[] vi = { "GTAVI-ArtDeco-Regular.ttf", "GTAVI-ArtDeco-Bold.ttf", "GTAVI-ArtDeco-Bold.ttf" };
+                string[] old = { "GTAArtDecoRegular.ttf", "GTAArtDecoMedium.ttf", "GTAArtDecoBold.ttf" };
+                var loaded = new Dictionary<string, FontFamily>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < 3; i++)
                 {
-                    string path = System.IO.Path.Combine(Paths.Root, "Fonts", files[i]);
-                    int before = _fonts.Families.Length;
+                    string path = System.IO.Path.Combine(Paths.Root, "Fonts", vi[i]);
+                    if (!File.Exists(path)) path = System.IO.Path.Combine(Paths.Root, "Fonts", old[i]);
+                    if (loaded.TryGetValue(path, out FontFamily same)) { Families[i] = same; continue; }
+                    // the collection lists its families by name, not in the order added: the new one is the one
+                    // whose name wasn't there before
+                    var seen = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (FontFamily f in _fonts.Families) seen.Add(f.Name);
                     if (File.Exists(path)) _fonts.AddFontFile(path);
-                    Families[i] = _fonts.Families.Length > before ? _fonts.Families[_fonts.Families.Length - 1] : null;
+                    Families[i] = null;
+                    foreach (FontFamily f in _fonts.Families) if (!seen.Contains(f.Name)) Families[i] = f;
+                    if (Families[i] != null) loaded[path] = Families[i];
                 }
                 // All three files can share one family name; then match by style below.
                 for (int i = 0; i < 3; i++)

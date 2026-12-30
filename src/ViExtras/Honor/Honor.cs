@@ -153,7 +153,9 @@ namespace ViExtras
                 // Any innocent or cop killed while the stars are up spoils the escape.
                 _conduct.Killed = hook => { if (Game.Player.WantedLevel > 0 || _escapeAt > 0) _chaseKilled = true; };
             }
-            if (Config.Get(Section, "NpcReactions", true)) _crowd = new HonorCrowd(Trace);
+            // Off by default (beta 6, Gecko 12-05): GTA VI's profile is a criminal record, it moves the police and the
+            // story, not how strangers in the street treat you. [Switches] PeopleFearPsychos = True brings it back.
+            if (Config.Get(Section, "NpcReactions", false)) _crowd = new HonorCrowd(Trace);
             if (Config.Get(Section, "PetDogs", true)) _dogs = new HonorDogs(ApplyHook, Trace);
 
             HonorApi.TierFor = TierOf;
@@ -177,7 +179,6 @@ namespace ViExtras
             if (_debug) Log.Write("Honor", line);
         }
 
-        /// <summary>getBadgeTier: "angel", "devil", or null in between.</summary>
         private string TierOf(int value)
         {
             if (value >= _angelAt) return "angel";
@@ -224,11 +225,6 @@ namespace ViExtras
 
         // ---- server/main.lua -----------------------------------------------------
 
-        /// <summary>
-        /// ApplyHook: applies a named hook, honouring its cooldown and session cap,
-        /// and swapping to its escalated values when Config.Escalation matches.
-        /// Returns honor after the change, or null when nothing was applied.
-        /// </summary>
         internal int? ApplyHook(string hookName)
         {
             if (hookName == null || !HonorHooks.All.TryGetValue(hookName, out HonorHook hook))
@@ -384,7 +380,9 @@ namespace ViExtras
         private static void NotifyChange(int honor, string reason, int delta)
         {
             bool loss = delta < 0;
-            Notification.Show((loss ? "~r~" : "~g~") + (loss ? "" : "+") + delta + " HONOR~s~  " + (reason ?? "Honor changed") + " (now " + honor + ")");
+            string text = (loss ? "~r~" : "~g~") + (loss ? "" : "+") + delta + " HONOR~s~  " + (reason ?? "Honor changed") + " (now " + honor + ")";
+            // Feed.Post leaves out what Hud\Data\quietfeed.txt calls routine (gains; losses always show) and adds the sender
+            Feed.Post(text);
         }
 
         // ---- the character -------------------------------------------------------
@@ -512,7 +510,7 @@ namespace ViExtras
 
                 // vice_hud's whole page is hidden for death, the crash cam and the
                 // binoculars; the extras also stand aside for menus and cutscenes.
-                bool hidden = !_editing && (HudBridge.Paused || HudBridge.Busy || HudBridge.HudMenuOpen
+                bool hidden = !_editing && (HudBridge.Paused || ScreenCover.Covered || HudBridge.Busy || HudBridge.HudMenuOpen
                     || player.IsDead || CrashCam.IsPlaying || Binoculars.IsActive);
                 _dogs?.Tick(player, now, hidden || _editing);
                 _hud.Tick(hidden);

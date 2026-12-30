@@ -153,7 +153,7 @@ namespace ViExtras
                 if (_padStyle == null)
                 {
                     string style = "";
-                    try { style = ScriptSettings.Load(System.IO.Path.Combine(Paths.Scripts, "GTA6Hud.ini")).GetValue("Controller", "Style", ""); } catch { }
+                    try { style = Config.Load(System.IO.Path.Combine(Paths.Scripts, "GTA6Hud.ini")).GetValue("Controller", "Style", ""); } catch { }
                     style = Config.Get("Prompts", "PadStyle", style).ToLowerInvariant();
                     _padStyle = style.StartsWith("ps") || style.Contains("playstation") || style.Contains("dual") ? "ps" : "xbox";
                 }
@@ -186,7 +186,6 @@ namespace ViExtras
             return true;
         }
 
-        /// <summary>The art for `control` on the device in hand, or null when it has no button.</summary>
         public static Art.Entry ForControl(int control)
         {
             string raw = Function.Call<string>(Hash.GET_CONTROL_INSTRUCTIONAL_BUTTONS_STRING, 0, control, true);
@@ -220,7 +219,7 @@ namespace ViExtras
         internal struct Row
         {
             public string Label;     // "zoom" -> Art label_zoom
-            public Art.Entry Glyph;  // null: the word alone
+            public Art.Entry Glyph;
             public bool Off;         // greyed: cannot be done right now
         }
 

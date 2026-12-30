@@ -27,11 +27,16 @@ namespace ViExtras
         private FieldInfo _paused;        // GTA6Hud._systemPaused: Dictionary<string, int>, game time to resume at
         private Queue<string> _pending;   // GTA6Hud._pending (static), filled by GTA6Hud.Notify
         private object _lock;             // GTA6Hud._pendingLock (static)
+        private MethodInfo _viTr;         // GTA6Hud.ViTr(string): its translation, as it posts them
+        private MethodInfo _sfx;          // GTA6Hud.WavSfx.Play(string): its notification sound
+        private FieldInfo _sfxOn;         // GTA6Hud.Ref.SfxOnNotification (GTA6Hud.ini [Sfx] NotificationSound)
 
         public Gta6HudFeed()
         {
             Paths.Init(this);
-            if (HasPostTicker()) return;
+            // GTA6Hud posts them itself where it can; with the feed cards' senders on (Hud\Data\senders.txt, [Notes]
+            // Senders) they always come through here, so they get one too
+            if (HasPostTicker() && !Config.Get("Notes", "Senders", true)) return;
             Tick += OnTick;
         }
 
@@ -54,6 +59,9 @@ namespace ViExtras
             _paused = t.GetField("_systemPaused", Own);
             _pending = t.GetField("_pending", Stat)?.GetValue(null) as Queue<string>;
             _lock = t.GetField("_pendingLock", Stat)?.GetValue(null);
+            _viTr = t.GetMethod("ViTr", Stat, null, new[] { typeof(string) }, null);
+            _sfx = t.Assembly.GetType("GTA6Hud.WavSfx")?.GetMethod("Play", Stat, null, new[] { typeof(string) }, null);
+            _sfxOn = t.Assembly.GetType("GTA6Hud.Ref")?.GetField("SfxOnNotification", Stat);
             if (_paused == null || _pending == null || _lock == null)
             {
                 Log.Write("Feed", "GTA6Hud's notification queue was not found; its notifications stay off: this Script Hook V .NET has no Notification.PostTicker(string, bool, bool)");
@@ -83,7 +91,18 @@ namespace ViExtras
                     }
                 }
                 if (batch == null) return;
-                foreach (string text in batch) Feed.Post(text);
+                // as GTA6Hud posts them: its own translation, and its sound once for the lot
+                int posted = 0;
+                foreach (string text in batch)
+                {
+                    string shown = null;
+                    try { shown = _viTr?.Invoke(null, new object[] { text }) as string; } catch { _viTr = null; }
+                    if (Feed.Post(text, string.IsNullOrEmpty(shown) ? null : shown)) posted++;
+                }
+                if (posted > 0 && _sfx != null && _sfxOn?.GetValue(null) is bool on && on)
+                {
+                    try { _sfx.Invoke(null, new object[] { "SFX_UI.wav" }); } catch { _sfx = null; }
+                }
             }
             catch (Exception ex)
             {

@@ -24,6 +24,18 @@ namespace ViExtras
         public static bool Award(string id, double amount) => Handler != null && Handler(id, amount);
 
         internal static Func<string, double, bool> Handler;
+
+        /// <summary>
+        /// The character's skills for GTA6Hud's pause menu, whose character tab reads these by reflection (3.0: the
+        /// FiveM panel gave way to it, as GTA VI keeps skills on the pause menu): skill ids in display order, each
+        /// level (0..100) and how far into it (0..1), and the character's key (player_one, lucia_s, jason, ...).
+        /// Empty while there is no character. Stamp goes up with every refresh.
+        /// </summary>
+        public static string CharKey;
+        public static string[] Ids = new string[0];
+        public static int[] Levels = new int[0];
+        public static float[] Fracs = new float[0];
+        public static int Stamp;
     }
 
     /// <summary>
@@ -63,6 +75,8 @@ namespace ViExtras
         private readonly double _testXp;
         private readonly HashSet<int> _luciaModels = new HashSet<int>();
         private readonly string _luciaKey;
+        private readonly int _jasonModel;      // GTA6Hud.ini [Jason] Model: Jason gets FiveM's skills as Lucia does
+        private readonly bool _oldPanel;       // [Skills] OldPanel: K opens the FiveM panel instead of the pause menu
 
         // ---- the character being played --------------------------------------------
         private sealed class Character
@@ -79,7 +93,7 @@ namespace ViExtras
         private bool _loaded;
         private int _model;
         private long _settleFrom = -1;
-        private long _nextSample, _nextSave, _nextStatPoll, _nextHealth;
+        private long _nextSample, _nextSave, _nextStatPoll, _nextHealth, _nextPublish;
 
         // activity
         private Vector3 _lastPos;
@@ -114,6 +128,7 @@ namespace ViExtras
             _key = Config.Get("Skills", "Key", Keys.K);
             _cursor = Config.Get("Skills", "MouseCursor", true);
             _startingLevel = Config.Get("Skills", "StartingLevel", 50);
+            ProgressNotes.On = Config.Get("Skills", "ProgressNotes", true);
             _sampleMs = Config.Get("Skills", "TickMs", 200);
             _saveMs = Config.Get("Skills", "SaveMs", 30000);
             _statPollMs = Config.Get("Skills", "StatPollMs", 1000);
@@ -126,11 +141,15 @@ namespace ViExtras
             if (_luciaPrefix.Equals("None", StringComparison.OrdinalIgnoreCase)) _luciaPrefix = "";
             _testKey = Config.Get("Skills", "TestKey", Keys.None);
             _testXp = Config.Get("Skills", "TestXp", 500.0);
+            _oldPanel = Config.Get("Skills", "OldPanel", false);
 
             string lucia = "lucia_s";
-            try { lucia = ScriptSettings.Load(Path.Combine(Paths.Scripts, "GTA6Hud.ini")).GetValue("Lucia", "Model", lucia); } catch { }
+            try { lucia = Config.Load(Path.Combine(Paths.Scripts, "GTA6Hud.ini")).GetValue("Lucia", "Model", lucia); } catch { }
             _luciaKey = string.IsNullOrWhiteSpace(lucia) ? "lucia_s" : lucia.Trim().ToLowerInvariant();
             foreach (string m in new[] { "lucia", "lucia_nophys", "lucia_s", _luciaKey }) _luciaModels.Add(Game.GenerateHash(m));
+            string jason = "jdfinal";
+            try { jason = Config.Load(Path.Combine(Paths.Scripts, "GTA6Hud.ini")).GetValue("Jason", "Model", jason); } catch { }
+            _jasonModel = Game.GenerateHash(string.IsNullOrWhiteSpace(jason) ? "jdfinal" : jason.Trim());
 
             if (!_enabled) return;
             SkillsApi.Handler = (id, amount) => Award(id, amount);
@@ -154,6 +173,8 @@ namespace ViExtras
             if (_open) Close();
             SkillsApi.Ready = false;
             SkillsApi.PanelOpen = false;
+            _ch = null;
+            Publish();
         }
 
         // =============================================================================
@@ -163,6 +184,13 @@ namespace ViExtras
         private void OnTick(object sender, EventArgs e)
         {
             if (!GameReady.Now) return;
+            try
+            {
+                ProgressNotes.Draw(_open || HudBridge.Paused || ScreenCover.Covered || HudBridge.Busy || HudBridge.HudMenuOpen || HudBridge.Gta6HudUiOpen
+                    || CrashCam.IsPlaying || Binoculars.IsActive || GTA.Native.Function.Call<bool>(GTA.Native.Hash.IS_HUD_HIDDEN)
+                    || GTA.Native.Function.Call<bool>(GTA.Native.Hash.IS_CUTSCENE_ACTIVE));
+            }
+            catch (Exception ex) { Log.Write("ProgressNotes", ex.Message); ProgressNotes.On = false; }
             try { Frame(); }
             catch (Exception ex)
             {
@@ -191,6 +219,7 @@ namespace ViExtras
                 _settleFrom = -1;
                 _pedHealth.Clear();
                 SkillsApi.Ready = _ch != null;
+                Publish();
                 if (_open && _ch != null) Refresh();
             }
             // Someone with no skills of either kind (an animal on peyote, a
@@ -225,6 +254,11 @@ namespace ViExtras
                 _nextHealth = now + 500;
                 SyncMaxHealth(ped);
             }
+            if (now >= _nextPublish)
+            {
+                _nextPublish = now + Math.Max(250, _statPollMs);
+                Publish();
+            }
             if (_ch.Story && now >= _nextStatPoll)
             {
                 _nextStatPoll = now + Math.Max(100, _statPollMs);
@@ -247,9 +281,15 @@ namespace ViExtras
             {
                 _toggleRequested = false;
                 if (_open) Close();
-                else if (!busy && !HudBridge.HudMenuOpen && !Binoculars.IsActive && !CrashCam.IsPlaying) Open();
+                else if (!busy && !HudBridge.HudMenuOpen && !Binoculars.IsActive && !CrashCam.IsPlaying)
+                {
+                    // GTA VI keeps skills on the pause menu's character tab: K opens the pause menu there. The FiveM
+                    // panel is the fallback ([Skills] OldPanel, or a GTA6Hud without the tab).
+                    Publish();
+                    if (_oldPanel || !HudBridge.OpenPauseTab(0)) Open();
+                }
             }
-            if (_open) PanelFrame(busy);
+            if (_open) { HudBridge.HoldPause(400); PanelFrame(busy); }
         }
 
         // =============================================================================
@@ -263,6 +303,7 @@ namespace ViExtras
             else if (model == Game.GenerateHash("player_one")) { ch.Slot = 1; ch.Key = "player_one"; }
             else if (model == Game.GenerateHash("player_two")) { ch.Slot = 2; ch.Key = "player_two"; }
             else if (_luciaModels.Contains(model)) ch.Key = _luciaKey;
+            else if (model == _jasonModel) ch.Key = "jason";
             // FiveM's system was made for these; a freemode ped played here gets it too.
             else if (model == Game.GenerateHash("mp_f_freemode_01")) ch.Key = "mp_f_freemode_01";
             else if (model == Game.GenerateHash("mp_m_freemode_01")) ch.Key = "mp_m_freemode_01";
@@ -390,6 +431,7 @@ namespace ViExtras
                 if (_ch.Seen[i] >= 0 && v > _ch.Seen[i])
                 {
                     changed = true;
+                    ProgressNotes.Add(def.Id, v - _ch.Seen[i], v / (float)SkillDefs.MaxLevel);
                 }
                 _ch.Seen[i] = v;
             }
@@ -410,6 +452,7 @@ namespace ViExtras
             _ch.Dirty = true;
             int after = Level(_ch, def);
             if (after == before) return true;
+            ProgressNotes.Add(id, after - before, after / (float)SkillDefs.MaxLevel);
 
             ApplyStat(_ch, def);
             if (_open) Refresh();          // pushSkills(false)
@@ -646,7 +689,7 @@ namespace ViExtras
             long now = RealTime.Ms;
             if (now - _overpowerCheckedAt < 2000) return _overpowered;
             _overpowerCheckedAt = now;
-            try { _overpowered = ScriptSettings.Load(Path.Combine(Paths.Scripts, "GTA6Hud.ini")).GetValue("Overpower", "HealthBase", 0) > 0; }
+            try { _overpowered = Config.Load(Path.Combine(Paths.Scripts, "GTA6Hud.ini")).GetValue("Overpower", "HealthBase", 0) > 0; }
             catch { _overpowered = false; }
             return _overpowered;
         }
@@ -681,6 +724,45 @@ namespace ViExtras
             }
             _layout = SkillsUi.Measure(_rows);
             _scroll = Math.Min(_scroll, _layout.MaxScroll);
+        }
+
+        /// <summary>SkillsApi's snapshot for GTA6Hud's pause menu: the panel's rows (Refresh), without the panel.</summary>
+        private void Publish()
+        {
+            if (_ch == null)
+            {
+                SkillsApi.CharKey = null;
+                SkillsApi.Ids = new string[0];
+                SkillsApi.Levels = new int[0];
+                SkillsApi.Fracs = new float[0];
+                SkillsApi.Stamp++;
+                return;
+            }
+            var ids = new List<string>();
+            var levels = new List<int>();
+            var fracs = new List<float>();
+            foreach (SkillDef def in SkillDefs.List)
+            {
+                if (_ch.Story && def.SpStat == null && def.Id != "health") continue;   // Wheelie: the game's Driving
+                int level;
+                float frac;
+                if (EarnsXp(_ch, def) && _ch.Xp.ContainsKey(def.Id))
+                    SkillDefs.Resolve((long)Math.Floor(_ch.Xp[def.Id]), out level, out _, out _, out frac);
+                else
+                {
+                    level = Level(_ch, def);
+                    frac = level / (float)SkillDefs.MaxLevel;
+                }
+                if (level >= SkillDefs.MaxLevel) frac = 1f;
+                ids.Add(def.Id);
+                levels.Add(Math.Max(0, Math.Min(SkillDefs.MaxLevel, level)));
+                fracs.Add(Math.Max(0f, Math.Min(1f, frac)));
+            }
+            SkillsApi.CharKey = _ch.Key;
+            SkillsApi.Ids = ids.ToArray();
+            SkillsApi.Levels = levels.ToArray();
+            SkillsApi.Fracs = fracs.ToArray();
+            SkillsApi.Stamp++;
         }
 
         private void Open()
@@ -718,7 +800,7 @@ namespace ViExtras
             if (_cursor && !Glyphs.UsingPad)
             {
                 Function.Call(Hash.SET_MOUSE_CURSOR_THIS_FRAME);
-                float mx = Function.Call<float>(Hash.GET_DISABLED_CONTROL_NORMAL, 0, CursorX) * Canvas.W;
+                float mx = Canvas.FromScreen(Function.Call<float>(Hash.GET_DISABLED_CONTROL_NORMAL, 0, CursorX) * Canvas.RealW);
                 float my = Function.Call<float>(Hash.GET_DISABLED_CONTROL_NORMAL, 0, CursorY) * Canvas.H;
                 closeHover = _layout.Close.Contains(mx, my);
                 Function.Call(Hash.SET_MOUSE_CURSOR_STYLE, closeHover ? 5 : 1);   // cursor: pointer on #skills-close

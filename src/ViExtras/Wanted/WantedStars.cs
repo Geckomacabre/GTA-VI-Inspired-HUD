@@ -5,23 +5,7 @@ using GTA.Native;
 
 namespace ViExtras
 {
-    /// <summary>
-    /// GTA6Hud's wanted stars in vice_hud's four states (client.lua wantedState,
-    /// style.css .star.contact / .searching / .hollow / .red), the reference's:
-    ///   white     the police can see you right now
-    ///   flashing  they lost sight of you but are still chasing: hollow and white
-    ///             in turn, 900 ms a cycle (@keyframes starHunt)
-    ///   hollow    a crime was reported, nobody has seen you for it yet
-    ///   red       you have shaken them off, but are still in the search zone
-    ///
-    /// GTA6Hud draws white, hollow and red already, but turns red the moment no
-    /// cop can see you. vice_hud reads fenix-police for "still chasing"; single
-    /// player has the game's own: until the game starts its hidden evasion (the
-    /// search, its stars greyed in plain GTA) the chase is on and the stars
-    /// flash, and only then go red. GTA6Hud's own line-of-sight check
-    /// (PoliceCanSee) and "seen this chase" decide white and hollow; its
-    /// _starState is set from here every frame, after its own update.
-    /// </summary>
+
     public sealed class WantedStars : Script
     {
         // HUD OPTIONS (HudMenu) changes this at once; read from ViExtras.ini at start
@@ -51,8 +35,30 @@ namespace ViExtras
         private bool _wasLost, _wasHas, _wasTip;
         private long _lastFlip;
 
-        /// <summary>vice_hud's wanted state now: contact, searching, hollow or red; null when not wanted.</summary>
         public static string State { get; private set; }
+
+        internal const int LookWhite = 1, LookHollow = 2, LookGrey = 3, LookRed = 4, LookRedHollow = 5, LookOff = 6, LookGreyHollow = 7;
+        private bool _greyHollowOk;
+
+        /// <summary>The star look now (0: GTA6Hud's own stars, as before).</summary>
+        public static int StarLook { get; private set; }
+
+        /// <summary>Stars to draw with no wanted level: 1 while the heat star shows, else 0.</summary>
+        public static int HeatStars { get; private set; }
+
+        /// <summary>Where the heat is (the last place they knew you were) and how far it reaches, metres.</summary>
+        public static GTA.Math.Vector3 HeatCentre { get; private set; }
+        public static float HeatRadius { get; private set; }
+
+        private readonly bool _gta6Looks;
+        private readonly int _heatMs;
+        private readonly float _heatRadius;
+        private long _heatUntil = long.MinValue;
+        private bool _heatKnown;                 // they had seen the face: red, else red hollow
+        private int _lastWanted;
+        private int _heatLevel;   // the wanted level the heat came from: its star count
+        private GTA.Math.Vector3 _lastKnown;
+        private FieldInfo _lookField, _heatField;
 
         private static FieldInfo _shownState;
 
@@ -86,9 +92,13 @@ namespace ViExtras
         {
             Paths.Init(this);
             On = Config.Get("WantedStars", "Enabled", true);
-            _flashMs = Math.Max(100, Config.Get("WantedStars", "FlashMs", 900));
+
+            _flashMs = Math.Max(100, Config.Get("WantedStars", "FlashMs", 2000));
             _sightHoldMs = Math.Max(0, Config.Get("WantedStars", "SightHoldMs", 2000));
             _debug = Config.Get("WantedStars", "Debug", false);
+            _gta6Looks = Config.Get("WantedStars", "Gta6Looks", true);
+            _heatMs = Math.Max(0, Config.Get("WantedStars", "HeatSeconds", 150)) * 1000;
+            _heatRadius = Math.Max(0f, Config.Get("WantedStars", "HeatRadius", 250f));
             Tick += OnTick;
         }
 
@@ -114,6 +124,10 @@ namespace ViExtras
                 _red = Enum.Parse(_state.FieldType, "Red");
                 _hollow = Enum.Parse(_state.FieldType, "Hollow");
                 _hud = hud;
+                // wantedvi_patch's fields (static, added by the patch); absent on an older GTA6Hud: its own stars then
+                _lookField = t.GetField("_viStarLook", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                _heatField = t.GetField("_viHeatStars", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                _greyHollowOk = t.GetField("_viStarGreyHollow", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) != null;
                 _policeMem = t.GetField("_police", Own);
                 _hasAnything = _policeMem?.FieldType.GetProperty("HasAnything", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                 _tipActive = t.GetField("_searchTipActive", Own);
@@ -125,25 +139,48 @@ namespace ViExtras
 
         private void OnTick(object sender, EventArgs e)
         {
-            if (!GameReady.Now) { State = null; return; }
-            if (!On || _broken || Game.Player.WantedLevel <= 0 || !Look()) { State = null; _lastSeen = long.MinValue; return; }
+            if (!GameReady.Now) { State = null; Publish(0, 0); return; }
+            int wanted = Game.Player.WantedLevel;
+            if (!On || _broken || !Look()) { State = null; _lastSeen = long.MinValue; Publish(0, 0); return; }
+            if (wanted <= 0)
+            {
+                _lastSeen = long.MinValue;
+                Heat(RealTime.Ms);
+                return;
+            }
             try
             {
                 long now = RealTime.Ms;
                 Ped ped = Game.Player.Character;
+                _lastWanted = wanted;
+                _heatUntil = long.MinValue;
+                HeatStars = 0;
                 // as often as GTA6Hud looks (UpdateStarState, every 300 ms)
                 if (now >= _nextScan)
                 {
                     _nextScan = now + 300;
-                    if ((bool)_canSee.Invoke(null, new object[] { ped })) _lastSeen = now;
+                    if ((bool)_canSee.Invoke(null, new object[] { ped }))
+                    {
+                        _lastSeen = now;
+                        _lastKnown = ped.Position;
+                        WantedMemory.SawFace(ped);
+                    }
                 }
                 _contact = _lastSeen != long.MinValue && now - _lastSeen <= _sightHoldMs;
                 object state;
-                if (_contact) { state = _white; State = "contact"; }
-                else if (!(bool)_seen.GetValue(_hud)) { state = _hollow; State = "hollow"; }
-                else if (Evading()) { state = _red; State = "red"; }
-                else { state = now % _flashMs < _flashMs / 2 ? _hollow : _white; State = "searching"; }   // starHunt: hollow, then white
+                int look;
+                bool known = WantedMemory.FaceSeen;
+                if (_contact) { state = _white; State = "contact"; look = known ? LookWhite : LookHollow; }
+                else if (!(bool)_seen.GetValue(_hud)) { state = _hollow; State = "hollow"; look = LookGrey; }   // Cops Responding
+                else if (Evading())
+                {
+                    // out of their search: GTA VI's stars flash until you lose them
+                    state = _red; State = "red";
+                    look = now % _flashMs < _flashMs / 2 ? LookGrey : LookOff;
+                }
+                else { state = now % _flashMs < _flashMs / 2 ? _hollow : _white; State = "searching"; look = _greyHollowOk ? LookGreyHollow : LookGrey; }   // Visual Lost
                 _state.SetValue(_hud, state);
+                Publish(_gta6Looks ? look : 0, 0);
                 if (_debug) Watch(now);
             }
             catch (Exception ex)
@@ -155,6 +192,70 @@ namespace ViExtras
         }
 
         private bool _broken;
+
+        /// <summary>
+        /// GTA VI's heat: once you've lost the cops, the area round where they last knew you were keeps it, and
+        /// the corner keeps the chase's stars in dark red (hollow if they never saw your face) with the recognition icons
+        /// under it, until you've been gone from there HeatRadius metres or HeatSeconds have passed. It only
+        /// shows: nobody comes after you for it (GTA6Hud's police memory, which did, stays off).
+        /// Not after WASTED, BUSTED or a mission.
+        /// </summary>
+        private void Heat(long now)
+        {
+            try
+            {
+                Ped ped = Game.Player.Character;
+                if (_lastWanted > 0)
+                {
+
+                    _heatLevel = Math.Min(6, _lastWanted);
+                    _lastWanted = 0;
+                    bool caught = ped == null || !ped.Exists() || ped.IsDead
+                        || Function.Call<bool>(Hash.IS_PLAYER_BEING_ARRESTED, Game.Player, true) || Game.IsMissionActive;
+                    if (_gta6Looks && !caught && _heatMs > 0)
+                    {
+                        _heatUntil = now + _heatMs;
+                        _heatKnown = WantedMemory.FaceSeen;
+                        HeatCentre = _lastKnown != default(GTA.Math.Vector3) ? _lastKnown : ped.Position;
+                        HeatRadius = _heatRadius;
+                    }
+                }
+                bool on = _heatUntil != long.MinValue && now < _heatUntil && ped != null && ped.Exists() && !ped.IsDead
+                    && !Game.IsMissionActive && ped.Position.DistanceTo2D(HeatCentre) <= HeatRadius;
+                if (!on)
+                {
+                    _heatUntil = long.MinValue;
+                    HeatStars = 0;
+                    State = null;
+                    Publish(0, 0);
+                    return;
+                }
+                HeatStars = Math.Max(1, _heatLevel);
+                State = "heat";
+                Publish(_heatKnown ? LookRed : LookRedHollow, HeatStars);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("WantedStars", "heat: " + ex.Message);
+                _heatUntil = long.MinValue;
+                HeatStars = 0;
+                State = null;
+                Publish(0, 0);
+            }
+        }
+
+        // The look and the heat stars, here and in GTA6Hud (when it has wantedvi_patch's fields).
+        private void Publish(int look, int heat)
+        {
+            StarLook = look;
+            if (_hud == null) return;
+            try
+            {
+                if (_lookField != null && (int)_lookField.GetValue(null) != look) _lookField.SetValue(null, look);
+                if (_heatField != null && (int)_heatField.GetValue(null) != heat) _heatField.SetValue(null, heat);
+            }
+            catch { }
+        }
 
         private void Watch(long now)
         {

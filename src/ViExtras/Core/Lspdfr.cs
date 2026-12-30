@@ -25,6 +25,7 @@ namespace ViExtras
         private static readonly bool Installed = Find();
         private static bool _onDuty;
         private static int _checkAt;
+        private int _logAt, _cleared;
 
         /// <summary>The player is an on-duty LSPDFR officer. Read every 500 ms.</summary>
         public static bool OnDuty
@@ -64,7 +65,15 @@ namespace ViExtras
         private void OnTick(object sender, EventArgs e)
         {
             if (!OnDuty || Game.Player.WantedLevel == 0) return;
-            Log.Write("LSPDFR", "on duty: cleared a " + Game.Player.WantedLevel + " star wanted level");
+            // N10: once per 10 s at most (something re-adding stars every frame wrote a log line every frame)
+            _cleared++;
+            int now = Game.GameTime;
+            if (now >= _logAt || now < _logAt - 10000)
+            {
+                _logAt = now + 10000;
+                Log.Write("LSPDFR", "on duty: cleared a " + Game.Player.WantedLevel + " star wanted level" + (_cleared > 1 ? " (" + _cleared + " times since the last line)" : ""));
+                _cleared = 0;
+            }
             Function.Call(Hash.CLEAR_PLAYER_WANTED_LEVEL, Game.Player);
         }
     }

@@ -5,9 +5,11 @@
 ; Lucia earns every skill the FiveM way (vice_hud's XP curve), saved under
 ; scripts\ViExtras\Save.
 Enabled = True
-; Opens and closes the skills panel (FiveM's /skills). Backspace, Esc or the
-; panel's X close it too; the mouse wheel or Up / Down scrolls Lucia's list.
+; Opens the pause menu on your character's tab, where your skills are, as in
+; GTA VI. OldPanel = True opens the FiveM skills panel instead (Backspace, Esc
+; or its X close it; the mouse wheel or Up / Down scrolls Lucia's list).
 Key = K
+OldPanel = False
 MouseCursor = True
 ; Where Lucia's skills start the first time she is played (Health starts at 0).
 StartingLevel = 50
@@ -63,3 +65,5 @@ ChinUpModels = prop_beach_bars_01, prop_beach_bars_02, m25_2_prop_m52_gympullup_
 ; heading [radius]", several separated by ';'. Exercises: weights, bench, chinups.
 ; For example: Stations = weights <x> <y> <z> <heading>; chinups <x> <y> <z> <heading> 1.5
 Stations =
+; The gyms on the map (the GYM lines of GTA6Hud.ini [Places] File), as GTA VI marks them. False leaves them off.
+MapIcons = True

@@ -1,0 +1,23 @@
+# name  width height  boxX boxY  boxWidth boxHeight   (CSS px at 1080p)
+# The radio wheel's VEHICLE tab (GTA VI's look): white line icons, tinted in the game, and the menu's dots and
+# arrows. Our own drawings: tools/render/vehctl_icons.py
+vehctl_headlights_auto 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_headlights_off 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_headlights_low 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_headlights_high 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_hazards 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_underglow 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_engine 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_trunk 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_hood 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_door 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_window_down 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_window_up 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_seat 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_indicator_left 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_indicator_right 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_interior_light 64.00 64.00 0.00 0.00 64.00 64.00
+vehctl_dot 16.00 16.00 0.00 0.00 16.00 16.00
+vehctl_catkey 32.00 32.00 2.00 2.00 28.00 28.00
+vehctl_arrow_l 12.00 16.00 0.00 0.00 12.00 16.00
+vehctl_arrow_r 12.00 16.00 0.00 0.00 12.00 16.00

@@ -1,0 +1,10 @@
+# name  width height  boxX boxY  boxWidth boxHeight   (CSS px at 1080p)
+# GTA VI's meter microgame, redrawn (slim jim in GTA6Hud's microgame_patch, Hotwire in ViExtras): white masks,
+# drawn rotated. Our own drawings: tools/render/microgame_art.py
+mg_half 128.00 128.00 0.00 0.00 128.00 128.00
+mg_edge 128.00 128.00 0.00 0.00 128.00 128.00
+mg_seg 128.00 128.00 0.00 0.00 128.00 128.00
+mg_zone 128.00 128.00 0.00 0.00 128.00 128.00
+mg_glow 176.00 176.00 0.00 0.00 176.00 176.00
+mg_ring 128.00 128.00 0.00 0.00 128.00 128.00
+mg_ring_edge 128.00 128.00 0.00 0.00 128.00 128.00

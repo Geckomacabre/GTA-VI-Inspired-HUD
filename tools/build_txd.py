@@ -1,6 +1,6 @@
 """Pack the 2.5 art into game texture dictionaries.
 
-    python tools/build_txd.py [--out build/viextras_txd]
+    python tools/build_txd.py [--out build/viextras_txd] [--only <group> ...]
 
 Script Hook V's own textures (SHVDN CustomSprite) stop GTA V Enhanced
 outright when one cannot be made (a side that is not a multiple of 4, a
@@ -25,6 +25,14 @@ Formats:
   every size from 17 to 51 px, so each level is half the one before it, box
   filtered from the full picture (plain averaging: no ringing round letters).
 Both sides of every picture are already multiples of 4 (the renderer pads).
+
+Edges: the renderers leave black under fully transparent pixels. The game
+filters textures (and the mips average them), so that black bled into every
+edge as a dark rim, which on light text drawn over a bright sky looked like a
+second, offset copy of it (the 3.0 audit of the 2.8.2 screenshots: the radio
+wheel's station and song). Every picture is bled first: a transparent pixel
+takes the colour of the nearest one that isn't, and its alpha stays 0, so
+nothing visible changes but the rims.
 """
 import argparse
 import io
@@ -40,6 +48,23 @@ ART = os.path.join(ROOT, "scripts", "ViExtras", "Art")
 SMALL = 128 * 128
 FULL_SCREEN_GROUPS = {"overlays", "focus"}
 TEXT_GROUPS = {"customsfont"}
+
+
+def bleed(img):
+    """Transparent pixels take the nearest visible pixel's colour (alpha untouched): no dark rims when filtered."""
+    try:
+        import numpy as np
+        from scipy import ndimage
+    except ImportError:
+        print("  (numpy / scipy missing: edges not bled)")
+        return img
+    a = np.asarray(img, dtype=np.uint8).copy()
+    clear = a[:, :, 3] == 0
+    if not clear.any() or clear.all():
+        return img
+    _, (iy, ix) = ndimage.distance_transform_edt(clear, return_indices=True)
+    a[clear, :3] = a[iy[clear], ix[clear], :3]
+    return Image.fromarray(a, "RGBA")
 
 
 def read_manifests():
@@ -110,10 +135,13 @@ def item(name, w, h, mips, fmt):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "viextras_txd"))
+    ap.add_argument("--only", nargs="*", help="only these groups (e.g. temperament for vix_temperament)")
     args = ap.parse_args()
     groups, order = read_manifests()
     by_group = {}
     for name in order:
+        if args.only and groups[name] not in args.only:
+            continue
         by_group.setdefault(groups[name], []).append(name)
     os.makedirs(args.out, exist_ok=True)
     total = 0
@@ -128,7 +156,7 @@ def main():
             if not os.path.isfile(png):
                 print("  missing", png)
                 continue
-            img = Image.open(png).convert("RGBA")
+            img = bleed(Image.open(png).convert("RGBA"))
             w, h = img.size
             assert w % 4 == 0 and h % 4 == 0, (name, w, h)
             levels = [img]

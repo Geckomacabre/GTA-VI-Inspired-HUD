@@ -5,3 +5,10 @@ dlcpacks/
 src/*/bin/
 src/*/obj/
 __pycache__/
+tools/*/*/bin/
+tools/*/*/obj/
+bin/
+obj/
+*.bak
+*.log
+*.pdb

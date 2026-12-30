@@ -1,5 +1,5 @@
-// Dive shops: where scuba gear is bought. The user, 2026-11-13: "the scooba suits should be something you gotta buy",
-// then picked dive shops by the water, $1,500, in 2.8.2.
+
+
 using System;
 using System.IO;
 using System.Reflection;
@@ -12,7 +12,7 @@ namespace ViExtras
     /// <summary>
     /// Scuba gear is bought at a dive shop: the boathouses at the LSYMC marina (Puerto Del Sol), Paleto Bay and
     /// Millars on the Alamo Sea, each with the game's scuba gear icon on the map. On foot at one, GTA6Hud's own
-    /// prompt says BUY SCUBA GEAR ($1500) and E (or Square) pays from the cash and then BuckMe, as the pump's nozzle
+    /// prompt says BUY SCUBA GEAR ($1500) and E (or Cross / A) pays from the cash and then BuckMe, as the pump's nozzle
     /// does. Owning it is Hud\Save\scuba_gear.txt ("owned"), one for every character as the slim jim is: GTA6Hud's
     /// DIVE (patched) only comes up once that file is there. Swimming over deep water without it, the feed says once
     /// a session where to get it.
@@ -57,7 +57,7 @@ namespace ViExtras
             _price = Math.Max(0, Config.Get(Tag, "Price", 1500));
             _hint = Config.Get(Tag, "Hint", true);
             if (!_enabled) return;
-            _file = Path.Combine(Paths.Scripts, "Hud", "Save", "scuba_gear.txt");
+            _file = Paths.State(@"Hud\Save\scuba_gear.txt");   // without GTA6Hud; with it, its own path (Look)
             Tick += OnTick;
             Aborted += (s, e) => RemoveBlips();
         }
@@ -214,14 +214,14 @@ namespace ViExtras
             }
             var p = GTA.UI.Screen.WorldToScreen(at, true);
             if (p.X <= 0f && p.Y <= 0f) return false;
-            _drawMarker(p.X * 1.5f, p.Y * 1.5f, label, "square", "E", false, false, enabled);
+            _drawMarker(p.X * 1.5f, p.Y * 1.5f, label, "cross", "E", false, false, enabled);   // ContextDown takes Cross / A (GitHub #13)
             return true;
         }
 
         private void Say(string text)
         {
             if (_notify != null) _notify(text);
-            else GTA.UI.Notification.Show(text);
+            else Feed.Post(text);   // quietfeed, side notes, the sender (Hud\Data\senders.txt)
         }
     }
 }

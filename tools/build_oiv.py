@@ -6,6 +6,26 @@
     python tools/build_oiv.py <edition> --uninstall --loadingscreens --startscreen <folder> [--out build]
     python tools/build_oiv.py <edition> --uninstall --frontend <frontend.xml> [--out build]
 
+Settings layer (3.0 settings layer.md, phase 1): the inis in LAYER_INIS
+don't ship as the live file. scripts\\<name> goes to scripts\\Hud\\Defaults\\<name> (the
+defaults, D), with a first line "; HudSettings = <release>" (--release, else the
+version in <tag>), so an install never overwrites the player's live ini; the DLL
+builds the live ini from D and the player's own keys (Documents\\...\\GTA VI HUD\\
+Settings) at its first start. Beside D:
+  <name>.changed  keys whose default changed since the packages / inis given with
+                  --previous ("Section/Key = old | old"): an old default found in a
+                  player's live ini is dropped once, not kept as their setting.
+  <name>.force    copied from oiv\\settings\\<name>.force when it's there (edited by
+                  hand per release: "Section/Key = <release>", the keys this release
+                  resets once).
+--no-layer ships the live inis as before (for a DLL without the layer). The
+uninstaller deletes D, .changed and .force and the live ini; never the player's
+settings folder (Documents, or scripts\\Hud\\User).
+
+--update: the same HUD package without ViMinimap's run-time caches (RUNTIME_CACHES: MiniMap.heights,
+.levels, .water). They grow as the player plays, so an update must not put the seeds back over them; the
+fresh-install package (no --update) ships the seeds.
+
 --uninstall: the uninstaller (GTA-VI-Inspired-HUD-<version>-Uninstall-<Edition>.oiv,
 from oiv/uninstall-<edition>.xml; the guides link to copies without the version
 in extras/, so rebuild and copy them there when the HUD's file list changes).
@@ -29,7 +49,7 @@ with nothing to install carries content/PLACEHOLDER, as other uninstallers do.
 (GTA-VI-Inspired-HUD-<version>-LoadingScreens-<Edition>.oiv, from
 oiv/loadingscreens-<edition>.xml): no scripts, packs or registration. Neither
 installer has a tick-box for one part of a package, so players who don't want
-FBICat's loading screens leave this one out; the HUD package is then built
+the GTA VI loading screens leave this one out; the HUD package is then built
 without --startscreen.
 
 --uninstall --loadingscreens: their uninstaller
@@ -39,7 +59,7 @@ oiv/uninstall-loadingscreens-<edition>.xml; extras/ has it without the version).
 the game's update\\update.rpf (not the mods copy): Legacy's landing_page.gfx,
 loadingscreen_startup.gfx, loadingscreen_newgame.gfx and gtav_online.gfx;
 Enhanced the same but landing_page.gfx, which its loading screens leave alone.
-They go back over FBICat's, and the VI pictures (LOADING_PICTURES) are deleted
+They go back over GTA6Hud's, and the VI pictures (LOADING_PICTURES) are deleted
 from the archive. Deleting the movies instead would leave the game without
 them, so putting them back means shipping Rockstar's. game_stream.gfx stays:
 the HUD's, not the loading screens'.
@@ -81,10 +101,10 @@ same file for Legacy and Enhanced). The HUD packages and the HUD uninstallers ne
   in the repo; the build makes the HUD's copy from it.
 
 --startscreen: every file in that folder goes into the game's
-update\\update.rpf\\x64\\data\\cdimages\\scaleform_frontend.rpf (FBICat's VI start
+update\\update.rpf\\x64\\data\\cdimages\\scaleform_frontend.rpf (GTA6Hud's VI start
 screen and our edits to Rockstar's movies). That archive is NG-encrypted, so
 the package asks the installer (OpenIV, or the OIV Package Installer on
-Enhanced) to do it, as FBICat's own package does: a nested <archive> in place
+Enhanced) to do it, as the original package does: a nested <archive> in place
 of <!-- STARTSCREEN --> in oiv/<edition>.xml. Legacy gets his landing page and
 loading screens; Enhanced only the loading screens (its landing page is a
 different movie), with the .ytd files in the gen9 format. A .ytd in the other
@@ -104,7 +124,7 @@ NaturalVision Enhanced the game doesn't read the mods folder, so its players
 copy that scaleform_frontend.rpf into onigiri\\platform\\data\\cdimages
 (INSTALL-ENHANCED.md).
 
-The package is a zip laid out like FBICat's originals: assembly.xml and
+The package is a zip laid out like the original HUDs: assembly.xml and
 icon.png at the top, the files under content/. assembly.xml comes from
 oiv/<edition>.xml, with the <add> list generated from the files found here.
 
@@ -127,26 +147,73 @@ import zipfile
 from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HUD_PACKS = ("vihud", "vihudfonts", "vihudanims")
+HUD_PACKS = ("vihud", "vihudfonts", "vihudanims", "vihudweapons")
+# 3.0.0 beta test 4: the packs after those four, per edition, in dlclist order. The three skin packs hold GTA's own
+# movies in VI's look (split out of vihud, build\c8_toggles\staged_vihudsplit); each also ships its dlc.rpf.off, the
+# empty pack ViSetup.ps1 swaps in for GTA's own movie (it renames dlc.rpf to dlc.rpf.vi then). viphone is the white
+# phone body (build\phone_white), Legacy only until its gen9 .ydr conversion.
+SKIN_PACKS = ("vihudskin_hud", "vihudskin_pause", "vihudskin_switch")
+MORE_PACKS = {"legacy": SKIN_PACKS + ("viphone",), "enhanced": SKIN_PACKS}
 # Next to GTA5.exe / GTA5_Enhanced.exe. ViPreload.asi only loads DirectWrite and three Media Foundation helpers at game
-# start (src/ViPreload): loaded mid-game, their static TLS could crash the game.
-ROOT_FILES = ("ViMinimap.asi", "ViPreload.asi")
-# Already compressed, or too big to be worth deflating; FBICat's packages store these.
+# start (src/ViPreload): loaded mid-game, their static TLS could crash the game. ViSetup.ps1: switches the packs that
+# can only change with the game closed (scripts\ViPacks.ini; run by hand from the GTA V folder).
+ROOT_FILES = ("ViMinimap.asi", "ViPreload.asi", "ViSetup.ps1")
+
+
+def edition_packs(edition):
+    return HUD_PACKS + MORE_PACKS[edition]
+# Already compressed, or too big to be worth deflating; the original packages store these.
 STORED = {".rpf", ".png", ".mp3", ".ogg", ".dds", ".jpg"}
-# Never packaged: player saves and caches the HUD writes at run time.
-SKIP_DIRS = {"Save", ".muffled"}
+# Never packaged: player saves and caches the HUD writes at run time (_mirrored: GTA6Hud's flipped weapon icons;
+# vi_ring: the slim jim ring frames GTA6Hud paints).
+SKIP_DIRS = {"Save", ".muffled", "_mirrored", "vi_ring"}
+# Never packaged either: logs and run-time files a scripts folder copied from a game would hold.
+SKIP_SUFFIXES = (".log", ".tmp", ".bak", ".pdb", ".lastsystem.txt")
+# Must never ship (debug tools): the build stops if one is in scripts\.
+NEVER_SHIP = {"vimapprobe.dll"}
+# A player's progress, which the mods write at run time outside the Save folders (SKIP_DIRS): never shipped, so an install
+# can't overwrite it, and never in the uninstaller's deletes. The build stops if one turns up in scripts\ (a game's
+# scripts folder copied into the repo). From the saves move (Documents\Rockstar Games\<edition>\GTA VI HUD) the mods
+# write these there; the old copies in the game folder are only read once, to copy them over.
+PLAYER_STATE = {
+    "scripts\\hud\\challenges\\progress.txt", "scripts\\hud\\collectables\\found.txt",
+    "scripts\\hud\\world\\compounds_state.txt", "scripts\\hud\\world\\goods.txt", "scripts\\hud\\weapons\\store_owned.txt",
+    "scripts\\hud\\lucia\\state.txt", "scripts\\hud\\robbery\\state.txt", "scripts\\hud\\wardrobe\\owned.txt"}
+PLAYER_STATE_MARKS = (".unreadable-", ".before_")
+# Held back from the packages (2026-12-02): the 9 DLC weapon icons whose pictures have no confirmed origin. They stay in
+# the repo; the uninstaller still deletes them, as 3.0.3 and earlier packages installed them.
+HELD_BACK = {f"scripts\\hud\\weapons\\weapon_{w}.png" for w in (
+    "battlerifle", "candycane", "compactemplauncher", "heavyrifle", "precisionrifle", "servicecarbine",
+    "snowballlauncher", "tacticalsmg", "wm29pistol")}
 # The 2.5 art is drawn from the vihudfonts pack's texture dictionaries (tools/build_txd.py);
 # the PNGs those are built from stay in the repo, their manifests ship.
 ART_PNGS = "scripts/ViExtras/Art/"
 EDITIONS = ("legacy", "enhanced")
+# The settings layer (see the notes at the top): the inis whose DLL syncs them (UsSync) before it reads them. Phase 1
+# of 3.0 settings layer.md: GTA6Hud.ini (chain step 75), and ViExtras.ini, ViCustoms.ini, ViCrouch.ini and ViWasted.ini
+# (src/Shared/ViUserSettings.cs through Base.cs; ViExtras bcd86ecc, ViCustoms abb340d5, ViCrouch b5f36edf, ViWasted
+# 0337c174 on). An ini here without a syncing DLL would leave that DLL on code defaults (no live file on a fresh
+# install). Not yet (phase 2): ViPacks.ini (ViSetup.ps1), MiniMap.settings, Hud\Radio\station_names.ini.
+LAYER_INIS = ("GTA6Hud.ini", "ViExtras.ini", "ViCustoms.ini", "ViCrouch.ini", "ViWasted.ini")
+DEFAULTS_DIR = "scripts\\Hud\\Defaults"
+# <name>.force files (one per LAYER_INIS ini, edited by hand per release); a packaging script may point this elsewhere
+FORCE_DIR = os.path.join(ROOT, "oiv", "settings")
 STARTSCREEN_ARCHIVE = r"x64\data\cdimages\scaleform_frontend.rpf"
-# The VI pictures FBICat's loading screens add to that archive (every version's), which their uninstaller deletes
+# --phone (3.0 beta 5): the VI phone (home screen, icons, wallpapers) as single files inside update.rpf's
+# scaleform_generic.rpf, so the rest of GTA's 1726-file archive is never touched. The HUD package gets ours, the
+# uninstaller GTA's own copies of the same files (the folder given to each).
+PHONE_ARCHIVE = r"x64\data\cdimages\scaleform_generic.rpf"
+# The VI pictures the GTA VI loading screens add to that archive (every version's), which their uninstaller deletes
 LOADING_PICTURES = [f"viload_{i}.ytd" for i in range(12)] + ["viload_logo.ytd"]
 # Never deleted by the uninstallers, which take off only what is the HUD's alone: other mods use LemonUI, and the
 # standalone GTA VI MiniMap (3D Buildings) mod keeps its settings and learned map data in the same MiniMap.* files.
 SHARED = {"scripts\\lemonui.shvdn3.dll", "scripts\\minimap.heights", "scripts\\minimap.levels",
           "scripts\\minimap.settings", "scripts\\minimap.water"}
-# What FBICat's 2.1 installed that no version since has (its VIHud-2.1-Legacy/Enhanced.oiv, compared file by file):
+# ViMinimap's run-time caches: the repo's copies are seeds, and the files grow as the player plays (tag-checked, so a
+# stale one is rebuilt). A fresh install ships the seeds; --update leaves them out so an update keeps the grown ones.
+# Never take the game folder's copies into the repo.
+RUNTIME_CACHES = {"scripts\\minimap.heights", "scripts\\minimap.levels", "scripts\\minimap.water"}
+# What GTA6Hud 2.1 installed that no version since has (its VIHud-2.1-Legacy/Enhanced.oiv, compared file by file):
 # deleted by the HUD package and the uninstaller. Its Lucia packs (luciaped, luciaolf) stay: the guides have players
 # put their own Lucia in that same luciaped folder.
 OLD_LEFTOVERS = [
@@ -177,6 +244,16 @@ OLD_MINIMAP = ["MiniMap.asi", "MiniMapHudPresent.asi", "scripts\\MiniMap.dll"]
 RADAR_ENTRIES = ("minimap", "minimap_mask", "minimap_blur", "bigmap", "bigmap_mask", "bigmap_blur", "golf_courses")
 RADAR_SHIFT = -2.0
 FRONTEND_CONTENT = "ui/frontend.xml"
+# GTA's own help box (HUD_HELP_TEXT, top left at posY 0) sat under the HUD's status bars, which end about 125 px down
+# at 1080p (four rows; GTA6Hud.ini [TopLeft]); its tips were hidden behind them (GitHub #14).
+# Moved down to 0.12 of the screen, level with GTA6Hud's own help box ([HelpText] Top 96 = 154 px).
+HELP_TEXT_POSY = "0.12"
+# GTA's notification feed (3.0): GTA draws the HUD's feed movie (game_stream.gfx) in the frame <GameStream> gives it,
+# Rockstar's the left 15 % of GTA's 16:9 box (posX 0.0, sizeX 0.150), which the movie's 191 x 720 stage filled; a feed
+# moved right was cut off there (2026-10). 3.0's movie is 2560 x 720 and puts the posts in the bottom-right corner as in
+# GTA VI, so its frame is twice the box, half a box out on each side: the same scale, and any screen up to 32:9 inside
+# (vi hud\\feedmove_patch\\vi_feedright.py). <position> and <posloading> (the loading screen) both.
+FEED_FRAME = {"posX": "-0.5", "sizeX": "2.0"}
 
 
 def radar_offscreen(text):
@@ -193,6 +270,24 @@ def radar_offscreen(text):
         return re.sub(r'posX="[^"]+"', 'posX="%s"' % format(x + RADAR_SHIFT, ".6f").rstrip("0").rstrip("."), line, count=1)
 
     out = re.sub(r'<data name="[^"]+"[^>]*/>', shift, text)
+    out, n = re.subn(r'(<component name="HUD_HELP_TEXT"[^>]*?posY=")[^"]*(")', r"\g<1>" + HELP_TEXT_POSY + r"\g<2>", out, count=1)
+    if n != 1:
+        sys.exit("frontend.xml: HUD_HELP_TEXT not found once")
+    block = re.search(r"<GameStream>.*?</GameStream>", out, re.S)
+    if not block:
+        sys.exit("frontend.xml: no <GameStream> block")
+    feed, n = block.group(0), 0
+    for tag in ("position", "posloading"):
+        def frame(m):
+            line = m.group(0)
+            for k, v in FEED_FRAME.items():
+                line = re.sub(k + r'="[^"]*"', '%s="%s"' % (k, v), line, count=1)
+            return line
+        feed, k = re.subn(r"<%s\b[^>]*/>" % tag, frame, feed, count=1)
+        n += k
+    if n != 2:
+        sys.exit("frontend.xml: <GameStream> without <position> and <posloading>")
+    out = out[:block.start()] + feed + out[block.end():]
     if sorted(n for n, _ in moved) != sorted(RADAR_ENTRIES):
         sys.exit(f"frontend.xml: expected the {len(RADAR_ENTRIES)} radar entries once each, found {[n for n, _ in moved]}"
                  " (is it already the HUD's copy?)")
@@ -228,10 +323,10 @@ def output_name(edition, part=""):
     return f"GTA-VI-Inspired-HUD-{m.group(1)}-{part}{edition.capitalize()}.oiv"
 
 
-def collect_files(dlcpacks):
+def collect_files(dlcpacks, edition):
     """Return (source path on disk, path inside content/, install path) for every file."""
     files = collect_scripts()
-    add_packs(files, dlcpacks, HUD_PACKS)
+    add_packs(files, dlcpacks, edition_packs(edition))
     return files
 
 
@@ -244,7 +339,15 @@ def collect_scripts():
         for name in sorted(filenames):
             src = os.path.join(dirpath, name)
             rel = os.path.relpath(src, ROOT).replace(os.sep, "/")
+            if name.lower() in NEVER_SHIP:
+                sys.exit(f"{rel} must not ship: take it out of scripts\\")
+            if rel.replace("/", "\\").lower() in PLAYER_STATE or any(m in name.lower() for m in PLAYER_STATE_MARKS):
+                sys.exit(f"{rel} is a player's progress (PLAYER_STATE): take it out of scripts\\")
+            if name.lower().endswith(SKIP_SUFFIXES):
+                continue
             if rel.startswith(ART_PNGS) and name.lower().endswith(".png"):
+                continue
+            if rel.replace("/", "\\").lower() in HELD_BACK:
                 continue
             files.append((src, rel, rel.replace("/", "\\")))
     for name in ROOT_FILES:
@@ -255,13 +358,102 @@ def collect_scripts():
     return files
 
 
+def ini_entries(data):
+    """The settings of an ini as the layer reads them (UsParse): lower-case "section/key" -> trimmed value, the
+    first of a duplicated key winning."""
+    out = {}
+    section = ""
+    for raw in data.decode("latin-1").splitlines():
+        line = raw.strip().lstrip("\u00ef\u00bb\u00bf\ufeff").strip()
+        if not line or line.startswith((";", "#", "//")):
+            continue
+        if line.startswith("[") and "]" in line:
+            section = line[1:line.index("]")].strip()
+            continue
+        if "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        k = (section.strip() + "/" + key.strip()).lower()
+        if k not in out:
+            out[k] = (section.strip(), key.strip(), value.strip())
+    return out
+
+
+def previous_ini(path, name):
+    """The live <name> a previous package shipped (an .oiv: content/scripts/<name>), or an ini file as it is."""
+    if path.lower().endswith(".oiv"):
+        with zipfile.ZipFile(path) as z:
+            hits = [n for n in z.namelist() if n.replace("\\", "/").lower() == "content/scripts/" + name.lower()]
+            if not hits:
+                return None
+            return z.read(hits[0])
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def changed_text(name, current, previous):
+    """<name>.changed: every key whose value in a previous package's <name> differs from today's default."""
+    now = ini_entries(current)
+    olds = {}
+    order = []
+    for path in previous:
+        data = previous_ini(path, name)
+        if data is None:
+            print(f"  {os.path.basename(path)}: no scripts\\{name}, skipped")
+            continue
+        for k, (sec, key, value) in ini_entries(data).items():
+            if k not in now or now[k][2].lower() == value.lower():
+                continue
+            if k not in olds:
+                olds[k] = (now[k][0], now[k][1], [])
+                order.append(k)
+            if value.lower() not in [v.lower() for v in olds[k][2]]:
+                olds[k][2].append(value)
+    lines = [f"; {name}: defaults that changed since the earlier packages (the settings layer drops an old default it",
+             "; finds in a player's live ini once, instead of keeping it as their setting). Section/Key = old | old"]
+    lines += [f"{olds[k][0]}/{olds[k][1]} = {' | '.join(olds[k][2])}" for k in order]
+    return ("\r\n".join(lines) + "\r\n").encode("latin-1"), len(order)
+
+
+def layer_files(files, release, previous):
+    """The HUD package's files with each LAYER_INIS ini moved to Hud\\Defaults (D, .changed, .force): bytes in place of
+    a source path for the generated ones."""
+    out = []
+    for src, content, install in files:
+        name = install.split("\\", 1)[1] if install.lower().startswith("scripts\\") and install.count("\\") == 1 else None
+        hit = next((n for n in LAYER_INIS if name and n.lower() == name.lower()), None)
+        if hit is None:
+            out.append((src, content, install))
+            continue
+        with open(src, "rb") as f:
+            data = f.read()
+        nlb = b"\r\n" if b"\r\n" in data else b"\n"
+        bom = data.startswith(b"\xef\xbb\xbf")
+        body = data[3:] if bom else data
+        d = (b"\xef\xbb\xbf" if bom else b"") + f"; HudSettings = {release}".encode("ascii") + nlb + body
+        base = f"{DEFAULTS_DIR}\\{hit}"
+        out.append((d, base.replace("\\", "/"), base))
+        changed, n = changed_text(hit, data, previous)
+        out.append((changed, base.replace("\\", "/") + ".changed", base + ".changed"))
+        force = os.path.join(FORCE_DIR, hit + ".force")
+        if os.path.isfile(force):
+            out.append((force, base.replace("\\", "/") + ".force", base + ".force"))
+        print(f"  settings layer: {hit} -> {base} (release {release}; {n} changed defaults"
+              f"{'; .force' if os.path.isfile(force) else ''})")
+    return out
+
+
 def uninstall_paths(edition):
     """What the uninstaller deletes, in order: ViMinimap.asi and the scripts DLLs, the packs, then everything else."""
     files = [install for _, _, install in collect_scripts() if install.lower() not in SHARED]
     first = [f for f in files if "\\" not in f or (f.count("\\") == 1 and f.lower().endswith(".dll"))]
     prefix = "mods\\" if edition == "enhanced" else ""
-    packs = [f"{prefix}update\\x64\\dlcpacks\\{pack}\\dlc.rpf" for pack in HUD_PACKS]
-    return first + packs + [f for f in files if f not in first] + OLD_LEFTOVERS
+    packs = [f"{prefix}update\\x64\\dlcpacks\\{pack}\\dlc.rpf" for pack in edition_packs(edition)]
+    # the skin packs' other two names: the empty stub, and the VI pack while ViSetup has it switched to GTA's movie
+    packs += [f"{prefix}update\\x64\\dlcpacks\\{pack}\\dlc.rpf.{ext}" for pack in SKIN_PACKS for ext in ("off", "vi")]
+    held =sorted("scripts\\Hud\\Weapons\\" + p.rsplit("\\", 1)[1] for p in HELD_BACK)
+    layer = [f"{DEFAULTS_DIR}\\{n}{ext}" for n in LAYER_INIS for ext in ("", ".changed", ".force")]
+    return first + packs + [f for f in files if f not in first] + layer + held + OLD_LEFTOVERS
 
 
 def add_packs(files, dlcpacks, packs):
@@ -271,6 +463,11 @@ def add_packs(files, dlcpacks, packs):
             sys.exit(f"missing {src}")
         files.append((src, f"dlcpacks/{pack}/dlc.rpf",
                       f"update\\x64\\dlcpacks\\{pack}\\dlc.rpf"))
+        if pack in SKIN_PACKS:
+            off = src + ".off"
+            if not os.path.isfile(off):
+                sys.exit(f"missing {off}")
+            files.append((off, f"dlcpacks/{pack}/dlc.rpf.off", f"update\\x64\\dlcpacks\\{pack}\\dlc.rpf.off"))
 
 
 # resource version in a .ytd's RSC7 header: Legacy's format, and Enhanced's gen9 one
@@ -292,11 +489,45 @@ def collect_startscreen(edition, folder):
     return [(os.path.join(folder, n), f"startscreen/{n}", n) for n in names]
 
 
-def assembly_xml(edition, files, startscreen, name=None, deletes=(), startscreen_deletes=()):
+def collect_phone(edition, folder):
+    """(source path, path inside content/, name inside scaleform_generic.rpf): same checks as the start screen."""
+    return [(src, "phone/" + n, n) for src, _, n in collect_startscreen(edition, folder)]
+
+
+def more_adds(edition):
+    """dlclist.xml adds for the edition's extra packs (MORE_PACKS), in register.xml's scratch pattern: no duplicate
+    line if one is already there."""
+    return "\n".join(
+        f"        <add xpath=\"/SMandatoryPacksData/Paths[not(Item[.='dlcpacks:/{p}/'])] | /SMandatoryPacksData/ViHudScratch\" "
+        f"append=\"Last\">\n          <Item>dlcpacks:/{p}/</Item>\n        </add>" for p in MORE_PACKS[edition])
+
+
+def assembly_xml(edition, files,startscreen, name=None, deletes=(), startscreen_deletes=(), phone=()):
     xml = template(name or edition)
+    # 2026-12-08 (ERR_SYS_INVALIDRESOURCE_5 after the wrong edition's package): the OIV Package Installer
+    # (CodeWalker.OIVInstaller, Enhanced's installer) reads <gameversion> (any depth, "enhanced"/"legacy") and then
+    # opens the Enhanced folder it saved, and marks a Legacy folder "Package requires GTA V Enhanced" (a warning: it
+    # still installs if the player insists). Enhanced packages only: OpenIV (Legacy's installer) is untested with it.
+    if edition == "enhanced" and "<gameversion>" not in xml:
+        if xml.count("<metadata>") != 1:
+            sys.exit(f"oiv/{name or edition}.xml: expected one <metadata>")
+        xml = xml.replace("<metadata>", "<metadata>\n    <gameversion>Enhanced</gameversion>", 1)
+    if phone:
+        lines = ['    <archive path="update\\update.rpf" createIfNotExist="True" type="RPF7">',
+                 f'      <archive path="{PHONE_ARCHIVE}" createIfNotExist="False" type="RPF7">']
+        lines += [f'        <add source="{escape(content.replace("/", chr(92)))}">{escape(n)}</add>' for _, content, n in phone]
+        lines += ['      </archive>', '    </archive>']
+        i = xml.rfind("  </content>")
+        if i < 0:
+            sys.exit(f"oiv/{name or edition}.xml has no </content>")
+        xml = xml[:i] + "\n".join(lines) + "\n" + xml[i:]
     if "<!-- UNREGISTER -->" in xml:
         with open(os.path.join(ROOT, "oiv", "unregister.xml"), encoding="utf-8") as f:
             xml = xml.replace("    <!-- UNREGISTER -->", f.read().rstrip("\n"))
+        # adds first (scratch pattern), so each remove finds its line even where a pack was never registered
+        xml = xml.replace("        <!-- MORE ADDS -->", more_adds(edition))
+        xml = xml.replace("        <!-- MORE PACKS -->", "\n".join(
+            f"        <remove xpath=\"/SMandatoryPacksData/Paths/Item[.='dlcpacks:/{p}/']\" />" for p in MORE_PACKS[edition]))
     if "<!-- DELETES -->" in xml:
         xml = xml.replace("    <!-- DELETES -->", "\n".join(f"    <delete>{escape(d)}</delete>" for d in deletes))
     if "<!-- FILES -->" in xml:
@@ -320,6 +551,7 @@ def assembly_xml(edition, files, startscreen, name=None, deletes=(), startscreen
     if "<!-- REGISTER -->" in xml:
         with open(os.path.join(ROOT, "oiv", "register.xml"), encoding="utf-8") as f:
             xml = xml.replace("    <!-- REGISTER -->", f.read().rstrip("\n"))
+        xml = xml.replace("        <!-- MORE ADDS -->", more_adds(edition))
     elif name is None:
         sys.exit(f"oiv/{edition}.xml has no <!-- REGISTER --> place for the pack registration")
     return xml
@@ -350,19 +582,33 @@ def write_entry(zf, arcname, data=None, src=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("edition", choices=EDITIONS)
-    ap.add_argument("--dlcpacks", help="folder with vihud/, vihudfonts/ and vihudanims/")
+    ap.add_argument("--dlcpacks", help="folder with vihud/, vihudfonts/, vihudanims/ and vihudweapons/")
     ap.add_argument("--startscreen", help="folder of files for update.rpf's scaleform_frontend.rpf")
+    ap.add_argument("--phone", help="folder of files for update.rpf's scaleform_generic.rpf (ours for the HUD "
+                                    "package, GTA's own for the uninstaller)")
     ap.add_argument("--loadingscreens", action="store_true", help="build the optional loading screens package only")
     ap.add_argument("--uninstall", action="store_true", help="build the uninstaller")
     ap.add_argument("--frontend", help="Rockstar's common/data/ui/frontend.xml from the game's update.rpf "
                                        "(the HUD package and the HUD uninstaller)")
     ap.add_argument("--out", default=os.path.join(ROOT, "build"))
+    ap.add_argument("--name", help="the package's file name (e.g. 3.0_beta_test_Legacy.oiv) instead of the versioned one")
+    ap.add_argument("--update", action="store_true", help="an update package: leave out ViMinimap's run-time caches "
+                                                         "(RUNTIME_CACHES) so a player's grown copies stay")
+    ap.add_argument("--release", help="the settings layer's release name (\"; HudSettings = <release>\" in each "
+                                      "Hud\\Defaults ini); default: the version in <tag>")
+    ap.add_argument("--previous", nargs="*", default=[], help="earlier packages (.oiv) or their live inis, for "
+                                                               "Hud\\Defaults\\<name>.changed")
+    ap.add_argument("--no-layer", action="store_true", help="ship the live inis as before (no Hud\\Defaults)")
     args = ap.parse_args()
+    if not os.path.abspath(args.out).startswith(os.path.join(ROOT, "build")):
+        ap.error("--out must be inside the repo's build folder")
 
     startscreen = []
     deletes = []
     startscreen_deletes = []
     part = ""
+    if args.update and (args.uninstall or args.loadingscreens):
+        ap.error("--update is for the HUD package only")
     if args.uninstall and args.loadingscreens:
         if not args.startscreen or args.dlcpacks:
             ap.error("--uninstall --loadingscreens needs --startscreen (Rockstar's movies) and no --dlcpacks")
@@ -386,11 +632,29 @@ def main():
     else:
         if not args.dlcpacks:
             ap.error(f"{args.edition} needs --dlcpacks")
-        files = collect_files(args.dlcpacks)
+        # The notification movie (see the notes at the top): the 3.0 / 3.0.1 beta packages were built without it, and
+        # Legacy's feed went back under the 3D map. A HUD package can't be built without it now.
+        if not args.startscreen or not os.path.isfile(os.path.join(args.startscreen, "game_stream.gfx")):
+            ap.error(f"{args.edition} needs --startscreen <folder holding game_stream.gfx from the vihud pack>")
+        files = collect_files(args.dlcpacks, args.edition)
+        if args.update:
+            files = [f for f in files if f[2].lower() not in RUNTIME_CACHES]
+        if not args.no_layer:
+            release = args.release or re.search(r"(\d+\.\d+\.\d+)", output_name(args.edition)).group(1)
+            files = layer_files(files, release, args.previous)
         name = None
-        deletes = OLD_MINIMAP + OLD_LEFTOVERS
+        # A skin pack ViSetup switched to GTA's movie has the old VI pack as dlc.rpf.vi. ViSetup reads that name as
+        # "switched to GTA", so after this package writes the new dlc.rpf (and resets ViPacks.ini to VI) it would move
+        # the old pack back over the new one. The update starts every skin at VI: the stale .vi goes.
+        prefix = "mods\\" if args.edition == "enhanced" else ""
+        deletes = OLD_MINIMAP + OLD_LEFTOVERS + [f"{prefix}update\\x64\\dlcpacks\\{p}\\dlc.rpf.vi" for p in SKIN_PACKS]
     if args.startscreen:
         startscreen = collect_startscreen(args.edition, args.startscreen)
+    phone = []
+    if args.phone:
+        if args.loadingscreens:
+            ap.error("--phone is for the HUD package and its uninstaller")
+        phone = collect_phone(args.edition, args.phone)
     # the HUD package and its uninstaller carry frontend.xml (register.xml / unregister.xml add it to update.rpf)
     frontend = None
     if not args.loadingscreens:
@@ -404,16 +668,19 @@ def main():
         ap.error("--loadingscreens packages don't take --frontend")
 
     os.makedirs(args.out, exist_ok=True)
-    out = os.path.join(args.out, output_name(args.edition, part))
+    out = os.path.join(args.out, args.name or output_name(args.edition, part))
     tmp = out + ".part"
     with zipfile.ZipFile(tmp, "w", allowZip64=True) as zf:
-        write_entry(zf, "assembly.xml", data=assembly_xml(args.edition, files, startscreen, name, deletes, startscreen_deletes).encode("utf-8"))
+        write_entry(zf, "assembly.xml", data=assembly_xml(args.edition, files, startscreen, name, deletes, startscreen_deletes, phone).encode("utf-8"))
         write_entry(zf, "icon.png", src=os.path.join(ROOT, "oiv", "icon.png"))
-        for src, content, _ in files + startscreen:
-            write_entry(zf, "content/" + content, src=src)
+        for src, content, _ in files + startscreen + phone:
+            if isinstance(src, bytes):
+                write_entry(zf, "content/" + content, data=src)
+            else:
+                write_entry(zf, "content/" + content, src=src)
         if frontend is not None:
             write_entry(zf, "content/" + FRONTEND_CONTENT, data=frontend)
-        if not files and not startscreen and frontend is None:
+        if not files and not startscreen and not phone and frontend is None:
             write_entry(zf, "content/PLACEHOLDER", data=b"OpenIV needs a content folder; this package installs nothing.\r\n")
     os.replace(tmp, out)
 
@@ -422,6 +689,8 @@ def main():
         for chunk in iter(lambda: f.read(1 << 22), b""):
             sha.update(chunk)
     extra_note = f" + {len(startscreen)} start screen" if startscreen else ""
+    if phone:
+        extra_note += f" + {len(phone)} phone"
     if deletes or startscreen_deletes:
         extra_note += f" + {len(deletes) + len(startscreen_deletes)} deletes"
     print(f"{out}  {os.path.getsize(out):,} bytes  {len(files)} files{extra_note}  sha256 {sha.hexdigest()}")

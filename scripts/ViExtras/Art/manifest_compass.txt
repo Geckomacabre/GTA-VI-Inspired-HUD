@@ -1,0 +1,3 @@
+# name  width height  boxX boxY  boxWidth boxHeight   (CSS px at 1080p)
+# the compass strip's dark marker: Hud/Minimap/navigation_dark.png at 2x (CompassStrip); tools/render/compass_art.py
+compass_nav_dark 24.00 24.00 0.00 0.00 24.00 24.00

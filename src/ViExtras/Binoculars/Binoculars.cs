@@ -208,7 +208,7 @@ namespace ViExtras
         private void DrawOverlay()
         {
             Art.Entry lens = Art.ForAspect("bino_lens");
-            if (lens != null) Canvas.Image(lens.Path, 0f, 0f, Canvas.W, Canvas.H, Color.White);
+            if (lens != null) Canvas.Image(lens.Path, Canvas.FullLeft, 0f, Canvas.RealW, Canvas.H, Color.White);
 
             bool pad = Glyphs.UsingPad;
             var rows = new List<Prompts.Row>

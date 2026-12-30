@@ -83,7 +83,7 @@ namespace ViExtras
         {
             try
             {
-                int now = Environment.TickCount;
+                int now = RealTime.Tick;
                 if (_rdeOn) WatchRde(now);
                 if (_lsrOn && _lsrInstalled && now - _lsrLookAt >= LsrLookMs) { _lsrLookAt = now; WatchLsr(); }
                 Apply();
@@ -118,7 +118,6 @@ namespace ViExtras
             RdeLevel = Math.Max(level, Function.Call<int>(Hash.GET_FAKE_WANTED_LEVEL));
         }
 
-        // SHVDN's running script of this type, or null
         private static object RunningScript(string fullName)
         {
             foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())

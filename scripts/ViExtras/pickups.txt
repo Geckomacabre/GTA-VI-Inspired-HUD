@@ -1,0 +1,27 @@
+# What can be picked up off the ground (ViExtras Inventory\Pickups). One per line, TAB separated:
+#   kind  model  name  [consumable]
+# kind: BAG (your stash bag), HAT, GLASSES (one goes on, and is yours on the wheel's ITEMS page), FOOD (to GTA6Hud's
+# consumables, its number: 0 snack, 2 beer, 7 water, 8 cola, 9 coffee, 10 sandwich, 11 chocolate, 12 chips,
+# 13 cheeseburger, 16 energy drink; only with ViExtras.ini [Inventory] FoodPickups = True).
+# Models this game doesn't have are skipped (ViExtras.log names them). Add your own lines freely.
+BAG	prop_cs_heist_bag_01	BAG
+BAG	prop_cs_heist_bag_02	BAG
+BAG	p_ld_heist_bag_s_1	BAG
+BAG	p_ld_heist_bag_01	BAG
+BAG	prop_cs_duffel_01	DUFFEL BAG
+BAG	p_michael_backpack_s	BACKPACK
+BAG	prop_ld_case_01	CASE
+HAT	prop_proxy_hat_01	HAT
+HAT	prop_cs_hat_01	HAT
+GLASSES	prop_cs_sol_glasses	GLASSES
+FOOD	prop_cs_burger_01	BURGER	13
+FOOD	prop_cs_hotdog_01	HOT DOG	0
+FOOD	prop_choc_ego	CHOCOLATE	11
+FOOD	prop_cs_crisps_01	CHIPS	12
+FOOD	prop_sandwich_01	SANDWICH	10
+FOOD	prop_ld_flow_bottle	WATER	7
+FOOD	prop_ecola_can	COLA	8
+FOOD	prop_ld_can_01	SODA	8
+FOOD	prop_energy_drink	ENERGY DRINK	16
+FOOD	prop_cs_beer_bot_01	BEER	2
+FOOD	p_ing_coffeecup_01	COFFEE	9

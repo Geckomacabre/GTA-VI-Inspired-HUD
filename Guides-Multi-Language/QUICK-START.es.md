@@ -2,16 +2,15 @@
 
 *Esta guía es una traducción. La versión en inglés, [QUICK-START.md](../QUICK-START.md), es la más actualizada.*
 
-*El GTA VI-Inspired HUD está hecho por **FBICat**, con funciones de la versión para FiveM. Los créditos están en el [README](../README.md#-credits).*
+*El GTA VI-Inspired HUD está hecho por **Geckomacabre**, con funciones de la versión para FiveM. Los créditos están en el [README](../README.md#-credits).*
 
 ¿Nunca has instalado mods en GTA V? Haz estos 6 pasos en orden. Cada uno enlaza a la guía completa por si quieres más detalles:
 **[Guía de Legacy](INSTALL-LEGACY.es.md)** · **[Guía de Enhanced](INSTALL-ENHANCED.es.md)**.
 
 > [!IMPORTANT]
 > ### 💬 ¿Necesitas ayuda? Únete a nuestro Discord de soporte
-> Esta versión es un **fork del VI HUD de FBICat** con funciones extra, así que tiene su propio soporte:
+> ¿Preguntas o problemas? Pregúntanos aquí:
 > **[discord.gg/geckomacabre](https://discord.gg/geckomacabre)**, o un [issue en GitHub](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues).
-> El Discord de FBICat es para su mod original, así que por favor trae tus preguntas sobre esta versión al nuestro. ¡Gracias!
 
 > ⚠️ Solo Story Mode (Modo Historia). Nunca lleves los mods a GTA Online.
 

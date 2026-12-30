@@ -568,14 +568,11 @@ namespace ViExtras
         private void FreeCops()
         {
             if (_heldCops.Count == 0) return;
-            Ped player = Game.Player.Character;
-            bool wanted = Game.Player.Wanted.WantedLevel > 0;
             foreach (Ped c in _heldCops)
             {
                 if (c == null || !c.Exists() || c.IsDead) continue;
                 Function.Call(Hash.SET_BLOCKING_OF_NON_TEMPORARY_EVENTS, c, false);
-                if (wanted) Function.Call(Hash.TASK_COMBAT_PED, c, player, 0, 16);
-                else c.Task.ClearAll();
+                Function.Call(Hash.CLEAR_PED_TASKS, c);
             }
             _heldCops.Clear();
         }

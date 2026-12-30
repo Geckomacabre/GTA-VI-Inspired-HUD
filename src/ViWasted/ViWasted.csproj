@@ -24,4 +24,8 @@
     </Reference>
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- the 3.0 settings layer, shared with ViExtras and GTA6Hud's step 75 -->
+    <Compile Include="..\Shared\ViUserSettings.cs" Link="ViUserSettings.cs" />
+  </ItemGroup>
 </Project>

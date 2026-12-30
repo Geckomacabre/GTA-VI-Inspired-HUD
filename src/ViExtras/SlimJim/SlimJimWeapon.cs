@@ -1,4 +1,4 @@
-// The slim jim as a weapon (the user, 2026-11-07: "lets add it as a weapon ... same idea as the poo bag").
+
 using System;
 using System.Collections;
 using System.IO;
@@ -24,6 +24,8 @@ namespace ViExtras
     /// GTA6Hud's wheel lists only the weapons Script Hook V .NET has names for, so it's
     /// added to that list (as the Poo Bag is) and shows on the MELEE ring with Hud\Weapons\weapon_3269697463.png.
     /// Without the pack's weapon (an older vihudanims) nothing happens. [Switches] SlimJimWeapon turns it off.
+    /// [SlimJim] AlwaysHave (on its own, weapon or not): you always have the slim jim, as in GTA VI, where it's part of
+    /// breaking into cars (Help > Vehicles) and nothing you buy. The file is put back whenever it's missing.
     /// </summary>
     public sealed class SlimJimWeapon : Script
     {
@@ -33,8 +35,10 @@ namespace ViExtras
         private const int CheckMs = 500, WheelMs = 5000;
         private const string Tag = "SlimJimWeapon";
 
-        private readonly bool _enabled;
+        private readonly bool _enabled, _always;
         private readonly float _damage;
+        private bool _alwaysLogged;
+        private long _alwaysRetryAt;
         private bool _checkedValid, _valid, _inWheel;
         private string _file;
         private bool? _fileBefore;
@@ -51,14 +55,15 @@ namespace ViExtras
             Paths.Init(this);
             _enabled = Config.Get(Config.Switches, "SlimJimWeapon", true);
             _damage = Num.Clamp(Config.Get("SlimJim", "WeaponDamage", 0.35f), 0f, 2f);
+            _always = Config.Get("SlimJim", "AlwaysHave", true);
             Tick += OnTick;
         }
 
         private void OnTick(object sender, EventArgs e)
         {
-            if (!_enabled) return;
+            if (!_enabled && !_always) return;
             // every frame, or it's gone: this weapon's hits at [SlimJim] WeaponDamage
-            if (_valid) Function.Call((Hash)SetWeaponDamageModifier, Weapon, _damage);
+            if (_enabled && _valid) Function.Call((Hash)SetWeaponDamageModifier, Weapon, _damage);
             long now = RealTime.Ms;
             if (now < _checkAt) return;
             _checkAt = now + CheckMs;
@@ -76,13 +81,16 @@ namespace ViExtras
         {
             Ped player = Game.Player.Character;
             if (player == null || !player.Exists()) return;
+            if (_file == null && (_file = FindFile()) == null) return;
+            if (_always && !File.Exists(_file) && now >= _alwaysRetryAt) KeepOwned(now);
+            if (!_enabled) return;
             if (!_checkedValid)
             {
                 _checkedValid = true;
                 _valid = Function.Call<bool>(Hash.IS_WEAPON_VALID, Weapon);
                 Log.Write(Tag, _valid
                     ? "WEAPON_SLIMJIM is in the game; it hits at " + _damage.ToString("0.##") + " of a crowbar"
-                    : "WEAPON_SLIMJIM isn't in the game (the vihudanims pack is older): the slim jim stays out of the wheel");
+                    : "the Slim Jim weapon is off: WEAPON_SLIMJIM isn't in the game (the vihudweapons pack isn't installed or is older). The slim jim at doors still works; it stays out of the wheel");
             }
             if (!_valid) return;
 
@@ -92,7 +100,6 @@ namespace ViExtras
                 _inWheel = AddToHudWheel();
             }
             if (player.IsDead) return;
-            if (_file == null && (_file = FindFile()) == null) return;
 
             bool owned = File.Exists(_file);
             bool weapon = Function.Call<bool>(Hash.HAS_PED_GOT_WEAPON, player, Weapon, false);
@@ -128,7 +135,27 @@ namespace ViExtras
             _fileBefore = owned;
         }
 
-        // GTA6Hud's own SlimJimFile, so it's the file its SLIM JIM reads wherever its folder is; null until it's up.
+        // [SlimJim] AlwaysHave: GTA6Hud's file is what makes its door prompt offer SLIM JIM, so it's kept there. A folder
+        // Windows won't let us write to yet (a game in Program Files) is tried again every 10 s.
+        private void KeepOwned(long now)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(_file));
+                File.WriteAllText(_file, "owned");
+                if (!_alwaysLogged)
+                {
+                    _alwaysLogged = true;
+                    Log.Write(Tag, "you always have the slim jim ([SlimJim] AlwaysHave)");
+                }
+            }
+            catch (Exception ex)
+            {
+                _alwaysRetryAt = now + 10000;
+                if (_errors++ < 5) Log.Write(Tag, "can't write " + _file + ": " + ex.Message);
+            }
+        }
+
         private string FindFile()
         {
             object hud = HudBridge.Gta6Hud();
@@ -143,7 +170,7 @@ namespace ViExtras
             try { file = t.GetProperty("SlimJimFile", Own)?.GetValue(hud) as string; } catch { }
             if (string.IsNullOrEmpty(file))
             {
-                file = Path.Combine(Paths.Scripts, "Hud", "Save", "slim_jim.txt");
+                file = Paths.State(@"Hud\Save\slim_jim.txt");
                 Log.Write(Tag, "GTA6Hud's SlimJimFile wasn't found; using " + file);
             }
             return file;

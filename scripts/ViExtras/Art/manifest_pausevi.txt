@@ -1,0 +1,16 @@
+# name  width height  boxX boxY  boxWidth boxHeight   (CSS px at 1080p)
+# GTA VI-style pause menu (GTA6Hud pausevi_patch): the outlined V mark (GTA VI's VI, as a V for GTA V) and the System menu's row icons,
+# line style and the filled twin for the selected row. Our own drawings: tools/render/pausevi_art.py
+pm_v_mark 128.00 128.00 0.00 0.00 128.00 128.00
+pm_ico_map 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_map_f 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_game 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_game_f 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_online 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_online_f 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_help 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_help_f 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_camera 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_camera_f 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_settings 32.00 32.00 0.00 0.00 32.00 32.00
+pm_ico_settings_f 32.00 32.00 0.00 0.00 32.00 32.00

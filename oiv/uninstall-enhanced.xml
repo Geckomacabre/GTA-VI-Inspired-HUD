@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <package version="2.1" id="{390eca58-c391-4e55-a413-9816d92c2468}" target="Five">
   <metadata>
-    <name>GTA VI-Inspired HUD 2.8.2 Uninstaller (GTA V Enhanced)</name>
-    <version><major>2</major><minor>8</minor><tag>ENHANCED UNINSTALL 2.8.2</tag></version>
-    <author><displayName>Geckomacabre x FBICat</displayName></author>
-    <description><![CDATA[Takes the GTA VI-Inspired HUD off GTA V ENHANCED (GTA5_Enhanced.exe) again. Maintained by Geckomacabre.
+    <name>GTA VI-Inspired HUD 3.0.0 beta 14 Uninstaller (GTA V Enhanced)</name>
+    <version><major>3</major><minor>0</minor><tag>ENHANCED UNINSTALL 3.0.0 BETA 15</tag></version>
+    <author><displayName>Geckomacabre</displayName></author>
+    <description><![CDATA[Takes the GTA VI-Inspired HUD off GTA V ENHANCED (GTA5_Enhanced.exe) again. Made by Geckomacabre.
 Drag it onto the OIV Package Installer (CodeWalker.OIVInstaller.exe), the same way you installed the HUD.
 Game in C:\Program Files? Start the installer with right-click > Run as administrator.
 
@@ -14,7 +14,7 @@ What it removes
   - The HUD's scripts: GTA6Hud, ViExtras, ViWasted, ViCustoms, ViCrouch, ViSwitch and ViMinimap, with their .ini
     files and the files in scripts\Hud, scripts\ViExtras, ViCustoms, ViCrouch and ViWasted
   - ViMinimap.asi and ViPreload.asi, next to GTA5_Enhanced.exe
-  - The packs vihud, vihudfonts and vihudanims (mods\update\x64\dlcpacks), and their lines in dlclist.xml
+  - The packs vihud, vihudfonts, vihudanims and vihudweapons (mods\update\x64\dlcpacks), and their lines in dlclist.xml
   - It puts GTA's own minimap back where it was (Rockstar's frontend.xml in update.rpf)
   Only the HUD's own files: it removes the files of every version up to this one, whichever you have, and
   nothing another mod also uses. Your other mods stay as they are.
@@ -32,13 +32,13 @@ What it leaves
   - Script Hook V, Script Hook V .NET Enhanced, OpenRPF, and Jason or Lucia if you added them.
 
 With NaturalVision Enhanced
-  The installer can't edit NVE's files. Delete the vihud, vihudfonts and vihudanims folders in onigiri\dlcpacks, and
+  The installer can't edit NVE's files. Delete the vihud, vihudfonts, vihudanims and vihudweapons folders in onigiri\dlcpacks, and
   their three lines in onigiri\common\data\dlclist.xml. If you copied the loading screens there, delete
   onigiri\platform\data\cdimages\scaleform_frontend.rpf too.
 
 https://github.com/Geckomacabre/GTA-VI-Inspired-HUD
 ]]></description>
-    <licence><![CDATA[Personal use. Removes the GTA VI-Inspired HUD (by FBICat, maintained by Geckomacabre); it installs nothing.]]></licence>
+    <licence><![CDATA[Personal use. Removes the GTA VI-Inspired HUD (by Geckomacabre); it installs nothing.]]></licence>
   </metadata>
   <colors>
     <headerBackground useBlackTextColor="false">$FF2B1B3D</headerBackground>

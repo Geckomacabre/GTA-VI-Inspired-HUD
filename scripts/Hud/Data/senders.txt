@@ -1,0 +1,75 @@
+# Who a HUD notification is from: the bold name on its card, as GTA VI's apps (3.0).
+# ViExtras reads this when it posts a notification (its own and GTA6Hud's); no rebuild needed to change it.
+# One rule a line: the sender, a tab, then the rule on the message's plain text (colour codes like ~g~ left out,
+# letters in any case):
+#   ^text   the message starts with text
+#   =text   the whole message is text
+#   $text   the message ends with text
+#   ~text   the message has text anywhere in it
+# The first rule that matches wins, so put the narrower ones first. A message no rule matches is from Notice.
+# Card icons: Bank shows a "$" avatar; every other sender the "i" one.
+
+# fuel, repairs, your own cars, rentals, trunks, break-in tools
+Garage	^Not enough cash to refuel
+Garage	^Not enough cash to repair
+Garage	^Not enough cash to fill the can
+Garage	^Refuelled for $
+Garage	^Repaired for $
+Garage	^Poured in
+Garage	=Nothing went in
+Garage	^Filled the gas can
+Garage	^You already have a gas can
+Garage	^Registered.
+Garage	=Already registered to you.
+Garage	^Rented
+Garage	=Rental returned.
+Garage	^This is a rental
+Garage	^You need your own
+Garage	^Not enough room in this trunk
+Garage	^This car has no plate
+Garage	=Nothing equipped to put in
+Garage	^Tracker pulled.
+Garage	^The tracker was still live.
+Garage	^Key cloner acquired.
+Garage	^You already have a key cloner
+Garage	^You already have a slim jim
+
+# police, wanted, bounties, hostages
+Police	^Lose the cops first.
+Police	^Crime reported
+Police	^The cops are searching for you
+Police	^Reported.
+Police	^SIX STARS
+Police	^Surrendered
+Police	^Hostage
+Police	^You hurt a hostage
+Police	^Nobody saw that.
+Police	^Lester
+Police	=No bounty to pay
+
+# honor (ViExtras' honor changes: "+5 HONOR  ... (now 50)")
+Honor	~ honor
+
+# weapons and ammo
+Ammu-Nation	~Ammu-Nation
+Ammu-Nation	~ammo
+Ammu-Nation	~rounds
+
+# money
+Bank	^Withdrew $
+Bank	=Wallet full or bank empty
+Bank	^Not enough cash
+Bank	^Not enough money
+Bank	^Payment failed
+Bank	^Mugged.
+
+# shops, vending, food and drink
+Store	^Bought
+Store	^Ate
+Store	^Drank
+Store	^Smoked
+Store	^You can carry 20 of each consumable
+Store	=Health is full
+Store	^Scuba gear bought.
+Store	=You already have scuba gear.
+Store	^Sold for $

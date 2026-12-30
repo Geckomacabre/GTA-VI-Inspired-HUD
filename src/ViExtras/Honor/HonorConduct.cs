@@ -125,7 +125,8 @@ namespace ViExtras
             if (_penaliseCarjacking && now >= _jackAt)
             {
                 _jackAt = now + 500;
-                if (Function.Call<bool>(Hash.IS_PED_JACKING, player))
+                // Someone actually pulled out: GTA reports a jack too when the player forces a way into an empty car.
+                if (Function.Call<bool>(Hash.IS_PED_JACKING, player) && SomeoneJacked(player))
                 {
                     _trace("carjacking detected");
                     if (!quiet) _report("carjack");
@@ -166,7 +167,6 @@ namespace ViExtras
             return false;
         }
 
-        /// <summary>classifyKill: which hook a kill is, or null when it costs nothing.</summary>
         private string Classify(Ped ped, int handle, int type, int now)
         {
             if (Function.Call<bool>(Hash.IS_PED_A_PLAYER, ped))
@@ -316,6 +316,19 @@ namespace ViExtras
             T t = a;
             a = b;
             b = t;
+        }
+
+        // A person in the driver's seat of the car the player is getting into, or one near it that GTA says is being jacked.
+        private static bool SomeoneJacked(Ped player)
+        {
+            Vehicle veh = Entity.FromHandle(Function.Call<int>(Hash.GET_VEHICLE_PED_IS_TRYING_TO_ENTER, player)) as Vehicle;
+            if (veh == null || !veh.Exists()) veh = player.CurrentVehicle;
+            if (veh == null || !veh.Exists()) return false;
+            Ped driver = Entity.FromHandle(Function.Call<int>(Hash.GET_PED_IN_VEHICLE_SEAT, veh, -1, false)) as Ped;
+            if (driver != null && driver.Exists() && driver != player && driver.IsHuman) return true;
+            foreach (Ped p in World.GetNearbyPeds(veh.Position, 4f))
+                if (p != null && p.Exists() && p != player && Function.Call<bool>(Hash.IS_PED_BEING_JACKED, p)) return true;
+            return false;
         }
 
         private bool AimingAtCivilian(Ped player, int now)

@@ -11,11 +11,9 @@
 
 > [!IMPORTANT]
 > ### 💬 도움이 필요하신가요? 지원 Discord에 들어오세요
-> 이 버전은 **FBICat의 VI HUD를 포크한 버전**으로, 기능이 더 들어 있어요. 그래서 지원 창구도 따로 있어요:
+> 질문이나 문제가 있나요? 여기로 물어보세요:
 > - **[discord.gg/geckomacabre](https://discord.gg/geckomacabre)**
 > - 또는 [GitHub 이슈](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues)
->
-> FBICat의 Discord는 그분의 원작 모드를 위한 곳이에요. 이 버전에 대한 질문은 저희 쪽으로 가져와 주세요. 감사합니다!
 
 > ⚠️ **모드는 스토리 모드에서만 쓰세요.** 모드를 설치한 채로 GTA Online에 절대 들어가지 마세요. 밴을 당할 수 있어요.
 > (아래 도구 중 하나인 Script Hook V는 그렇게 하려고 하면 게임을 꺼 버려요.)
@@ -193,7 +191,7 @@ OpenIV는 모드를 따로 떨어진 **`mods` 폴더**에 넣어요. 원래 게�
 
 ## 선택 사항: VI 로딩 화면
 
-**얻는 것:** Rockstar의 Vice City 사진이 들어간 FBICat의 GTA VI 시작 화면과 로딩 화면.
+**얻는 것:** Rockstar의 Vice City 사진이 들어간 GTA VI 시작 화면과 로딩 화면.
 **필요한 것:** HUD와 같은 릴리스에 있는 **`GTA-VI-Inspired-HUD-<version>-LoadingScreens-Legacy.oiv`** 파일.
 HUD는 이것 없이도 잘 돌아가요. 원할 때만 설치하세요.
 
@@ -568,6 +566,7 @@ HUD를 이 둘과 동시에 쓰는 건 아직 테스트하지 않았어요.
 | HUD가 안 보이고, 게임 폴더의 `asiloader.log`에 **"ScriptHookVDotNet.asi" failed to load**라고 나와 있어요 | Windows가 Script Hook V .NET을 시작하지 못했어요. 게임 파일이 아니라 Windows 쪽 문제라서, 게임을 새로 받아도 해결되지 않아요.<br>1. [.NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/thank-you/net48-web-installer)을 설치하세요. 이미 설치되어 있다고 나오면 괜찮아요.<br>2. [Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe)를 설치하세요. **복구**가 나오면 그걸 고르세요.<br>3. 백신 프로그램의 격리 목록에 `ScriptHookVDotNet.asi`가 있는지 보고, 있으면 허용하세요.<br>4. PC를 다시 시작하고 게임을 시작하세요.<br>**아직도 안 되나요?** `ScriptHookV.dll`이 `GTA5.exe` 옆에 있는지 확인하세요(2단계). |
 | **FileNotFoundException**과 함께 **Unhandled exception in script**(예: **"MiniMap"**)라는 메시지가 떠요 | Script Hook V .NET이 HUD에 필요한 버전(3.7.0 nightly 193)보다 오래됐어요.<br>1. 게임을 닫으세요.<br>2. nightly 페이지의 **맨 위** 릴리스로 3단계를 다시 하세요.<br>💡 이 문제라면 게임 폴더의 `ScriptHookVDotNet.log`에 **"Unable to resolve API version"** 문구가 나와 있어요. |
 | HUD가 안 보이고, 게임 폴더의 `ScriptHookVDotNet.log`에 HUD 것만이 아니라 **모든** 스크립트에 대해 **NullReferenceException**과 함께 **"Failed to instantiate script"**라고 나와 있어요 | Script Hook V .NET 설치가 섞여 있어요: 남아 있던 사본이 있거나, 서로 다른 다운로드의 파일이 섞였어요. 고칠 때까지 스크립트 모드는 하나도 시작되지 않아요.<br>1. 게임을 닫으세요.<br>2. 게임 폴더에서 이름이 `ScriptHookVDotNet`으로 시작하는 파일을 모두 지우세요.<br>3. `scripts` 폴더에서도 똑같이 하세요.<br>4. nightly 페이지의 **맨 위** 릴리스로 3단계를 다시 하세요. |
+| **캐릭터 바꾸기가 안 되거나**, 바꿀 때 **다른 모드의 메뉴가 열려요**(예: 트레이너) | HUD는 GTA 자체의 캐릭터 키를 대신 눌러서 캐릭터를 바꿔요: Michael은 **F5**, Franklin은 **F6**, Trevor는 **F7**. 다른 모드가 이 키 중 하나를 쓰면 그 모드도 키 입력을 받아서 메뉴가 열리고, 바꾸기를 막을 수도 있어요. **Rampage Trainer**(F5)와 **Swap Main Rides**(F7)에서 이런 일이 있었어요.<br>그 모드의 설정에서 키를 다른 키로 바꿔서 F5, F6, F7을 비워 두세요. |
 | HUD가 안 보이고, 게임 폴더의 `ScriptHookVDotNet.log`에 **GTA6Hud**에 대해 **"Blocking script!"**("terminated because it caused the game to freeze too long")라고 나와 있어요 | Script Hook V .NET은 게임을 5초 넘게 기다리게 하는 스크립트를 멈춰요. HUD는 게임이 아직 로딩 중일 때 그림, 소리, 설정을 불러오는데, 느린 PC나 하드 디스크에서는 그게 더 오래 걸릴 수 있어요.<br>1. 게임을 닫으세요.<br>2. 게임 폴더의 **`ScriptHookVDotNet.ini`**를 메모장으로 여세요.<br>3. **`ScriptTimeoutThreshold=5000`**을 **`ScriptTimeoutThreshold=30000`**으로 바꾸세요. 그 줄이 없으면 추가하세요.<br>4. 파일을 저장하고 게임을 시작하세요.<br>💡 이건 스크립트에 시간을 더 줄 뿐이에요. 정말로 멈춘 스크립트라면, 중지되기 전까지 게임이 최대 30초 동안 멈춰 있게 돼요.<br>**그래도 그런가요?** OpenIV를 관리자 권한으로 실행해서 모드를 다시 설치하세요(6단계).<br>**아직도 안 되나요?** 도움을 요청하고("그 밖의 문제" 참고) `scripts\GTA6Hud.perf.log`를 첨부하세요: 그 안의 **STUCK** 줄에 HUD가 무엇을 하느라 멈췄는지 나와 있어요. |
 | 모드를 **업데이트**했는데 게임이 아직 **예전 버전**처럼 동작해요 | Script Hook V .NET이 예전 스크립트의 저장된 사본을 계속 실행하고 있을 수 있어요.<br>HUD가 이 문제를 스스로 알아채요: 알림으로 알려 주고 다음에 게임을 시작할 때 고쳐지도록 해 두니까, GTA V를 한 번 다시 시작하세요.<br>못 고쳤다고 나오거나, 2.7.3 이하 버전을 쓰고 있나요? 캐시를 직접 지우세요:<br>1. 게임을 닫으세요.<br>2. **Win + R**을 누르세요.<br>3. `%LOCALAPPDATA%\assembly`를 입력하고 **Enter**를 누르세요.<br>4. **`dl3`** 폴더를 지우세요(그냥 캐시예요).<br>그래도 예전 버전인가요? OpenIV를 관리자 권한으로 실행해서 다시 설치하세요(6단계).<br>아니면 스크립트를 직접 복사해 넣으세요: 아래 "직접 업데이트하기"를 보세요. |
 | 차 안에서 **미니맵이 없어요** | `ViMinimap.asi`가 `GTA5.exe` 옆에 없어요.<br>7단계를 다시 하세요. |
@@ -575,10 +574,16 @@ HUD를 이 둘과 동시에 쓰는 건 아직 테스트하지 않았어요.
 | 게임 폴더에 **`MiniMap.asi`** 또는 **`MiniMapHudPresent.asi`** 파일이 있어요(다른 3D 미니맵 모드나 예전 설치에서 남은 것) | 1. 그 파일을 지우세요.<br>2. **`scripts\MiniMap.dll`** 파일도 있다면 지우세요. (HUD의 파일은 `scripts\ViMinimap.dll`이에요.)<br>3. **`ViMinimap.asi`** 파일은 `GTA5.exe` 옆에 그대로 두세요.<br>💡 그건 미니맵 플러그인의 예전 사본이에요. HUD는 자체 사본을 `ViMinimap.asi`로 가져와요. 두 사본이 동시에 로드되면 서로 방해해요. |
 | 게임이 **로딩 중에 튕겨요** | 1. 모드를 다시 설치하세요(6단계). HUD에 필요한 게임 한도를 올려 줘요.<br>2. 다른 큰 모드(추가 캐릭터, 맵)가 있나요? 그 모드들을 꺼 보세요. |
 | **Forests of San Andreas**나 **GTA V Remastered**를 넣은 뒤로 게임이 **로딩 중에 튕겨요** | 맵의 많은 나무가 게임의 풀(pool) 세 개를 가득 채울 수 있어요.<br>1. OpenIV에서 **Edit mode**를 켜세요.<br>2. `mods` → `update` → `update.rpf` → `common` → `data` → **`gameconfig.xml`** 파일을 여세요.<br>3. **`Building`** 항목의 `PoolSize` `value`를 `70000`으로 설정하세요.<br>4. **`phInstGta`** 항목은 `20000`으로 설정하세요.<br>5. **`StaticBounds`** 항목은 `20000`으로 설정하세요.<br>이미 더 높은 값은 그대로 두세요.<br>⚠️ 대신 다른 `gameconfig.xml`을 설치하지 마세요. HUD가 설정해 둔 파일이 바뀌어요. (이미 그랬다면 6단계처럼 모드를 다시 설치하세요.)<br>그래도 튕기나요? 맵 자체 가이드에서도 권하는 [Heap Adjuster](https://www.gta5-mods.com/tools/heapadjuster)를 추가하세요. |
+| **NaturalVision**(NVE)과 HUD를 함께 쓰면 게임이 **튕김** | 충돌은 찾지 못했지만, 큰 모드 두 개는 게임의 한도에 닿을 수 있고 설치 순서도 중요합니다:<br>1. NVE를 먼저, HUD를 **마지막에** 설치하세요(6단계). NVE를 나중에 설치했거나 업데이트했다면 HUD를 다시 설치하세요.<br>2. [Heap Adjuster](https://www.gta5-mods.com/tools/heapadjuster)와 [Packfile Limit Adjuster](https://www.gta5-mods.com/tools/packfile-limit-adjuster)를 추가하세요.<br>그래도 튕기면 `ScriptHookVDotNet.log`와 `scripts\ViExtras.log`를 Discord에 올리고, 언제 튕기는지(시작, 로딩, 플레이 중) 알려 주세요. |
 | **Lucia is not registered**라는 메시지가 떠요 | 이제 HUD에는 Lucia가 포함되어 있지 않아요(5단계 참고).<br>**Lucia가 없나요?** `scripts\GTA6Hud.ini`의 `[Lucia]` 아래에서 `Enabled = False`로 설정하세요. 메시지가 사라져요.<br>**Lucia 모델이 있나요?** `dlclist.xml`에 Lucia 팩이 빠져 있어요. 그 줄을 추가하세요.<br>💡 메시지에 `VIHudSetup.exe`가 나오면 그 부분은 무시하세요. 이 모드는 그걸 쓰지 않아요. |
 | **캐릭터를 바꾸면 튕기고**, 게임 언어가 영어가 아니에요 | 플레이어들 말로는 게임이 다른 언어로 설정되어 있을 때만 이런 일이 생긴대요.<br>고쳐질 때까지 게임 런처의 GTA V 설정에서 GTA V 언어를 **English**(영어)로 바꾸세요. |
 | HUD가 게임이 **폴더에 저장할 수 없다**고 알려 주고, **Windows 확인 창**이 **icacls**의 변경을 허용할지 물어봐요 | 게임이 **Program Files** 안에 있어요. Windows는 그곳의 파일을 관리자만 바꿀 수 있게 해요. 그래서 HUD가 설정을 저장하지 못해요(ReShade도 자기 설정을 저장하지 못해요).<br>1. **예(Yes)** 버튼을 클릭하세요. 내 Windows 사용자 계정이 게임 폴더를 바꿀 수 있게 해 줘요.<br>(폴더의 **속성(Properties)** → **보안(Security)** 탭에서 직접 하는 것과 같아요.)<br>2. 게임을 한 번 다시 시작하세요.<br>**아니요(No)를 눌렀나요?** 다음에 게임을 시작할 때 다시 물어봐요.<br>더 이상 묻지 않게 하려면 `ViExtras.ini`에서 `[GameFolder] FixAccess = False`로 설정하세요. |
 | **현금을 $20,000보다 많이 들고 다니고** 싶을 때 | 1. 게임을 닫습니다.<br>2. **`scripts\GTA6Hud.ini`** 를 메모장으로 엽니다.<br>3. **`[TopRight]`** 아래의 **`WalletCap = 20000`** 을 원하는 금액으로 바꿉니다. 예: `WalletCap = 1000000`.<br>4. 파일을 저장하고 게임을 시작합니다.<br>한도를 넘는 현금은 BuckMe로 들어가고, ATM에서는 한도까지 인출할 수 있습니다.<br>💡 Leonida Customs에서는 이 설정이 필요 없습니다. 현금으로 모자란 금액은 BuckMe에서 빠져나갑니다. |
+| HUD를 설치한 직후 게임이 **ERR_SYS_INVALIDRESOURCE_5**("게임 데이터 손상")로 멈춤 | 다른 에디션용 패키지가 설치됐습니다. 그 파일들은 다른 게임의 형식입니다. `GTA5.exe` = **Legacy**, `GTA5_Enhanced.exe` = **Enhanced**.<br>1. HUD 제거 프로그램을 실행하세요("모드 지우는 방법" 참고).<br>2. 이름이 내 게임과 맞는 패키지를 설치하세요: `..._Legacy.oiv` 또는 `..._Enhanced.oiv`.<br>게임이 아직 켜진다면 HUD가 직접 알려 줍니다(피드와 `scripts\ViExtras.log`: "the Legacy package's packs are installed on GTA V Enhanced" 또는 그 반대). |
+| HUD가 **"the HUD's packs aren't loaded"**라고 하거나, HUD 글꼴만 보이고 그림은 하나도 안 보임 | 게임이 HUD의 팩을 불러오지 않았습니다. 메시지에 이유가 나옵니다:<br>• **설치 안 됨**: HUD를 다시 설치하세요(6단계).<br>• **다른 모드의 `dlclist.xml`**: HUD 다음에 설치한 모드가 팩 목록을 바꿨습니다. 다른 모드들 다음에 HUD를 다시 설치하세요.<br>• **OpenIV.asi 없음**: OpenIV에서 **Tools** → **ASI Manager** → **OpenIV.asi** 설치.<br>이 확인을 끄려면: `scripts\ViExtras.ini`에서 `[SetupCheck] Packs = False`. |
+| **GTA V 업데이트** 이후 게임이 **로딩 중 튕기고**, **`mods\update`**를 치우면 멈춤 | `mods\update\update.rpf`가 업데이트 전의 오래된 복사본입니다. OpenIV는 거기 있는 복사본을 계속 씁니다.<br>1. `mods\update`에서 **`update.rpf`** 이름을 **`update.rpf.old`**로 바꾸세요.<br>2. HUD를 다시 설치하세요(6단계). OpenIV가 게임에서 새 복사본을 만듭니다.<br>3. `update.rpf`에 들어간 다른 모드도 다시 설치하세요. 그 변경은 오래된 복사본에 있었습니다.<br>다시 잘 되면 `update.rpf.old`는 지워도 됩니다. |
+| 일시정지 메뉴의 글자가 러시아어, 우크라이나어, 폴란드어, 터키어 등에서 **네모(□□□)**로 보임 | 3.0 베타 6까지는 HUD의 일시정지 화면에 영어와 서유럽 문자만 있었습니다. **3.0 베타 7 이상을 설치하세요.** 이제 키릴 문자와 폴란드어, 터키어, 체코어 등 중부 유럽 문자도 들어 있습니다.<br>그래도 네모가 보이거나 한국어, 중국어, 일본어로 플레이한다면 GTA 자체의 일시정지 화면을 쓰세요:<br>1. **`scripts\ViPacks.ini`**에서 **`PauseMovies = GTA`**로 바꾸세요.<br>2. 게임을 끄세요.<br>3. 게임 폴더의 빈 곳을 오른쪽 클릭 → **터미널에서 열기**를 누르고 `powershell -ExecutionPolicy Bypass -File ViSetup.ps1 -Apply`를 실행하세요. |
+| **제거 프로그램이 실패**하거나 HUD가 남음 | HUD와 같은 버전의 제거 프로그램을 쓰세요. 3.0용은 3.0 팩(`vihudskin_hud`, `vihudskin_pause`, `vihudskin_switch`, Legacy는 `viphone`도)을 알지만, 이전 것은 모릅니다.<br>그래도 남아 있다면 직접 지우고("모드 지우는 방법" 참고), 그 팩 폴더들과 `dlclist.xml`의 해당 줄도 지우세요. |
 | **그 밖의 문제** | **[지원 Discord](https://discord.gg/geckomacabre)에서** 물어보세요.<br>또는 [이슈를 열고](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues) 게임 폴더에서 다음 파일을 첨부하세요:<br>`ScriptHookVDotNet.log`<br>`ViMinimap.log`<br>`scripts\GTA6Hud.perf.log`<br>`scripts\GTA6Hud.error.log` |
 
 ---

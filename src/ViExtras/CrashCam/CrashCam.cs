@@ -290,11 +290,11 @@ namespace ViExtras
                 // 1. The hit, slowed, from the seat.
                 Game.TimeScale = _timeScale;
                 _fx.Show(true);
-                Hold(_impactHoldMs, t => { DrawOverlay(); return !ped.IsDead; });
+                Hold(_impactHoldMs, t => { DrawOverlay(); return !ped.IsDead && StillOurs(ped); });
 
                 // 2. The cut. The spot is chosen now rather than at the moment of
                 // the hit, so it is placed against where the car has ended up.
-                if (!veh.Exists() || ped.IsDead) return;
+                if (!veh.Exists() || ped.IsDead || !StillOurs(ped)) return;
                 FindSpot(veh, dir, out Vector3 spot, out float fov);
                 if (_blackFlashMs > 0)
                 {
@@ -312,14 +312,14 @@ namespace ViExtras
                 {
                     Function.Call(Hash.HIDE_HUD_AND_RADAR_THIS_FRAME);
                     DrawOverlay();
-                    return veh.Exists() && !ped.IsDead;
+                    return veh.Exists() && !ped.IsDead && StillOurs(ped);
                 });
 
                 // 3. Back to the view the player had.
                 if (_fadeInMs > 0) GTA.UI.Screen.FadeOut(0);
                 DropCam();
                 _fx.Show(false);
-                if (ped.IsDead) return;
+                if (ped.IsDead || !StillOurs(ped)) return;
                 if (ped.IsInVehicle()) Function.Call(Hash.SET_FOLLOW_VEHICLE_CAM_VIEW_MODE, mode);
                 GameplayCamera.RelativeHeading = heading;
                 Function.Call(Hash.SET_GAMEPLAY_CAM_RELATIVE_PITCH, pitch, 1f);
@@ -337,6 +337,7 @@ namespace ViExtras
                 float off = 0f;
                 Hold(Math.Max(_easeOutMs, 1), t =>
                 {
+                    if (!StillOurs(ped)) return false;
                     Game.TimeScale = _timeScale + (1f - _timeScale) * Math.Min(t, 1f);
                     Function.Call(Hash.HIDE_HUD_AND_RADAR_THIS_FRAME);
                     frame++;
@@ -368,6 +369,16 @@ namespace ViExtras
                 _playing = false;
                 IsPlaying = false;
             }
+        }
+
+        // The shot runs over several seconds of frames on the player ped and car it started with. A character switch,
+        // a loading screen or a new player ped (a mission or another mod taking over) ends it at once: GameReady only
+        // guards the tick's start, and a ped native on a ped the game is swapping can take the game down (N1 audit).
+        private static bool StillOurs(Ped ped)
+        {
+            return ped != null && Function.Call<int>(Hash.PLAYER_PED_ID) == ped.Handle
+                && !Function.Call<bool>(Hash.IS_PLAYER_SWITCH_IN_PROGRESS)
+                && !Function.Call<bool>(Hash.GET_IS_LOADING_SCREEN_ACTIVE);
         }
 
         private void Restore()

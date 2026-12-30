@@ -22,12 +22,16 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\ViExtras\Core\Base.cs" Link="Core\Base.cs" />
+    <Compile Include="..\Shared\ViUserSettings.cs" Link="Core\ViUserSettings.cs" />
     <Compile Include="..\ViExtras\Core\Canvas.cs" Link="Core\Canvas.cs" />
+    <Compile Include="..\ViExtras\Core\HudFrame.cs" Link="Core\HudFrame.cs" />
     <Compile Include="..\ViExtras\Core\Art.cs" Link="Core\Art.cs" />
     <Compile Include="..\ViExtras\Core\HudBridge.cs" Link="Core\HudBridge.cs" />
     <Compile Include="..\ViExtras\Core\TextKit.cs" Link="Core\TextKit.cs" />
     <Compile Include="..\ViExtras\Core\PlateStore.cs" Link="Core\PlateStore.cs" />
     <Compile Include="..\ViExtras\Core\Tr.cs" Link="Core\Tr.cs" />
+    <Compile Include="..\ViExtras\Core\Senders.cs" Link="Core\Senders.cs" />
+    <Compile Include="..\ViExtras\Core\SideNotes.cs" Link="Core\SideNotes.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="ScriptHookVDotNet3">

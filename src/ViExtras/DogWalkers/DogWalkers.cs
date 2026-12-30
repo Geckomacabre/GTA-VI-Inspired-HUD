@@ -10,22 +10,7 @@ using GTA.Native;
 
 namespace ViExtras
 {
-    /// <summary>
-    /// Dog walkers, as in GTA VI: now and then a local's dog stops and poops, and the owner bags it (or doesn't).
-    /// Hit an owner who has a bag in hand and it drops; pick it up (E) and throw it (attack) at someone.
-    ///
-    ///  * Walkers: the game's own (a dog sticking with one person for a few seconds), plus, with MoreDogWalkers,
-    ///    a few people on the pavement given a dog, out of sight (GTA V has few).
-    ///  * The dog's poop and the owner's pickup: Walker.cs. The bag: PoopBag.cs, vi_prop_poopbag from the
-    ///    vihudanims pack (vi hud\poopbag\prop\make_bag.py).
-    ///  * Holding the bag the player is unarmed; the throw locks onto the person nearest the middle of the screen
-    ///    (a marker over their head) and leads them. A hit: the poop effect, dirt on their clothes, a stumble
-    ///    (SET_PED_TO_RAGDOLL type 3, the wide-leg stagger, which Euphoria Ragdoll Overhaul's behaviours.xml
-    ///    turns into its balance reaction), a shout, then they come at you or run. A cop hit gives one star.
-    ///  * The bag lands where it falls and can be picked up and thrown again.
-    ///
-    /// [Switches] DogPoop in ViExtras.ini; the rest in [DogWalkers].
-    /// </summary>
+
     public sealed partial class DogWalkers : Script
     {
         private const int Context = 51;                  // INPUT_CONTEXT: E / d-pad right
@@ -63,7 +48,7 @@ namespace ViExtras
             _native = _haveWeapon && PoobagModel.IsInCdImage;
             Log.Write("DogWalkers", _native ? "WEAPON_POOBAG is in the game with its own model and brown effects: bags go in the wheel"
                                   : _haveWeapon ? "WEAPON_POOBAG is in the game (snowball model): bags go in the wheel, ViExtras shows the bag"
-                                                : "no WEAPON_POOBAG (old vihudanims pack?): bags are thrown as a snowball");
+                                                : "the Poo Bag weapon is off: WEAPON_POOBAG isn't in the game (the vihudweapons pack isn't installed or is older). Dogs and bags still work; a bag is thrown as a snowball");
             _testKey = Config.Get(DogCfg.Section, "TestKey", Keys.None);
             AutoTestInit();
             KeyDown += (s, e) => { if (_testKey != Keys.None && e.KeyCode == _testKey) _testRequested = true; };
@@ -93,11 +78,6 @@ namespace ViExtras
             if (poop != null && poop.Exists()) _poops.Add((poop, Game.GameTime));
         }
 
-        /// <summary>
-        /// GTA VI's clip: the owner gets punched and the bag bursts in their hand. A spray of poo, a splat at their
-        /// feet, dirt on them, their hat knocked off, and BurstLumps lumps of it flying out with the baseball's
-        /// physics, to be picked up and thrown.
-        /// </summary>
         internal void BurstInHand(PoopBag bag, Ped owner)
         {
             int now = Game.GameTime;
@@ -142,7 +122,7 @@ namespace ViExtras
             if (player == null || !player.Exists()) return;
             int now = Game.GameTime;
             float dt = Game.LastFrameTime;
-            bool hidden = HudBridge.Paused || HudBridge.Busy || HudBridge.HudMenuOpen;
+            bool hidden = HudBridge.Paused || ScreenCover.Covered || HudBridge.Busy || HudBridge.HudMenuOpen;
 
             if (_testRequested)
             {
@@ -154,7 +134,7 @@ namespace ViExtras
             {
                 _scanAt = now + 1000;
                 Scan(player, now);
-                if (DogCfg.MoreWalkers && now >= _spawnAt) { _spawnAt = now + DogCfg.SpawnEveryMs; TrySpawn(player, now, false); }
+                if (DogCfg.MoreWalkers && now >= _spawnAt && !(DogCfg.QuietOnDuty && Lspdfr.OnDuty)) { _spawnAt = now + DogCfg.SpawnEveryMs; TrySpawn(player, now, false); }
                 CleanUp(player, now);
             }
 
@@ -452,12 +432,6 @@ namespace ViExtras
             }
         }
 
-        /// <summary>
-        /// The bag going off, as in GTA VI's clip (the owner punched, 21 s in): a brown spray, lumps of poo flying
-        /// out of it, a splat. The spray is the drunk driver's puke (scr_puke_in_car, scr_familyscenem: it's in the
-        /// game) browned and fired four ways, over the snowball's puff browned and Chop's poo; the lumps are
-        /// vi_prop_poop on the ball's physics, left lying where they land (pick one up: it's a poo bag).
-        /// </summary>
         private void Burst(Vector3 at, Vector3 normal, Ped onPed, Ped player, int now)
         {
             int pf = PoopPoof.At(at, normal, onPed != null);
@@ -505,7 +479,6 @@ namespace ViExtras
             }
             return best;
         }
-
 
         // ---- finding walkers -----------------------------------------------------------------------------------------
 
@@ -702,7 +675,7 @@ namespace ViExtras
             if (!string.IsNullOrEmpty(DogCfg.DamagePack))
                 Function.Call(Hash.APPLY_PED_DAMAGE_PACK, ped, DogCfg.DamagePack, 0f, 1f);
             Function.Call(Hash.PLAY_PED_AMBIENT_SPEECH_NATIVE, ped, DogCfg.Rng.NextDouble() < 0.5 ? "GENERIC_SHOCKED_HIGH" : "GENERIC_CURSE_HIGH", "SPEECH_PARAMS_FORCE_SHOUTED");
-            // (the old fall: HitRagdoll; they went down at every hit, the user's clip of 5 Nov)
+
             if (DogCfg.HitRagdoll && !ped.IsInVehicle())
                 Function.Call(Hash.SET_PED_TO_RAGDOLL, ped, DogCfg.StumbleMs, DogCfg.StumbleMs + 400, 3, false, false, false);
             int type = Function.Call<int>(Hash.GET_PED_TYPE, ped);
@@ -719,26 +692,6 @@ namespace ViExtras
             DogCfg.Trace("bag hit " + ped.Handle);
         }
 
-        /// <summary>
-        /// Someone the bag burst on, all of it on their feet (Rockstar's own clips, each checked standing in the
-        /// game's files: hip, knee and spine bends against a standing clip's):
-        ///
-        ///   1. the recoil: a step away from it (reaction@male_stand@big_intro, the side it came from), with a shout;
-        ///   2. disgust: they look down at their clothes and hate it (the clothes shop's try_shirt_negative), and curse;
-        ///   3. the retch (VomitChance): Trevor's puking into a fountain (switch@trevor@puking_into_fountain), the
-        ///      game's one retch on its feet: once round its loop, bent over with straight legs, with puke from the head,
-        ///      then its exit from 55% to 85%, where he straightens up. The body's own height in each clip (SKEL_ROOT's
-        ///      and the mover's z) ruled the others out: the drunk driver's vomit_outside sits at his car seat's height
-        ///      (they sat in mid-air, the user's screenshot), Michael's missfam5_blackout vomit is 0.91 m down, on the
-        ///      floor, for its first 40% (the 5 Nov test measured the hips 8 cm off the ground), and the nightclub's is
-        ///      on its knees;
-        ///   4. they turn on you: an angry gesture (upper body) and an insult;
-        ///   5. then they come at you or run.
-        ///
-        /// Through 1-4 the game's own reactions are held off (SET_BLOCKING_OF_NON_TEMPORARY_EVENTS): before, the
-        /// thrower's aim made them put their hands up and beg ("Don't hurt me!"). Another hit before the retch starts
-        /// it again from the recoil. A punched owner (FightBack) goes straight to 5.
-        /// </summary>
         private sealed class Reaction
         {
             public const string VomitDict = "switch@trevor@puking_into_fountain", VomitClip = "trev_fountain_puke_loop", VomitExit = "trev_fountain_puke_exit";
@@ -951,6 +904,7 @@ namespace ViExtras
                 if (!FightBack && Function.Call<bool>(Hash.IS_PED_FLEEING, Ped)) return true;
                 bool fight = FightBack ? DogCfg.Rng.NextDouble() < DogCfg.FightBackChance
                     : DogCfg.Rng.NextDouble() < (Function.Call<bool>(Hash.IS_PED_MALE, Ped) ? DogCfg.FightChance : DogCfg.FightChance * 0.5);
+                if (fight && DogCfg.QuietOnDuty && Lspdfr.OnDuty) fight = false;   // N24: on LSPDFR duty they run instead
                 if (fight) Function.Call(Hash.TASK_COMBAT_PED, Ped, player, 0, 16);
                 else Function.Call(Hash.TASK_SMART_FLEE_PED, Ped, player, 80f, -1, false, false);
                 Function.Call(Hash.SET_PED_KEEP_TASK, Ped, true);
@@ -982,7 +936,7 @@ namespace ViExtras
         private bool ContextJustPressed()
         {
             if (_autoPress) { _autoPress = false; _contextWasDown = true; return true; }   // AutoTest's press
-            bool down = Game.IsKeyPressed(Keys.E) || Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, Context);
+            bool down = KeyBinds.Down("Interact") || (Glyphs.UsingPad && Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, Context));
             bool just = down && !_contextWasDown;
             _contextWasDown = down;
             return just;
@@ -1189,7 +1143,7 @@ namespace ViExtras
             var sx = new OutputArgument();
             var sy = new OutputArgument();
             if (!Function.Call<bool>(Hash.GET_SCREEN_COORD_FROM_WORLD_COORD, at.X, at.Y, at.Z, sx, sy)) return;
-            float x = sx.GetResult<float>() * Canvas.W;
+            float x = Canvas.FromScreen(sx.GetResult<float>() * Canvas.RealW);
             float y = sy.GetResult<float>() * Canvas.H;
             Art.Entry shared = Glyphs.ForControl(control);
             Art.Entry button = shared != null ? Art.Get("wa_" + System.IO.Path.GetFileNameWithoutExtension(shared.Path)) : null;
@@ -1285,6 +1239,7 @@ namespace ViExtras
         public static int BurstChunks, MaxLumps;
         public static int ToughHealth, PunchesBeforeHurt;
         public static float VomitChance, FightBackChance;
+        public static bool QuietOnDuty;   // N24: no extra walkers and no owner fights while an LSPDFR officer is on duty
         public static int BurstLumps;
         public static Model LumpModel, LumpFallback;
         public static Vector3 LumpHoldOffset, LumpHoldRotation;
@@ -1340,6 +1295,7 @@ namespace ViExtras
             ToughHealth = Math.Max(200, Config.Get(S, "TakeAPunchHealth", 400));
             BurstLumps = Config.Get(S, "BurstLumps", 3);
             FightBackChance = Config.Get(S, "FightBackChance", 0.9f);
+            QuietOnDuty = Config.Get(S, "QuietOnLspdfrDuty", true);
             SmallDogsPoop = Config.Get(S, "SmallDogsPoop", false);
             SquatFx = Config.Get(S, "SquatFx", false);
             HoldSwing = Config.Get(S, "HoldSwing", true);

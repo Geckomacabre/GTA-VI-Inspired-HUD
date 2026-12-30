@@ -1,0 +1,25 @@
+# name width height content-x content-y content-w content-h (tools/render/temperament_art.py)
+temper_angel 128.00 128.00 0.00 0.00 128.00 128.00
+temper_anim_angel 680.00 136.00 0.00 0.00 680.00 136.00
+temper_change_angel 680.00 408.00 0.00 0.00 680.00 408.00
+temper_professional 128.00 128.00 0.00 0.00 128.00 128.00
+temper_anim_professional 680.00 408.00 0.00 0.00 680.00 408.00
+temper_change_professional 680.00 408.00 0.00 0.00 680.00 408.00
+temper_hardened 128.00 128.00 0.00 0.00 128.00 128.00
+temper_anim_hardened 680.00 408.00 0.00 0.00 680.00 408.00
+temper_change_hardened 680.00 408.00 0.00 0.00 680.00 408.00
+temper_violent 128.00 128.00 0.00 0.00 128.00 128.00
+temper_anim_violent 680.00 204.00 0.00 0.00 680.00 204.00
+temper_change_violent 680.00 204.00 0.00 0.00 680.00 204.00
+temper_psycho 128.00 128.00 0.00 0.00 128.00 128.00
+temper_anim_psycho 680.00 204.00 0.00 0.00 680.00 204.00
+temper_change_psycho 680.00 204.00 0.00 0.00 680.00 204.00
+temper_irredeemable 128.00 128.00 0.00 0.00 128.00 128.00
+temper_anim_irredeemable 680.00 204.00 0.00 0.00 680.00 204.00
+temper_change_irredeemable 680.00 204.00 0.00 0.00 680.00 204.00
+temper_vi_angel 128.00 128.00 0.00 0.00 128.00 128.00
+temper_vi_professional 128.00 128.00 0.00 0.00 128.00 128.00
+temper_vi_hardened 128.00 128.00 0.00 0.00 128.00 128.00
+temper_vi_violent 128.00 128.00 0.00 0.00 128.00 128.00
+temper_vi_psycho 128.00 128.00 0.00 0.00 128.00 128.00
+temper_vi_irredeemable 128.00 128.00 0.00 0.00 128.00 128.00

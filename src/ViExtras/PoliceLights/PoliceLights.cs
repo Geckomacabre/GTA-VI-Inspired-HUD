@@ -6,45 +6,7 @@ using GTA.Native;
 
 namespace ViExtras
 {
-    /// <summary>
-    /// vice_hud's directional police lights (client.lua "Directional police
-    /// lights", style.css #police), for single player.
-    ///
-    /// An emergency vehicle with its siren on within MaxDistance lights the
-    /// screen edges facing it. The glow is spread over the two edges nearest the
-    /// siren by the cosine of the angle to each, so a car circling you sweeps
-    /// round the screen, and it is full strength inside FullDistance, fading out
-    /// to MaxDistance.
-    ///
-    /// Shape = Round (the default) is the GTA VI trailer's police chase, frame
-    /// by frame and looped: a row of blue and red lamps glowing up from the
-    /// edge, one to four lit at a time, each flashing on its own beat, their
-    /// cores burning cyan-white and pink-white and their light adding up to
-    /// violet and white where they meet. Each frame is one picture of the whole
-    /// row (police_row_*, drawn by tools/render/police.py from the lamps fitted
-    /// to the trailer's frames; PoliceTrailer says which frame shows which).
-    /// They grow as the nearest siren closes in: the trailer's own size
-    /// (NearSize 19) inside TallDistance, down to FarSize from ShortDistance out.
-    /// With Arrow on (the default; GTA6Hud's own police arrows are off in
-    /// GTA6Hud.ini, [PoliceArrow] Enabled = False), the second clip's direction
-    /// arrow sits on a ring round the screen's middle at the siren's bearing:
-    /// white while the car is far, filling blue from its point as it closes in
-    /// (all blue by ArrowFull metres), and gone once it is beside you (inside
-    /// ArrowGone).
-    /// Shape = Wide keeps vice_hud's lamps: LampWidth x LampHeight ellipses, red
-    /// and blue with the white takedown between them, firing in short hard
-    /// bursts the way a real lightbar does (a red double tap, a white pop, a blue
-    /// double tap, a white pop, every FlashMs) and drifting a little.
-    ///
-    /// Two of vice_hud's modes ([PoliceLights] Mode): Radius, the default here,
-    /// puts the lights on the screen's edge at the bearing of the strongest siren
-    /// alone (a car behind and to the left lights the bottom left corner), so the
-    /// light only ever comes from where the police are; Edges lights each of the
-    /// four edges for every siren facing it.
-    /// It replaces GTA6Hud's police arrows (GTA6Hud.ini [PoliceArrow] Enabled =
-    /// False). vice_hud's in-game tuning panel (/hudpolice edit) is not ported;
-    /// the same numbers are in [PoliceLights] in ViExtras.ini.
-    /// </summary>
+
     public sealed class PoliceLights : Script
     {
         private const float W1 = 19.2f;            // --w at 1080p
@@ -81,7 +43,10 @@ namespace ViExtras
         private readonly int _scanMs, _flashMs, _sweepMs;
         private readonly float _maxDistance, _fullDistance, _maxOpacity, _focus, _whiteA;
         private readonly float _lampA, _lampB, _whiteLampA, _whiteLampB, _spread, _softness, _sweepAmt;
-        private readonly bool _radius, _round;
+        private readonly bool _radius, _round, _movie;
+        private readonly float _movieNear, _movieFar, _movieOpacity;
+        /// <summary>The police lights are on screen now (AlertGlow hands over to them).</summary>
+        public static bool Showing;
         private readonly float _radiusSpread, _nearSize, _farSize, _tallDistance, _shortDistance, _roundOpacity;
         // [PoliceLights] Size, the Round lights' size against NearSize / FarSize (1 = as set); HUD OPTIONS' POLICE
         // LIGHTS row steps it (HudMenu), and it takes at once
@@ -119,7 +84,12 @@ namespace ViExtras
             _onlyWanted = Config.Get(S, "OnlyWhenWanted", true);
             _lampA = Config.Get(S, "LampWidth", 16f);
             _lampB = Config.Get(S, "LampHeight", 24f);
-            _round = !string.Equals(Config.Get(S, "Shape", "Round"), "Wide", StringComparison.OrdinalIgnoreCase);
+            string shape = (Config.Get(S, "Shape", "Movie") ?? "Movie").Trim();
+            _movie = shape.Equals("Movie", StringComparison.OrdinalIgnoreCase) && EdgeGlow.Have("fx_police_");
+            _round = !_movie && !shape.Equals("Wide", StringComparison.OrdinalIgnoreCase);
+            _movieNear = Num.Clamp(Config.Get(S, "MovieNearSize", 520f), 40f, 1200f);
+            _movieFar = Num.Clamp(Config.Get(S, "MovieFarSize", 300f), 40f, 1200f);
+            _movieOpacity = Num.Clamp01(Config.Get(S, "MovieOpacity", 0.9f));
             _nearSize = Math.Max(1f, Config.Get(S, "NearSize", 19f));
             _farSize = Math.Max(1f, Config.Get(S, "FarSize", 8f));
             _roundOpacity = Num.Clamp01(Config.Get(S, "RoundOpacity", 1f));
@@ -144,16 +114,16 @@ namespace ViExtras
 
         private void OnTick(object sender, EventArgs e)
         {
-            if (!GameReady.Now) return;
-            if (!_enabled) return;
+            if (!GameReady.Now || !_enabled) { Showing = false; return; }
             try
             {
                 long now = RealTime.Ms;
                 // Nothing is drawn meanwhile, so nothing is scanned either: the first scan
                 // after fades as if it had been made when the block began (Scan), so what
                 // changed meanwhile shows as it would have, not fading in late.
-                if (HudBridge.Paused || HudBridge.Busy || HudBridge.HudMenuOpen || CrashCam.IsPlaying || Binoculars.IsActive)
+                if (HudBridge.Paused || ScreenCover.Covered || HudBridge.Busy || HudBridge.HudMenuOpen || CrashCam.IsPlaying || Binoculars.IsActive)
                 {
+                    Showing = false;
                     if (_blockedSince < 0) _blockedSince = now;
                     return;
                 }
@@ -186,10 +156,7 @@ namespace ViExtras
             float camHeading = Function.Call<Vector3>(Hash.GET_GAMEPLAY_CAM_ROT, 2).Z;
             float maxDist = _maxDistance;
             float fullDist = Math.Min(_fullDistance, maxDist - 1f);
-            // Only while you're wanted (OnlyWhenWanted, the user 2026-11-04): a police car going past with its siren on,
-            // or the one you were driving, lit the screen and the arrow when nobody was after you, and players took it
-            // for a bug. With no star nothing counts, so the lights fade out as when the sirens stop. Your own car never
-            // counts.
+
             bool wanted = !_onlyWanted || Game.Player.WantedLevel > 0;
             int mine = ped.IsInVehicle() ? ped.CurrentVehicle.Handle : 0;
 
@@ -300,9 +267,13 @@ namespace ViExtras
         {
             // the round lights' size follows the siren's distance smoothly between scans
             _near += (_nearTarget - _near) * Math.Min(1f, Game.LastFrameTime * 4f);
+            bool lit = false;
+            for (int i = 0; i < 4; i++) if (Opacity(i, now) >= 0.05f) lit = true;
+            Showing = lit && SizeScale > 0f;
             if (SizeScale > 0f)
             {
-                if (_round) DrawRound(now);
+                if (_movie) DrawMovie(now);
+                else if (_round) DrawRound(now);
                 else DrawWide(now);
             }
             if (_arrow) DrawArrow();
@@ -327,11 +298,20 @@ namespace ViExtras
 
             // with one group of lights, exactly where they are; with Edges, the siren they'd come from
             float rel = _radius && _relSet ? _rel : _arrowRel;
+            Arrow(rel, Num.Clamp01(_arrowFill), Num.Ease(_arrowA), ArrowBlue);
+        }
+
+        /// <summary>
+        /// The direction arrow at bearing `rel` (degrees, 0 ahead, + left): white, filling with `full` from its middle
+        /// out as `fill` goes 0 to 1, `a` its opacity. ThreatRing draws the people noticing you with it, in yellow.
+        /// </summary>
+        internal static void Arrow(float rel, float fill, float a, Color full)
+        {
             double rad = rel * Math.PI / 180.0;
             float ux = (float)-Math.Sin(rad), uy = (float)-Math.Cos(rad);
             // the sliver's centre of curve, ArrowBend in from the ring
             float qx = Canvas.W * 0.5f + (ArrowRing - ArrowBend) * ux, qy = Canvas.H * 0.5f + (ArrowRing - ArrowBend) * uy;
-            float a = Num.Ease(_arrowA), fill = Num.Clamp01(_arrowFill);
+            fill = Num.Clamp01(fill);
             float half = ArrowHalf / ArrowBend, a0 = (float)Math.Atan2(uy, ux);
             int n = (int)(2f * ArrowHalf / ArrowStep);
             float ds = 1f / n;   // one dot along, as a share of the whole length
@@ -345,17 +325,40 @@ namespace ViExtras
                 float x = qx + ArrowBend * (float)Math.Cos(ang), y = qy + ArrowBend * (float)Math.Sin(ang);
                 // blue out from the middle as far as the fill has got, the dot on the line part way
                 float blue = Num.Clamp01((fill - off) / (2f * ds) + 0.5f);
-                Sprite("police_dot", x, y, th, th, Lerp(ArrowWhite, ArrowBlue, blue), a);
+                Sprite("police_dot", x, y, th, th, Lerp(ArrowWhite, full, blue), a);
             }
             // the point: its base's middle on the sliver's outer edge
             int k = ((int)Math.Round(Math.Atan2(ux, -uy) / (2.0 * Math.PI) * Tips) % Tips + Tips) % Tips;
             float bx = qx + (ArrowBend + ArrowThick * 0.5f - 0.6f) * ux, by = qy + (ArrowBend + ArrowThick * 0.5f - 0.6f) * uy;
             Art.Entry tip = Art.Get("police_tip_" + k);
-            if (tip != null) Sprite("police_tip_" + k, bx, by, tip.W, tip.H, Lerp(ArrowWhite, ArrowBlue, Num.Clamp01(fill / 0.05f)), a);
+            if (tip != null) Sprite("police_tip_" + k, bx, by, tip.W, tip.H, Lerp(ArrowWhite, full, Num.Clamp01(fill / 0.05f)), a);
         }
 
         private static Color Lerp(Color a, Color b, float t) => Color.FromArgb((int)(a.A + (b.A - a.A) * t + 0.5f),
             (int)(a.R + (b.R - a.R) * t + 0.5f), (int)(a.G + (b.G - a.G) * t + 0.5f), (int)(a.B + (b.B - a.B) * t + 0.5f));
+
+        // ---- Movie: GTA VI's police light movie (movies_081) -------------------------------------
+
+        private void DrawMovie(long now)
+        {
+            float size = Num.Lerp(_movieFar, _movieNear, _near) * SizeScale;
+            long ms = now - _clock0;
+            if (_radius)
+            {
+                float o = Opacity(0, now);
+                if (o < 0.003f) return;
+                _rel += Normalise(_relTarget - _rel) * Math.Min(1f, Game.LastFrameTime * 8f);
+                EdgeGlow.Draw("fx_police_", ms, _rel, size, o / Math.Max(0.01f, _maxOpacity) * _movieOpacity, true);
+                return;
+            }
+            for (int i = 1; i < 4; i++)   // not the top edge: the helicopter's
+            {
+                float o = Opacity(i, now);
+                if (o < 0.003f) continue;
+                // each edge a quarter of the loop on from the last, so on its own beat
+                EdgeGlow.Draw("fx_police_", ms + i * 1250L, EdgeAngle[i], size, o / Math.Max(0.01f, _maxOpacity) * _movieOpacity, true);
+            }
+        }
 
         // ---- Round: the GTA VI trailer's lights -------------------------------------------------
 
@@ -452,7 +455,7 @@ namespace ViExtras
 
             float lampW = _lampA * W1, lampH = _lampB / 100f * 1080f, stop = _softness / 100f;
             float whiteW = _whiteLampA * W1, whiteH = _whiteLampB / 100f * 1080f;
-            float cw = Canvas.W, ch = Canvas.H;
+            float cw = Canvas.RealW, ch = Canvas.H, l0 = Canvas.FullLeft;   // the screen's edges, framed or not
             for (int i = 0; i < 4; i++)
             {
                 float o = Opacity(i, now);
@@ -462,10 +465,10 @@ namespace ViExtras
                 float x, y, along;
                 switch (edge)
                 {
-                    case Edge.Left: x = 0f; y = ch * 0.5f; along = _spread / 100f * ch; break;
-                    case Edge.Right: x = cw; y = ch * 0.5f; along = _spread / 100f * ch; break;
-                    case Edge.Top: x = cw * 0.5f; y = 0f; along = _spread * W1; break;
-                    default: x = cw * 0.5f; y = ch; along = _spread * W1; break;
+                    case Edge.Left: x = l0; y = ch * 0.5f; along = _spread / 100f * ch; break;
+                    case Edge.Right: x = l0 + cw; y = ch * 0.5f; along = _spread / 100f * ch; break;
+                    case Edge.Top: x = l0 + cw * 0.5f; y = 0f; along = _spread * W1; break;
+                    default: x = l0 + cw * 0.5f; y = ch; along = _spread * W1; break;
                 }
                 // red before the midpoint, blue after, each drifting along the edge
                 float rx = side ? x : x - along + driftRed * W1, ry = side ? y - along + driftRed * Vh : y;
@@ -500,7 +503,7 @@ namespace ViExtras
             double rad = relDeg * Math.PI / 180.0;
             double dx = -Math.Sin(rad), dy = -Math.Cos(rad);
             double t = 1.0 / Math.Max(Math.Max(Math.Abs(dx), Math.Abs(dy)), 0.0001);
-            x = (float)(50.0 + dx * t * 50.0) / 100f * Canvas.W;
+            x = Canvas.FromScreen((float)(50.0 + dx * t * 50.0) / 100f * Canvas.RealW);
             y = (float)(50.0 + dy * t * 50.0) / 100f * Canvas.H;
         }
 

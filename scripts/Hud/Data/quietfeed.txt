@@ -1,0 +1,34 @@
+# Routine notifications the HUD doesn't post (GTA6Hud.ini [Notifications] CutRoutine = true, the default).
+# Each one confirms something you just did and can already see: your money, item or vehicle changes anyway.
+# Failures, warnings, tips, races, timers, contacts and install problems are not here and always show.
+# One a line, the English text, colour codes (~r~ ...) left out:  = the whole message   ^ how it starts   $ how it ends
+# Delete a line to see that message again; CutRoutine = false shows them all.
+
+# GTA6Hud: buying, renting, servicing
+^Bought
+^Rented
+=Rental returned.
+^Refuelled for $
+^Repaired for $
+^Poured in
+=Filled the gas can
+^Withdrew $
+^Ate
+^Drank
+^Smoked
+^Sold for $
+=Registered. It is yours now.
+=Scuba gear on.
+=Key cloner acquired.
+=Tracker pulled.
+=Nobody saw that.
+=Open.
+=Surrendered — stand down
+=HUD settings reloaded
+
+# ViExtras (pickups, the stash bag and vending buffs are lines by the inventory, not the feed: not cut here)
+=Scuba gear bought. Swim out to deep water and DIVE.
+=They remember you. Good to see you again.
+=They back down.
+# Honor: gains (+N HONOR ...); losses always show
+^+

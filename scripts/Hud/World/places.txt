@@ -1,0 +1,25 @@
+# VIHud places: where the fence buys and where the gyms are marked. GTA6Hud.ini [Places] File points here.
+# One place per line, tab separated: kind <tab> x <tab> y <tab> z <tab> heading <tab> name
+#   CAR    a scrap or auto yard that buys stolen cars (drive in, within [Fence] Range)
+#   GOODS  a fence that buys the bag of stolen goods (walk up, within [Fence] Range)
+#   GYM    a gym marked on the map (ViExtras; the benches and bars there are the game's own)
+# Each one gets a map icon with its name. Add, move or remove lines freely; lines starting with # are ignored.
+# [Fence] GameBlips = True in GTA6Hud.ini also lets the fence buy at the game's garage, car wash and repair icons, as before 3.0.
+
+# Heights are the ground under each spot, from the game's own collision.
+# Cars: industrial scrap and auto yards, spread over the map
+CAR	826.0	-794.0	25.2	221	Fence: La Mesa Auto Yard
+CAR	1524.0	-2121.0	75.6	274	Fence: El Burro Scrap Yard
+CAR	262.0	-1784.0	26.1	68	Fence: Rancho Junkyard
+CAR	2358.0	3072.0	47.2	0	Fence: Senora Scrap Yard
+CAR	-188.0	6232.0	30.5	164	Fence: Paleto Yard
+
+# Goods: a shop strip, a neighbourhood shop row, a marina, a trailer park, a small-town main street
+GOODS	-530.8	-1292.4	25.0	261	Fence: Little Seoul
+GOODS	1082.0	-770.0	56.8	347	Fence: Mirror Park
+GOODS	-830.0	-1360.0	4.0	351	Fence: Puerto Del Sol Marina
+GOODS	1603.0	3786.0	33.8	45	Fence: Sandy Shores
+GOODS	-120.6	6290.4	30.3	327	Fence: Paleto Bay
+
+# Gyms
+GYM	-1202.0	-1568.0	3.6	0	Gym: Muscle Sands

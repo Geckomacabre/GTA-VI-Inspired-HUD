@@ -16,7 +16,8 @@ namespace ViExtras
     ///
     /// Lines are translated where they're drawn and measured (TextKit.Draw / Measure, Feed.Post, the help boxes), so a
     /// label the code compares stays English there and both see the same words. Self-contained (no Paths, no Config):
-    /// ViCustoms and ViSwitch compile this file too.
+    /// ViCustoms and ViSwitch compile this file too. The one exception is the settings layer's sync (SyncIni): Base.cs's
+    /// UserLayer where it's compiled in, the shared sync itself in ViSwitch (TR_SELF).
     /// </summary>
     internal static class Tr
     {
@@ -62,6 +63,7 @@ namespace ViExtras
                 _missing = Path.Combine(dir, "missing_" + typeof(Tr).Assembly.GetName().Name + ".txt");
                 string use = "Auto";
                 string ini = Path.Combine(scripts, "GTA6Hud.ini");
+                SyncIni(scripts, ini);   // the 3.0 settings layer: defaults + the player's overlay before the read
                 if (File.Exists(ini))
                 {
                     ScriptSettings s = ScriptSettings.Load(ini);
@@ -112,11 +114,81 @@ namespace ViExtras
             try
             {
                 string dir = Path.GetDirectoryName(new Uri(typeof(Tr).Assembly.CodeBase).LocalPath);
-                if (dir != null && File.Exists(Path.Combine(dir, "GTA6Hud.ini"))) return dir;
+                if (dir != null && (File.Exists(Path.Combine(dir, "GTA6Hud.ini"))
+                    || File.Exists(Path.Combine(dir, "Hud", "Defaults", "GTA6Hud.ini")))) return dir;   // a fresh install: defaults only
             }
             catch { }
             return AppDomain.CurrentDomain.BaseDirectory;
         }
+
+        // The 3.0 settings layer (src\Shared\ViUserSettings.cs) for GTA6Hud.ini. With Base.cs (ViExtras, ViCustoms,
+        // ViCrouch): its UserLayer. ViSwitch (TR_SELF, no Base.cs): the shared sync itself, the overlay folder found by
+        // the same rules (GTA6Hud's HudPaths.SaveRoot; else [Saves] Folder: Game = the game folder, a path = that, empty
+        // = Documents; no live ini: Hud\User\GTA6Hud.ini there = the game folder, else Documents). Without
+        // scripts\Hud\Defaults\GTA6Hud.ini nothing happens.
+        private static void SyncIni(string scripts, string ini)
+        {
+#if TR_SELF
+            try
+            {
+                if (!ViUserSettings.UsOn(scripts, "GTA6Hud.ini")) return;
+                ViUserSettings.UsSync(scripts, SelfRoot(scripts, ini), "GTA6Hud.ini");
+            }
+            catch { }
+#else
+            UserLayer.SyncPath(ini);
+#endif
+        }
+
+#if TR_SELF
+        private static string SelfRoot(string scripts, string ini)
+        {
+            if (!File.Exists(ini))
+                return File.Exists(Path.Combine(scripts, "Hud", "User", "GTA6Hud.ini")) ? null : DocsRoot();
+            try
+            {
+                foreach (System.Reflection.Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (asm.GetName().Name != "GTA6Hud") continue;
+                    Type t = asm.GetType("GTA6Hud.HudPaths", false);
+                    var root = t?.GetProperty("SaveRoot", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                    if (root != null && root.PropertyType == typeof(string)) return root.GetValue(null) as string;
+                }
+            }
+            catch { }
+            string set = null;
+            try
+            {
+                bool inside = false;
+                foreach (string raw in File.ReadAllLines(ini))
+                {
+                    string l = raw.Trim().TrimStart('﻿');
+                    if (l.StartsWith("[")) { inside = l.Equals("[Saves]", StringComparison.OrdinalIgnoreCase); continue; }
+                    int eq = l.IndexOf('=');
+                    if (!inside || eq <= 0 || !l.Substring(0, eq).Trim().Equals("Folder", StringComparison.OrdinalIgnoreCase)) continue;
+                    set = l.Substring(eq + 1);
+                    int c = set.IndexOf(';');
+                    set = (c >= 0 ? set.Substring(0, c) : set).Trim();
+                    break;
+                }
+            }
+            catch { }
+            if (string.Equals(set, "Game", StringComparison.OrdinalIgnoreCase)) return null;
+            try { if (!string.IsNullOrEmpty(set) && Path.IsPathRooted(set)) return Path.GetFullPath(set); } catch { }
+            return DocsRoot();
+        }
+
+        private static string DocsRoot()
+        {
+            try
+            {
+                string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                bool enhanced = string.Equals(System.Diagnostics.Process.GetCurrentProcess().ProcessName, "GTA5_Enhanced", StringComparison.OrdinalIgnoreCase);
+                return string.IsNullOrEmpty(docs) ? null : Path.Combine(docs, "Rockstar Games", enhanced ? "GTAV Enhanced" : "GTA V", "GTA VI HUD");
+            }
+            catch { return null; }
+        }
+#endif
 
         // Auto is the game's language (GET_CURRENT_LANGUAGE), English (or en) is none, anything else is a file name
         private static string Code(string use)
@@ -145,7 +217,6 @@ namespace ViExtras
             return use;
         }
 
-        // the translation of s, or null; the spaces around s stay as they were
         private static string Find(string s)
         {
             int a = 0, b = s.Length;
@@ -190,7 +261,6 @@ namespace ViExtras
             return sb.ToString();
         }
 
-        // the pieces of s a key's {n} stand for (indexed by n), or null when s doesn't have the key's shape
         private static List<string> Match(string key, string s)
         {
             int open = key.IndexOf('{');

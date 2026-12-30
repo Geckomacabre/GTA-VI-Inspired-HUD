@@ -24,18 +24,33 @@ namespace ViExtras
 
         internal static void Set(List<string> tells) => _now = tells == null || tells.Count == 0 ? None : tells.ToArray();
 
-        /// <summary>How many tells are lit (GTA6Hud's AnyPoliceIconOn, patched).</summary>
-        public static int Count() => _now.Length;
+        /// <summary>
+        /// GTA VI's CCTV disc in its inactive look (top_right.md 3: "CCTV has a dim inactive look and lights up once a
+        /// crime is caught on camera"): cameras are watching, nothing's been caught yet. WantedBox sets it while you're
+        /// not wanted, indoors (GTA6Hud's CCTV rule: a building's cameras) with a weapon out. Drawn first, dimmed.
+        /// </summary>
+        internal static bool CameraIdle;
+        private const float IdleAlpha = 0.42f;
+
+        /// <summary>How many tells are lit (GTA6Hud's AnyPoliceIconOn, patched), the idle camera included.</summary>
+        public static int Count() => _now.Length + (CameraIdle && _now.Length == 0 ? 1 : 0);
 
         /// <summary>
-        /// #tells, called from GTA6Hud's DrawPoliceRow (patched): the discs in vice_hud's order,
+        /// #tells, called from GTA6Hud's DrawPoliceRow (patched): the discs in GTA VI's order (WantedBox.Tells),
         /// the last one's right edge on `right`, their tops on `top` (canvas pixels, after
         /// GTA6Hud's own scale and fade for the cluster, which come as `scale` and `alpha`).
         /// </summary>
         public static void DrawRow(float top, float right, float scale, float alpha)
         {
             string[] tells = _now;
-            if (tells.Length == 0 || alpha <= 0f) return;
+            if (alpha <= 0f) return;
+            if (tells.Length == 0)
+            {
+                if (!CameraIdle) return;
+                Art.Entry idle = Art.Get("wanted_tell_camera");
+                if (idle != null) Art.Draw(idle, right - Disc * scale, top, Color.FromArgb((int)(255 * Num.Clamp01(alpha * IdleAlpha)), 255, 255, 255), scale);
+                return;
+            }
             Color c = Color.FromArgb((int)(255 * Num.Clamp01(alpha)), 255, 255, 255);
             for (int i = 0; i < tells.Length; i++)
             {

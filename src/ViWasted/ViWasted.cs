@@ -34,6 +34,11 @@ namespace ViWasted
         private readonly bool _outline;      // vi_wasted's drop shadow and dark edge round the word (GTA VI's has none)
         private readonly float _vignette;    // rply_vignette's strength (0: none)
         private readonly bool _lens, _dof, _gtaviCam, _fadeWord;
+
+        private readonly string _bwTc;
+        private readonly int _wastedBwMs;
+        private readonly bool _bustedBw;
+        private readonly int[] _bustedWash;
         private bool _tcSet, _extraTcSet;
         private string _scaledWord;          // the word _wordScale was worked out for
         private float _wordScale = BaseScale, _wordAspect;
@@ -48,6 +53,7 @@ namespace ViWasted
 
         public ViWasted()
         {
+            SyncIni(BaseDirectory);
             var ini = ScriptSettings.Load(System.IO.Path.Combine(BaseDirectory, "ViWasted.ini"));
             _wastedOn = ini.GetValue("Wasted", "Enabled", true);
             _wastedWord = ini.GetValue("Wasted", "Word", "wasted");
@@ -55,18 +61,22 @@ namespace ViWasted
             _wastedMs = ini.GetValue("Wasted", "DurationMs", 4000);
             _bustedOn = ini.GetValue("Busted", "Enabled", true);
             _bustedWord = ini.GetValue("Busted", "Word", "busted");
-            _bustedColour = Rgb(ini.GetValue("Busted", "Colour", "70,140,230"), 70, 140, 230);
+            _bustedColour = Rgb(ini.GetValue("Busted", "Colour", "240,240,244"), 240, 240, 244);
+            _bustedWash = Rgb(ini.GetValue("Busted", "Wash", "16,60,160,105"), 16, 60, 160, 105);
+            _bustedBw = ini.GetValue("Busted", "BlackWhite", true);
+            _wastedBwMs = Math.Max(0, ini.GetValue("Wasted", "BlackWhiteMs", 1200));
             _bustedMs = ini.GetValue("Busted", "DurationMs", 6000);
             _bustedSkippable = ini.GetValue("Busted", "Skippable", true);
             _wash = Rgb(ini.GetValue("Screen", "Wash", "60,8,0,140"), 60, 8, 0, 140);
-            _timeScale = ini.GetValue("Screen", "TimeScale", 0.15f);
-            _wordWidth = ini.GetValue("Screen", "WordWidth", 0.344f);
+            _timeScale = Num(ini, "TimeScale", 0.15f);
+            _wordWidth = Num(ini, "WordWidth", 0.344f);
             _outline = ini.GetValue("Screen", "Outline", false);
-            _vignette = Math.Max(0f, Math.Min(1f, ini.GetValue("Screen", "Vignette", 0.85f)));
+            _vignette = Math.Max(0f, Math.Min(1f, Num(ini, "Vignette", 0.85f)));
             _lens = ini.GetValue("Screen", "LensDistortion", true);
             _dof = ini.GetValue("Screen", "DepthOfField", true);
             _fadeWord = ini.GetValue("Wasted", "RedFadeOut", true);
             _gtaviCam = !string.Equals(ini.GetValue("Screen", "Camera", "gtavi"), "fivem", StringComparison.OrdinalIgnoreCase);
+            _bwTc = ini.GetValue("Screen", "BlackWhiteTimecycle", "NG_filmnoir_BW01");
             _skipInMissions = ini.GetValue("Screen", "SkipInMissions", true);
             _testWasted = ini.GetValue("Screen", "TestWastedKey", Keys.None);
             _testBusted = ini.GetValue("Screen", "TestBustedKey", Keys.None);
@@ -78,6 +88,15 @@ namespace ViWasted
                 if (_testBusted != Keys.None && e.KeyCode == _testBusted) _test = 2;
             };
             Aborted += (s, e) => { if (_playing) Cleanup(); };
+        }
+
+        // Beta 14: a decimal from [Screen] with the point, whatever the PC's own format (0.15 was read as 15 on a comma PC)
+        private static float Num(ScriptSettings ini, string key, float fallback)
+        {
+            string text = (ini.GetValue("Screen", key, "") ?? "").Trim();
+            if (text.IndexOf('.') < 0) text = text.Replace(',', '.');
+            return float.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v)
+                && !float.IsNaN(v) && !float.IsInfinity(v) ? v : fallback;
         }
 
         private static int[] Rgb(string s, params int[] fallback)
@@ -97,6 +116,71 @@ namespace ViWasted
             try { System.IO.File.AppendAllText(System.IO.Path.Combine(BaseDirectory, "ViWasted.log"), DateTime.Now.ToString("HH:mm:ss.fff") + " " + line + Environment.NewLine); } catch { }
         }
 
+        // The 3.0 settings layer (src\Shared\ViUserSettings.cs): ViWasted.ini synced (the shipped defaults + the player's
+        // overlay) before it's read. HUD OPTIONS (ViExtras) does the writes, and syncs after each. Without
+        // scripts\Hud\Defaults\ViWasted.ini (an older package) nothing happens.
+        private void SyncIni(string scripts)
+        {
+            try
+            {
+                if (!ViUserSettings.UsOn(scripts, "ViWasted.ini")) return;
+                string r = ViUserSettings.UsSync(scripts, SettingsRoot(scripts), "ViWasted.ini");
+                if (r.Length > 0) Trace("settings: " + r);
+            }
+            catch (Exception ex) { Trace("settings: " + ex.Message); }
+        }
+
+        private static string SettingsRoot(string scripts)
+        {
+            string live = System.IO.Path.Combine(scripts, "GTA6Hud.ini");
+            if (!System.IO.File.Exists(live))
+                return System.IO.File.Exists(System.IO.Path.Combine(scripts, "Hud", "User", "ViWasted.ini")) ? null : DocsRoot();
+            try
+            {
+                foreach (System.Reflection.Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (asm.GetName().Name != "GTA6Hud") continue;
+                    Type t = asm.GetType("GTA6Hud.HudPaths", false);
+                    var root = t?.GetProperty("SaveRoot", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                    if (root != null && root.PropertyType == typeof(string)) return root.GetValue(null) as string;
+                }
+            }
+            catch { }
+            string set = null;
+            try
+            {
+                bool inside = false;
+                foreach (string raw in System.IO.File.ReadAllLines(live))
+                {
+                    string l = raw.Trim();
+                    if (l.StartsWith("[")) { inside = l.Equals("[Saves]", StringComparison.OrdinalIgnoreCase); continue; }
+                    int eq = l.IndexOf('=');
+                    if (inside && eq > 0 && l.Substring(0, eq).Trim().Equals("Folder", StringComparison.OrdinalIgnoreCase))
+                    {
+                        set = l.Substring(eq + 1);
+                        int c = set.IndexOf(';');
+                        set = (c >= 0 ? set.Substring(0, c) : set).Trim();
+                        break;
+                    }
+                }
+            }
+            catch { }
+            if (string.Equals(set, "Game", StringComparison.OrdinalIgnoreCase)) return null;
+            try { if (!string.IsNullOrEmpty(set) && System.IO.Path.IsPathRooted(set)) return System.IO.Path.GetFullPath(set); } catch { }
+            return DocsRoot();
+        }
+
+        private static string DocsRoot()
+        {
+            try
+            {
+                string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                bool enhanced = string.Equals(Process.GetCurrentProcess().ProcessName, "GTA5_Enhanced", StringComparison.OrdinalIgnoreCase);
+                return string.IsNullOrEmpty(docs) ? null : System.IO.Path.Combine(docs, "Rockstar Games", enhanced ? "GTAV Enhanced" : "GTA V", "GTA VI HUD");
+            }
+            catch { return null; }
+        }
+
         private static bool RespawnControllerRunning =>
             Function.Call<int>(Hash.GET_NUMBER_OF_THREADS_RUNNING_THE_SCRIPT_WITH_THIS_HASH, Game.GenerateHash("respawn_controller")) > 0;
 
@@ -109,7 +193,7 @@ namespace ViWasted
             bool ok = !Function.Call<bool>(Hash.GET_IS_LOADING_SCREEN_ACTIVE)
                 && Function.Call<bool>(Hash.DOES_ENTITY_EXIST, Function.Call<int>(Hash.PLAYER_PED_ID))
                 && !Function.Call<bool>(Hash.IS_PLAYER_SWITCH_IN_PROGRESS);
-            long now = Environment.TickCount;
+            long now = Now;   // not Environment.TickCount: negative after ~24.9 days of Windows uptime (P1)
             if (!ok) { _okSince = -1; return false; }
             if (_okSince < 0) _okSince = now;
             return now - _okSince >= 3000;
@@ -159,14 +243,6 @@ namespace ViWasted
             else if (arrested && !dead && _bustedOn) Cinematic(ped.Position, _bustedWord, _bustedColour, _bustedMs, _bustedSkippable, test: false);
         }
 
-        // FONT_STYLE_PRICEDOWN, no background band, as vi_wasted draws it. vi_wasted's size was a fixed scale (1.35,
-        // its top at 0.44); GTA VI's word is bigger. Measured on the user's GTA VI clip (2026-11-13, 1666x936): "wasted"
-        // is 0.344 of the screen's width and 0.140 of its height, centred, in a flat light grey the red doesn't touch.
-        // So the scale is worked out from the word's own width ([Screen] WordWidth on a 16:9 screen, the same size on
-        // any other shape), and the word keeps vi_wasted's centre as it grows.
-        // Checked against the clip on Enhanced at 2.39:1 (in game, 13 Nov): drawn to fill 0.344 of the width GTA
-        // reports, the letters themselves came out 0.588 of the screen's height wide against GTA VI's 0.612 (GTA counts
-        // some spacing round them: GlyphShare), and their middle at 0.460 down against GTA VI's 0.483 (CentreShift).
         private const int Font = 7;
         private const float BaseScale = 1.35f, BaseTop = 0.44f;
         private const float GlyphShare = 0.961f, CentreShift = 0.023f;
@@ -174,13 +250,6 @@ namespace ViWasted
         private const ulong BeginWidth = 0x54CE8AC98E120CAB;              // BEGIN_TEXT_COMMAND_GET_SCREEN_WIDTH_OF_DISPLAY_TEXT
         private const ulong EndWidth = 0x85F061DA64ED2F67;                // END_TEXT_COMMAND_GET_SCREEN_WIDTH_OF_DISPLAY_TEXT
 
-        // GTA VI's ending, measured frame by frame on the user's clip (15 fps), from the end of the 4 s screen:
-        //   0-450 ms    the picture darkens by about 37%, then cuts to black; the word goes from its grey to (138,116,119)
-        //   450-800     black; the word red, (125,84,87)
-        //   800-930     the word dims, (109,68,68) then (77,49,51)
-        //   930-1000    the word gone
-        //   1000-1300   black; then the game fades back in on the respawn
-        // Drawn with our own black so the word stays on top of it; the game's own fade only comes once all is black.
         private static readonly int[] RedWord = { 125, 84, 87 }, RedWordDim = { 77, 49, 51 }, TurningWord = { 138, 116, 119 };
 
         private void Ending(string word, int[] grey, bool test)
@@ -282,13 +351,18 @@ namespace ViWasted
             Function.Call(Hash.SET_FADE_OUT_AFTER_ARREST, false);
             Function.Call(Hash.PAUSE_DEATH_ARREST_RESTART, true);
             if (GTA.UI.Screen.IsFadingOut || GTA.UI.Screen.IsFadedOut) GTA.UI.Screen.FadeIn(0);
-            if (_bigMessage == 0 || !Function.Call<bool>(Hash.HAS_SCALEFORM_MOVIE_LOADED, _bigMessage))
-                _bigMessage = Function.Call<int>(Hash.REQUEST_SCALEFORM_MOVIE, "MP_BIG_MESSAGE_FREEMODE");
-            else
-            {
-                Function.Call(Hash.BEGIN_SCALEFORM_MOVIE_METHOD, _bigMessage, "RESET_MOVIE");
-                Function.Call(Hash.END_SCALEFORM_MOVIE_METHOD);
-            }
+            // Asked for once per screen (N6): it used to be asked for again every frame until it had loaded, and each
+            // request of a movie the game's own death screen also holds is another reference, while only one was let
+            // go at the end. The text is cleared only once the movie is in.
+            if (_bigMessage == 0) _bigMessage = Function.Call<int>(Hash.REQUEST_SCALEFORM_MOVIE, "MP_BIG_MESSAGE_FREEMODE");
+            ResetBigMessage();
+        }
+
+        private void ResetBigMessage()
+        {
+            if (_bigMessage == 0 || !Function.Call<bool>(Hash.HAS_SCALEFORM_MOVIE_LOADED, _bigMessage)) return;
+            Function.Call(Hash.BEGIN_SCALEFORM_MOVIE_METHOD, _bigMessage, "RESET_MOVIE");
+            Function.Call(Hash.END_SCALEFORM_MOVIE_METHOD);
         }
 
         private void Cinematic(Vector3 at, string word, int[] colour, int duration, bool skippable, bool test)
@@ -322,6 +396,13 @@ namespace ViWasted
                     if (ground > at.Z - 3f && ground < at.Z + 0.5f) at = new Vector3(at.X, at.Y, ground);
                     startDist = 2.8f; endDist = 3.5f; startZ = 0.55f; endZ = 0.8f; lookZ = 0.25f; drift = 8f;
                 }
+                else if (focus == ped && _gtaviCam && word == _bustedWord)
+                {
+
+                    float ground = GroundUnder(at);
+                    if (ground > at.Z - 3f && ground < at.Z + 0.5f) at = new Vector3(at.X, at.Y, ground);
+                    startDist = 4.5f; endDist = 5.2f; startZ = 0.45f; endZ = 0.6f; lookZ = 0.75f; drift = 6f;
+                }
                 if (focus != ped)
                 {
                     var (rearBottomLeft, frontTopRight) = veh.Model.Dimensions;
@@ -348,10 +429,18 @@ namespace ViWasted
                 Function.Call(Hash.SET_CAM_ACTIVE, cam, true);
                 Function.Call(Hash.RENDER_SCRIPT_CAMS, true, true, 800, true, true, 0);
 
+                bool busted = word == _bustedWord;
+                int bwMs = word == _wastedWord ? _wastedBwMs : 0;     // WASTED's black-and-white opening
+                int[] wash = busted ? _bustedWash : _wash;
+                if (busted && _bustedBw) BlackWhite(true);
+                if (bwMs > 0) BlackWhite(true);
+                duration += bwMs;
+                bool bw = bwMs > 0;
                 long t0 = Now;
                 bool skipped = false;
                 while (Now - t0 < duration && !skipped)
                 {
+                    if (bw && Now - t0 >= bwMs) { BlackWhite(false); bw = false; }
                     float progress = (Now - t0) / (float)duration;
                     float ease = 1f - (1f - progress) * (1f - progress);
 
@@ -381,8 +470,11 @@ namespace ViWasted
                     Function.Call(Hash.POINT_CAM_AT_COORD, cam, at.X, at.Y, at.Z + lookZ);
                     if (_dof) Function.Call((Hash)UseHiDof);
 
-                    Function.Call(Hash.DRAW_RECT, 0.5f, 0.5f, 1f, 1f, _wash[0], _wash[1], _wash[2], _wash[3], false);
-                    DrawBigWord(word, colour);
+                    if (!bw)
+                    {
+                        Function.Call(Hash.DRAW_RECT, 0.5f, 0.5f, 1f, 1f, wash[0], wash[1], wash[2], wash[3], false);
+                        DrawBigWord(word, colour);
+                    }
                     if (skippable) Function.Call(Hash.DISABLE_ALL_CONTROL_ACTIONS, 0);
                     Wait(0);
                 }
@@ -404,8 +496,7 @@ namespace ViWasted
                     if (!test)
                     {
                         Function.Call(Hash.PAUSE_DEATH_ARREST_RESTART, true);
-                        Function.Call(Hash.BEGIN_SCALEFORM_MOVIE_METHOD, _bigMessage, "RESET_MOVIE");
-                        Function.Call(Hash.END_SCALEFORM_MOVIE_METHOD);
+                        ResetBigMessage();
                     }
                     Wait(0);
                 }
@@ -485,6 +576,21 @@ namespace ViWasted
             {
                 Function.Call((Hash)SetExtraTc, "hud_def_lensdistortion_subtle");
                 _extraTcSet = true;
+            }
+        }
+
+        // The black-and-white filter on (in the extra modifier's place) or back to the lens bend (or nothing).
+        private void BlackWhite(bool on)
+        {
+            if (on && !string.IsNullOrEmpty(_bwTc))
+            {
+                Function.Call((Hash)SetExtraTc, _bwTc);
+                _extraTcSet = true;
+            }
+            else if (!on)
+            {
+                if (_lens) { Function.Call((Hash)SetExtraTc, "hud_def_lensdistortion_subtle"); _extraTcSet = true; }
+                else if (_extraTcSet) { Function.Call((Hash)ClearExtraTc); _extraTcSet = false; }
             }
         }
 

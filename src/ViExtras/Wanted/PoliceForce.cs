@@ -60,7 +60,14 @@ namespace ViExtras
         private static readonly int[] PoseBlocked = { 21, 22, 23, 24, 25, 30, 31, 32, 33, 34, 35, 37, 44, 140, 141, 142, 143 };
         private int _pose, _poseNext;   // 0 none; 1-6 the steps in; 7 kneeling, hands on the head
 
-        private readonly bool _enabled, _stunGuns;
+        private readonly bool _enabled, _stunGuns, _surrenderWhileGivingUp, _surrenderYields, _gunsForOthers, _arrestInCar;
+        private readonly bool _giveUpNeedsSight, _hiddenFromBrain;   // beta 11
+        private const int HiddenHoldMs = 2500;   // the stars flashing this long before the brain is held off
+        private int _hiddenSince;
+        private readonly int _carGiveUpMs;
+        private readonly bool _oneStandoff;
+        private int _carStillSince;
+        private bool _carArrest;   // the arrest under way began with you in a car
         private readonly int _lethalFrom;
         private readonly int _armedGraceMs, _arrestWindowMs;
 
@@ -85,6 +92,7 @@ namespace ViExtras
         private static bool _looked;
         private static FieldInfo _brainField, _copsField, _copPed, _copOriginal, _copDisarmed;
         private static FieldInfo _brainEnabled;   // GTA6Hud.Ref.PoliceBrainEnabled
+        private static FieldInfo _playerFire;     // the brain's seconds since you last fired (its standoff timer)
         private static FieldInfo _deadOrArrested; // GTA6Hud's "death / arrest already handled"
         // GTA6Hud's hold-E prompt on a ped or prop, and that prompt's pieces, so the surrender keeps
         // a hold timer of its own (SurrenderPrompt): typed delegates, made once (HudBridge.Bind),
@@ -111,8 +119,16 @@ namespace ViExtras
             _lethalFrom = Math.Max(1, Config.Get(S, "LethalFromStars", 3));
             _armedGraceMs = (int)(Math.Max(0f, Config.Get(S, "ArmedGraceSeconds", 5f)) * 1000f);
             _arrestWindowMs = (int)(Math.Max(3f, Config.Get(S, "ArrestWindowSeconds", 15f)) * 1000f);
+            _surrenderWhileGivingUp = Config.Get(S, "SurrenderWhileGivingUp", true);
+            _surrenderYields = Config.Get(S, "SurrenderYieldsToPrompts", true);
+            _gunsForOthers = Config.Get(S, "OwnGunsForOthers", true);
+            _arrestInCar = Config.Get(S, "ArrestInCar", true);
+            _oneStandoff = Config.Get(S, "OneStandoff", true);
+            _carGiveUpMs = (int)(Math.Max(1f, Config.Get(S, "CarGiveUpSeconds", 3f)) * 1000f);
+            _giveUpNeedsSight = Config.Get(S, "GiveUpNeedsSight", true);
+            _hiddenFromBrain = Config.Get(S, "HiddenFromBrain", true);
             Tick += OnTick;
-            Aborted += (s, e) => { HoldBrain(false); RestoreAll(); };
+            Aborted += (s, e) => { HoldBrainHidden(false); HoldBrain(false); RestoreAll(); };
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -126,6 +142,7 @@ namespace ViExtras
                 if (what != _lastError) Log.Write("PoliceForce", ex.ToString());
                 _lastError = what;
                 if (_arresting) { try { EndArrest("error", true); } catch { } }
+                if (_holdForSearch) { _hiddenSince = 0; try { HoldBrainHidden(false); } catch { } }
             }
         }
 
@@ -148,7 +165,8 @@ namespace ViExtras
                 }
                 if (_own.Count > 0) RestoreAll();
                 _modeKnown = _stunned = false;
-                _armedUntil = _stillSince = 0;
+                _armedUntil = _stillSince = _carStillSince = 0;
+                TrackHidden(false, now);
                 return;
             }
             _wasDead = false;
@@ -161,7 +179,8 @@ namespace ViExtras
                 if (_arresting) EndArrest(mission ? "a story mission" : "another police mod", true);
                 if (_own.Count > 0) RestoreAll();
                 _modeKnown = _stunned = false;
-                _armedUntil = _stillSince = 0;
+                _armedUntil = _stillSince = _carStillSince = 0;
+                TrackHidden(false, now);
                 return;
             }
             if (_arresting) DriveArrest(player, wanted, now);
@@ -170,9 +189,13 @@ namespace ViExtras
             {
                 if (_own.Count > 0) RestoreAll();
                 _modeKnown = _stunned = false;
-                _armedUntil = _stillSince = 0;
+                _armedUntil = _stillSince = _carStillSince = 0;
+                TrackHidden(false, now);
                 return;
             }
+            // the stars are flashing: no cop can see you and they're searching
+            bool hidden = Function.Call<bool>(Hash.ARE_PLAYER_STARS_GREYED_OUT, Game.Player);
+            TrackHidden(hidden, now);
 
             bool armedNow = Function.Call<bool>(Hash.IS_PED_ARMED, player, GunTypes) || Function.Call<bool>(Hash.IS_PED_SHOOTING, player);
             if (armedNow) _armedUntil = now + _armedGraceMs;
@@ -207,7 +230,7 @@ namespace ViExtras
             // and not again straight after an arrest that didn't happen)
             bool complying = !_arresting && !lethal && !armedNow && wanted <= 2 && onFoot
                 && now >= _complyAfter && !uiInTheWay
-                && player.Velocity.Length() < 1.2f && NearestCop(player, ComplyRange) != null;
+                && player.Velocity.Length() < 1.2f && CopToGiveUpTo(player, ComplyRange, false, hidden);
             if (!complying) _stillSince = 0;
             else if (_stillSince == 0) _stillSince = now;
             else if (now - _stillSince >= ComplyMs)
@@ -216,7 +239,25 @@ namespace ViExtras
                 StartArrest("gave up", wanted, now);
             }
 
-            if (!_arresting) OfferSurrender(player, wanted, now, onFoot, uiInTheWay);
+            Vehicle car = onFoot ? null : player.CurrentVehicle;
+            bool boxedIn = _arrestInCar && _stunGuns && !_arresting && !lethal && !armedNow && car != null && car.Exists()
+                && now >= _complyAfter && car.Speed < 0.8f && CopToGiveUpTo(player, ComplyRange, true, hidden);
+            if (!boxedIn) _carStillSince = 0;
+            else if (_carStillSince == 0) _carStillSince = now;
+            else if (now - _carStillSince >= _carGiveUpMs)
+            {
+                _carStillSince = 0;
+                StartArrest("stopped in a car", wanted, now);
+                _carArrest = true;
+            }
+
+            // N12: standing still near a cop starts the give-up arrest on its own after 2 s, and the SURRENDER prompt
+            // used to go with it, so a player walking up to surrender saw nothing to hold and nobody came. While that
+            // arrest is still waiting for a cop (no pose, the game's arrest not begun) the prompt stays; holding it
+            // kneels and hands the arrest to that cop. [PoliceForce] SurrenderWhileGivingUp = False: as before.
+            if (!_arresting || (_surrenderWhileGivingUp && !_arrestStarted && _pose == 0)) OfferSurrender(player, wanted, now, onFoot, uiInTheWay);
+
+            if (!lethal && _stunGuns && _oneStandoff && !_arresting) KeepStandoffEnded();
 
             if (now < _nextScan) return;
             _nextScan = now + ScanMs;
@@ -282,6 +323,7 @@ namespace ViExtras
             }
             if (wanted == 0) { EndArrest("wanted level cleared", false); return; }
             if (Function.Call<bool>(Hash.IS_PED_ARMED, player, GunTypes)) { EndArrest("drew a gun", true); return; }
+            if (_carArrest && player.IsInVehicle() && player.CurrentVehicle.Speed > 4f) { EndArrest("drove off", true); return; }
             if (now >= _arrestUntil) { EndArrest("no arrest", true); return; }
             if (wanted > 1)
             {
@@ -315,7 +357,7 @@ namespace ViExtras
             if (restoreWanted) _complyAfter = Game.GameTime + ComplyRetryMs;
             // his order ends with the arrest: left to it, he went on trying to arrest you with no stars
             if (_arrestCop != null && _arrestCop.Exists() && !_arrestCop.IsDead) Function.Call(Hash.CLEAR_PED_TASKS, _arrestCop);
-            _arresting = _arrestStarted = _bustedShown = false;
+            _arresting = _arrestStarted = _bustedShown = _carArrest = false;
             _arrestCop = null;
             HoldBrain(false);
         }
@@ -323,7 +365,10 @@ namespace ViExtras
         // ------------------------------------------------------------------ surrender
         private void OfferSurrender(Ped player, int wanted, int now, bool onFoot, bool uiInTheWay)
         {
-            if (_surrenderBroken || wanted == 0 || !onFoot || player.IsRagdoll || uiInTheWay)
+            // N55: one of GTA6Hud's own E / Square prompts is up (a door, a car, a hold): SURRENDER stands aside, so
+            // one press doesn't do both. [PoliceForce] SurrenderYieldsToPrompts = False: as before.
+            if (_surrenderBroken || wanted == 0 || !onFoot || player.IsRagdoll || uiInTheWay
+                || (_surrenderYields && HudBridge.Gta6HudPromptUp))
             {
                 _surrenderCop = null;
                 _surrenderHold = 0f;
@@ -354,6 +399,10 @@ namespace ViExtras
             object hud = HudBridge.Gta6Hud();
             if (hud == null || !LookHud(hud)) return;
             bool held;
+            // N55: SURRENDER is drawn with GTA6Hud's own world prompt, which stamps ViPromptFrame too; the stamp from
+            // this draw is taken back, so ViPromptFrame only ever says another prompt is up (else SURRENDER would
+            // stand aside for itself every other frame)
+            int promptFrame = HudBridge.Gta6HudPromptFrame;
             try
             {
                 if (_focused != null && _holdDown != null && _drawMarker != null && _drawRim != null) held = SurrenderPrompt(hud, cop);
@@ -366,6 +415,7 @@ namespace ViExtras
                 Log.Write("PoliceForce", "surrender prompt: " + (ex.InnerException ?? ex).Message);
                 return;
             }
+            finally { HudBridge.Gta6HudPromptFrameBack(promptFrame); }
             if (!held) return;
             Function.Call(Hash.SET_CURRENT_PED_WEAPON, player, Unarmed, true);
             foreach (string dict in new[] { HandsDict, KneelDict, HeadDict }) Function.Call(Hash.REQUEST_ANIM_DICT, dict);
@@ -374,6 +424,12 @@ namespace ViExtras
             _poseNext = 0;
             _armedUntil = 0;
             _arrestCop = cop;
+            if (_arresting)
+            {
+                // the give-up arrest was already waiting: the surrender takes it over, with a fresh window
+                _arrestUntil = now + _arrestWindowMs;
+                Log.Write("PoliceForce", "surrendered while giving up: arrest handed to cop " + cop.Handle);
+            }
             StartArrest("surrendered", wanted, now);
             _arrestCop = cop;
             _nextArrestOrder = 0;
@@ -400,8 +456,8 @@ namespace ViExtras
             GTA.Math.Vector3 at = cop.Position + new GTA.Math.Vector3(0f, 0f, 0.7f);   // the head, as GTA6Hud aims at peds
             if (!_focused(at))
             {
-                if (_unfocusedSince == 0) _unfocusedSince = Environment.TickCount;
-                if (Environment.TickCount - _unfocusedSince > FocusGraceMs)
+                if (_unfocusedSince == 0) _unfocusedSince = RealTime.Tick;
+                if (RealTime.Tick - _unfocusedSince > FocusGraceMs)
                 {
                     _surrenderHold = 0f;
                     _passiveDot?.Invoke(at);
@@ -523,9 +579,62 @@ namespace ViExtras
             catch { }
         }
 
+        private bool CopToGiveUpTo(Ped player, float range, bool onFoot, bool hidden)
+        {
+            if (!_giveUpNeedsSight) return NearestCop(player, range, onFoot) != null;
+            if (hidden) return false;
+            foreach (Ped ped in World.GetNearbyPeds(player, range))
+            {
+                if (ped == null || !ped.Exists() || ped.IsDead || !IsCop(ped)) continue;
+                if (onFoot && ped.IsInVehicle()) continue;
+                if (Function.Call<bool>(Hash.HAS_ENTITY_CLEAR_LOS_TO_ENTITY, ped, player, 17)) return true;
+            }
+            return false;
+        }
+
+        // HiddenFromBrain (beta 11, same report): GTA6Hud's police brain takes on every cop within 120 m while you
+        // have stars and steers each one at where you really are (PoliceBrain.Apply: Intercept drives to your position,
+        // Flank walks to it, Brawl / Cover are combat orders on you), whether or not any of them has seen you. So with
+        // the stars flashing they still closed in on your hiding place, found you, and the chase was back on. While the
+        // stars have flashed for HiddenHoldMs the brain is held off, as it is during an arrest (it lets its cops go, and
+        // the game's own search runs: they look where they last saw you); the moment one sees you again it's back.
+        // False: as before.
+        private void TrackHidden(bool hidden, int now)
+        {
+            if (!_hiddenFromBrain || !hidden)
+            {
+                _hiddenSince = 0;
+                if (_holdForSearch)
+                {
+                    HoldBrainHidden(false);
+                    Log.Write("PoliceForce", "seen again, or the search is over: GTA6Hud's police brain may run");
+                }
+                return;
+            }
+            if (_hiddenSince == 0) _hiddenSince = now;
+            if (now - _hiddenSince < HiddenHoldMs) return;
+            if (!_holdForSearch) Log.Write("PoliceForce", "hidden (stars flashing): GTA6Hud's police brain held off, the game's own search runs");
+            HoldBrainHidden(true);   // each frame: its settings reload would switch it back on
+        }
+
+        // The brain is held off for an arrest, for the search while you're hidden, or both; it comes back when neither holds it.
+        private bool _holdForArrest, _holdForSearch;
+
+        private void HoldBrain(bool hold)
+        {
+            _holdForArrest = hold;
+            SetBrainHeld(_holdForArrest || _holdForSearch);
+        }
+
+        private void HoldBrainHidden(bool hold)
+        {
+            _holdForSearch = hold;
+            SetBrainHeld(_holdForArrest || _holdForSearch);
+        }
+
         // GTA6Hud's police brain off while held (it releases its cops when it sees it off), and
         // back to what it was when let go.
-        private void HoldBrain(bool hold)
+        private void SetBrainHeld(bool hold)
         {
             try
             {
@@ -582,6 +691,8 @@ namespace ViExtras
                 _copPed = cop?.GetField("Ped", Own);
                 _copOriginal = cop?.GetField("Original", Own);
                 _copDisarmed = cop?.GetField("Disarmed", Own);
+                _playerFire = brain?.GetField("_playerFire", Own);
+                if (_playerFire != null && _playerFire.FieldType != typeof(float)) _playerFire = null;
                 if (_copsField == null || _copPed == null || _copOriginal == null || _copDisarmed == null)
                 {
                     _copsField = null;
@@ -598,7 +709,19 @@ namespace ViExtras
             }
         }
 
-        // The brain's cop records (null when GTA6Hud or its brain isn't there).
+        private static void KeepStandoffEnded()
+        {
+            if (_playerFire == null) { BrainCops(); if (_playerFire == null) return; }
+            object hud = HudBridge.Gta6Hud();
+            if (hud == null) return;
+            try
+            {
+                object brain = _brainField.GetValue(hud);
+                if (brain != null && (float)_playerFire.GetValue(brain) > 7f) _playerFire.SetValue(brain, 7f);
+            }
+            catch (Exception) { _playerFire = null; }
+        }
+
         private static IList BrainCops()
         {
             object hud = HudBridge.Gta6Hud();
@@ -643,6 +766,7 @@ namespace ViExtras
                     {
                         if (!(_copPed.GetValue(cop) is Ped ped) || !ped.Exists() || ped.IsDead) continue;
                         done.Add(ped.Handle);
+                        if (FightingSomeoneElse(ped, player)) { GiveBack(ped, cop); continue; }
                         OwnWeapon(ped, Convert.ToUInt32(_copOriginal.GetValue(cop)));
                         GiveStunGun(ped);
                         _copOriginal.SetValue(cop, Enum.ToObject(_copOriginal.FieldType, StunGun));
@@ -661,8 +785,9 @@ namespace ViExtras
             foreach (Ped ped in World.GetNearbyPeds(player, 150f))
             {
                 if (ped == null || done.Contains(ped.Handle)) continue;
+                if (_own.ContainsKey(ped.Handle) && IsCop(ped) && !ped.IsDead && FightingSomeoneElse(ped, player)) { GiveBack(ped, null); continue; }
                 if (_stunArmed.ContainsKey(ped.Handle) && Current(ped) == StunGun) { _stunArmed[ped.Handle] = sweep; continue; }
-                if (!IsCop(ped) || ped.IsDead) continue;
+                if (!IsCop(ped) || ped.IsDead || FightingSomeoneElse(ped, player)) continue;
                 OwnWeapon(ped, 0);
                 GiveStunGun(ped);
                 if (Current(ped) != StunGun) Function.Call(Hash.SET_CURRENT_PED_WEAPON, ped, StunGun, true);
@@ -675,6 +800,29 @@ namespace ViExtras
                 foreach (KeyValuePair<int, int> kv in _stunArmed) if (kv.Value != sweep) _stunGone.Add(kv.Key);
                 foreach (int h in _stunGone) _stunArmed.Remove(h);
             }
+        }
+
+        // A cop fighting somebody other than the player: a stun gun never ends that fight (he tased the same person for
+        // ever), so he keeps, or gets back, his own gun. [PoliceForce] OwnGunsForOthers = False: as before.
+        private bool FightingSomeoneElse(Ped ped, Ped player)
+        {
+            if (!_gunsForOthers || !Function.Call<bool>(Hash.IS_PED_IN_COMBAT, ped, 0) || Function.Call<bool>(Hash.IS_PED_IN_COMBAT, ped, player)) return false;
+            return Function.Call<int>(Hash.GET_PED_TARGET_FROM_COMBAT_PED, ped, 0) != 0;
+        }
+
+        private void GiveBack(Ped ped, object cop)
+        {
+            if (!_own.TryGetValue(ped.Handle, out uint own)) return;
+            _own.Remove(ped.Handle);
+            _stunArmed.Remove(ped.Handle);
+            bool disarmed = false;
+            if (cop != null)
+            {
+                _copOriginal.SetValue(cop, Enum.ToObject(_copOriginal.FieldType, own));
+                disarmed = (bool)_copDisarmed.GetValue(cop);
+            }
+            Function.Call(Hash.SET_PED_CAN_SWITCH_WEAPON, ped, !disarmed);
+            if (!disarmed && Current(ped) == StunGun) Function.Call(Hash.SET_CURRENT_PED_WEAPON, ped, own, true);
         }
 
         // Every cop given a stun gun gets his own gun back, in the brain's note and in his hand.

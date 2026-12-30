@@ -108,15 +108,32 @@ namespace ViExtras.NpcMemory
         /// a script owns (a mission entity: story and stranger characters,
         /// GTA6Hud's patrols and robbery crowds), so nothing here re-tasks them.
         /// </summary>
-        public static bool IsPerson(Ped ped)
+        public static bool IsPerson(Ped ped) => IsHuman(ped) && !Function.Call<bool>(Hash.IS_ENTITY_A_MISSION_ENTITY, ped);
+
+        /// <summary>IsPerson, but someone a script owns (beta 9's [Memory] TalkToScriptPeds can greet them, nothing more).</summary>
+        public static bool IsScriptPerson(Ped ped) => IsHuman(ped) && Function.Call<bool>(Hash.IS_ENTITY_A_MISSION_ENTITY, ped);
+
+        /// <summary>IsPerson without the script-owned check.</summary>
+        private static bool IsHuman(Ped ped)
         {
             if (!Alive(ped) || ped == Player || ped.IsPlayer) return false;
             if (!Function.Call<bool>(Hash.IS_PED_HUMAN, ped)) return false;
             int type = PedType(ped);
             if (type == 0 || type == 1 || type == 2 || type == 3) return false;
             if (ClerkModels.Contains(ped.Model.Hash)) return false;
-            if (Function.Call<bool>(Hash.IS_ENTITY_A_MISSION_ENTITY, ped)) return false;
             return true;
+        }
+
+        public static string WhyNotPerson(Ped ped)
+        {
+            if (!Alive(ped)) return "dead";
+            if (ped == Player || ped.IsPlayer) return "the player";
+            if (!Function.Call<bool>(Hash.IS_PED_HUMAN, ped)) return "not human";
+            int type = PedType(ped);
+            if (type == 0 || type == 1 || type == 2 || type == 3) return "a story character (ped type " + type + ")";
+            if (ClerkModels.Contains(ped.Model.Hash)) return "a GTA6Hud shop clerk";
+            if (Function.Call<bool>(Hash.IS_ENTITY_A_MISSION_ENTITY, ped)) return "owned by a script (mission entity)";
+            return null;
         }
 
         // ---- where, when, what you look like -----------------------------------------
@@ -149,19 +166,90 @@ namespace ViExtras.NpcMemory
         public static bool IsFemale(Ped ped) => !Function.Call<bool>(Hash.IS_PED_MALE, ped);
 
         /// <summary>
-        /// A mask on, as GTA6Hud's MASKS row puts one on. The online characters
-        /// wear masks in slot 1 (um_memory's rule). Michael, Franklin and Trevor
-        /// wear theirs in slot 9, where only these models are masks: the rest are
-        /// bags, radios, harnesses and armour, and their slot 1 is the beard, which
-        /// once counted as a mask (each model looked at in the game, 2026-10-26).
-        /// Other models: no mask the HUD knows of.
+        /// A mask on: GTA6Hud's ViIsMasked (3.0, chain step 26), the one check its
+        /// police, store clerks and MASKS tile use too. It counts the story masks in
+        /// slot 9 in every colour, Michael's, Franklin's and Trevor's mask props
+        /// (hockey, orc, pig, skull, ape, monkey, calavera), the online characters'
+        /// slot 1, and GTA6Hud.ini [Masks] Extra. Without GTA6Hud (or an older one):
+        /// the rule below. The story characters' slot 1 is the beard, never a mask.
+        /// The player's masked state goes to ViExtras.log when it changes.
         /// </summary>
         public static bool IsMasked(Ped ped)
+        {
+            if (ped == null) return false;
+            LookMask();
+            bool masked;
+            if (_hudMasked != null)
+            {
+                try { masked = _hudMasked(ped); }
+                catch (Exception) { masked = OwnMask(ped); }
+            }
+            else masked = OwnMask(ped);
+            if (ped.Handle == Game.Player.Character.Handle) LogMask(ped, masked);
+            return masked;
+        }
+
+        private static bool OwnMask(Ped ped)
         {
             uint model = (uint)ped.Model.Hash;
             if (model == 0x705E61F2 || model == 0x9C9EFFD8)   // mp_m_freemode_01, mp_f_freemode_01
                 return Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, ped, 1) > 0;
             return StoryMask(ped);
+        }
+
+        private static bool _maskLooked;
+        private static Func<Ped, bool> _hudMasked;
+        private static Func<Ped, string> _hudMaskWhy;
+        private static int _maskLoggedModel;
+        private static int _maskLogged = -1;   // -1 nothing logged yet, 0 no, 1 yes
+
+        private static void LookMask()
+        {
+            if (_maskLooked) return;
+            _maskLooked = true;
+            const BindingFlags Static = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+            foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                try
+                {
+                    Type hud = asm.GetType("GTA6Hud.GTA6Hud", false);
+                    if (hud == null) continue;
+                    MethodInfo m = hud.GetMethod("ViIsMasked", Static, null, new[] { typeof(Ped) }, null);
+                    MethodInfo w = hud.GetMethod("ViMaskWhy", Static, null, new[] { typeof(Ped) }, null);
+                    if (m != null) _hudMasked = (Func<Ped, bool>)Delegate.CreateDelegate(typeof(Func<Ped, bool>), m);
+                    if (w != null) _hudMaskWhy = (Func<Ped, string>)Delegate.CreateDelegate(typeof(Func<Ped, string>), w);
+                    break;
+                }
+                catch (Exception) { }
+            }
+            Log.Write("Masks", _hudMasked != null ? "masked check: GTA6Hud's ViIsMasked" : "masked check: GTA6Hud's ViIsMasked not found, ViExtras' own (story masks in slot 9, online characters' slot 1)");
+        }
+
+        // One line when the player's masked state (or character) changes: the face slots, masked yes / no and why.
+        private static void LogMask(Ped ped, bool masked)
+        {
+            int model = ped.Model.Hash;
+            int now = masked ? 1 : 0;
+            if (now == _maskLogged && model == _maskLoggedModel) return;
+            _maskLogged = now;
+            _maskLoggedModel = model;
+            string why = null;
+            if (_hudMaskWhy != null)
+            {
+                try { why = _hudMaskWhy(ped); }
+                catch (Exception) { }
+            }
+            if (why == null)
+            {
+                int h = ped.Handle;
+                why = "model 0x" + ((uint)model).ToString("X8")
+                    + ", comp 1 " + Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, h, 1) + "." + Function.Call<int>(Hash.GET_PED_TEXTURE_VARIATION, h, 1)
+                    + ", comp 9 " + Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, h, 9) + "." + Function.Call<int>(Hash.GET_PED_TEXTURE_VARIATION, h, 9)
+                    + ", prop 0 " + Function.Call<int>(Hash.GET_PED_PROP_INDEX, h, 0) + "." + Function.Call<int>(Hash.GET_PED_PROP_TEXTURE_INDEX, h, 0)
+                    + ", prop 1 " + Function.Call<int>(Hash.GET_PED_PROP_INDEX, h, 1) + "." + Function.Call<int>(Hash.GET_PED_PROP_TEXTURE_INDEX, h, 1)
+                    + ": masked " + (masked ? "yes (ViExtras' own rule)" : "no (ViExtras' own rule)");
+            }
+            Log.Write("Masks", "player " + why);
         }
 
         /// <summary>One of Michael's, Franklin's or Trevor's masks in slot 9.</summary>
@@ -221,12 +309,12 @@ namespace ViExtras.NpcMemory
         }
 
         /// <summary>People within `radius` of `origin`, nearest first.</summary>
-        public static List<Near> NearbyPeople(Vector3 origin, float radius, Func<Ped, float, bool> filter = null)
+        public static List<Near> NearbyPeople(Vector3 origin, float radius, Func<Ped, float, bool> filter = null, bool scriptPeds = false)
         {
             var list = new List<Near>();
             foreach (Ped ped in World.GetNearbyPeds(origin, radius))
             {
-                if (!IsPerson(ped)) continue;
+                if (!(scriptPeds ? IsHuman(ped) : IsPerson(ped))) continue;
                 float d = ped.Position.DistanceTo(origin);
                 if (d <= radius && (filter == null || filter(ped, d))) list.Add(new Near { Ped = ped, Dist = d });
             }
@@ -254,7 +342,80 @@ namespace ViExtras.NpcMemory
         {
             Ped player = Player;
             if (!MemCfg.PlayerSpeech || player == null || !player.Exists()) return;
-            Function.Call(Hash.PLAY_PED_AMBIENT_SPEECH_NATIVE, player, Pick(lines), param);
+            _speechRequest++;
+            string line = MemCfg.PlayerLinesVary ? NextLine(player, lines, null) : Pick(lines);
+            if (line == null) return;
+            if (!MemCfg.PlayerLinesTheyHave)
+            {
+                Function.Call(Hash.PLAY_PED_AMBIENT_SPEECH_NATIVE, player, line, param);
+                return;
+            }
+            // the native takes four arguments (the last 0, as GTA6Hud passes it); with three the fourth was whatever
+            // the previous native call left there
+            Function.Call(Hash.PLAY_PED_AMBIENT_SPEECH_NATIVE, player, line, param, 0);
+            if (WatchSpeech) CheckSpoke(player, line, 5, lines, param);
+        }
+
+        private static int _silentLogs, _speechRequest;
+        private static bool WatchSpeech => _silentLogs < 8 || (MemCfg.KeepSpeechRetries && MemCfg.PlayerLinesVary);
+
+        private static string _lastLine;
+        private static readonly Dictionary<string, int> Misses = new Dictionary<string, int>();   // "model:line" -> times it didn't play
+
+        private static bool Missing(Ped player, string line) =>
+            Misses.TryGetValue(player.Model.Hash + ":" + line, out int n) && n >= 2;
+
+        /// <summary>One of `lines` this voice has, not the one said last and not `not`; any of them when that leaves none.</summary>
+        private static string NextLine(Ped player, string[] lines, string not)
+        {
+            if (lines == null || lines.Length == 0) return null;
+            var pool = new List<string>(lines.Length);
+            foreach (string l in lines)
+                if (l != _lastLine && l != not && !Missing(player, l) && !pool.Contains(l)) pool.Add(l);
+            if (pool.Count == 0)   // only the last one left: that again rather than nothing
+                foreach (string l in lines)
+                    if (l != not && !Missing(player, l) && !pool.Contains(l)) pool.Add(l);
+            if (pool.Count == 0 && not != null) return null;   // nothing else to fall back on
+            string line = pool.Count > 0 ? pool[Rng.Next(pool.Count)] : Pick(lines);
+            _lastLine = line;
+            return line;
+        }
+
+        private static void CheckSpoke(Ped player, string line, int looks, string[] lines, string param)
+        {
+            int request = _speechRequest;
+            Later.Run(player, 200, () =>
+            {
+                if (!WatchSpeech || (MemCfg.KeepSpeechRetries && request != _speechRequest)) return;
+                if (Function.Call<bool>(Hash.IS_ANY_SPEECH_PLAYING, player))
+                {
+                    if (MemCfg.KeepSpeechRetries) Misses.Remove(player.Model.Hash + ":" + line);
+                    return;
+                }
+                if (looks > 1)
+                {
+                    CheckSpoke(player, line, looks - 1, lines, param);
+                    return;
+                }
+                if (_silentLogs < 8)
+                {
+                    _silentLogs++;
+                    Log.Write("Memory", "player line " + line + " didn't play (model 0x" + ((uint)player.Model.Hash).ToString("X8")
+                    + "): no such line in this voice, or no voice");
+                }
+                if (!MemCfg.PlayerLinesVary) return;
+                string key = player.Model.Hash + ":" + line;
+                Misses[key] = (Misses.TryGetValue(key, out int n) ? n : 0) + 1;
+                // said nothing: another line from the same list now, once (its own miss is counted, with no third try)
+                string other = lines != null ? NextLine(player, lines, line) : null;
+                // A short line missed by sampling must not permanently exhaust the fallback pool.
+                if (other == null && lines != null && MemCfg.KeepSpeechRetries)
+                    foreach (string candidate in lines)
+                        if (!string.IsNullOrEmpty(candidate) && candidate != line) { other = candidate; break; }
+                if (other == null || other == line) return;
+                Function.Call(Hash.PLAY_PED_AMBIENT_SPEECH_NATIVE, player, other, param, 0);
+                if (WatchSpeech) CheckSpoke(player, other, 5, null, param);
+            });
         }
 
         public static bool Fleeing(Ped ped) => Function.Call<bool>(Hash.IS_PED_FLEEING, ped);

@@ -35,7 +35,67 @@ namespace ViSwitch
         int _lookNearAt;
         bool _lookNear;
 
-        string LookFile => Path.Combine(BaseDirectory, "Hud", "Save", "jason_look.txt");
+        // In the saves folder (3.0 saves folder.md): SaveRoot\Hud\Save\jason_look.txt, copied once from the game
+        // folder's scripts\Hud\Save. Worked out on first use, when the other scripts are all loaded.
+        string _lookFile;
+        string LookFile => _lookFile ?? (_lookFile = StatePath(@"Hud\Save\jason_look.txt"));
+
+        // A progress file's path given as under scripts\: ViExtras' Paths.State when ViExtras is loaded (it reads
+        // GTA6Hud's own folder), else the same rules here: GTA6Hud.ini [Saves] Folder (empty = Documents\Rockstar
+        // Games\GTA V or GTAV Enhanced\GTA VI HUD, Game = the game folder, a full path = that folder), written to
+        // once as a check, the old file copied over (never moved) when the new one isn't there.
+        string StatePath(string rel)
+        {
+            string old = Path.Combine(BaseDirectory, rel);
+            try
+            {
+                const System.Reflection.BindingFlags Stat = System.Reflection.BindingFlags.Static
+                    | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                foreach (System.Reflection.Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (asm.GetName().Name != "ViExtras") continue;
+                    Type paths = asm.GetType("ViExtras.Paths", false);
+                    if (paths?.GetProperty("Scripts", Stat)?.GetValue(null) == null) continue;
+                    var state = paths.GetMethod("State", Stat, null, new[] { typeof(string) }, null);
+                    if (state == null) continue;
+                    string got = state.Invoke(null, new object[] { rel }) as string;
+                    if (!string.IsNullOrEmpty(got)) { Log("saves: " + got + " (ViExtras)"); return got; }
+                }
+            }
+            catch (Exception ex) { Log("saves: ViExtras' folder not read (" + ex.Message + ")"); }
+
+            string set = ReadIniString(Path.Combine(BaseDirectory, "GTA6Hud.ini"), "Saves", "Folder", "") ?? "";
+            int sc = set.IndexOf(';');
+            if (sc >= 0) set = set.Substring(0, sc);
+            set = set.Trim();
+            if (set.Equals("Game", StringComparison.OrdinalIgnoreCase)) { Log("saves: the game folder ([Saves] Folder = Game)"); return old; }
+            try
+            {
+                string root;
+                if (set.Length > 0 && Path.IsPathRooted(set)) root = Path.GetFullPath(set);
+                else
+                {
+                    string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                    if (string.IsNullOrEmpty(docs)) throw new IOException("no Documents folder");
+                    bool enhanced = string.Equals(System.Diagnostics.Process.GetCurrentProcess().ProcessName, "GTA5_Enhanced", StringComparison.OrdinalIgnoreCase);
+                    root = Path.Combine(docs, "Rockstar Games", enhanced ? "GTAV Enhanced" : "GTA V", "GTA VI HUD");
+                }
+                Directory.CreateDirectory(root);
+                string probe = Path.Combine(root, ".viswitch-write-test-" + System.Diagnostics.Process.GetCurrentProcess().Id + ".tmp");
+                File.WriteAllText(probe, "ok");
+                File.Delete(probe);
+                string now = Path.Combine(root, rel);
+                Directory.CreateDirectory(Path.GetDirectoryName(now));
+                if (!File.Exists(now) && File.Exists(old)) { File.Copy(old, now, false); Log("saves: copied " + rel + " from the game folder"); }
+                Log("saves: " + now);
+                return now;
+            }
+            catch (Exception ex)
+            {
+                Log("saves: the game folder this session, Documents can't be written (" + ex.Message + ")");
+                return old;
+            }
+        }
 
         void JasonWardrobe(int player)
         {

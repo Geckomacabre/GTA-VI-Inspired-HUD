@@ -138,7 +138,7 @@ namespace ViExtras
                 return;
             }
 
-            bool hidden = HudBridge.Paused || HudBridge.Busy || HudBridge.HudMenuOpen;
+            bool hidden = HudBridge.Paused || ScreenCover.Covered || HudBridge.Busy || HudBridge.HudMenuOpen;
             if (hidden || !Free(player) || (_skipInMissions && Function.Call<bool>(Hash.GET_MISSION_FLAG)))
             {
                 _spot = null;
@@ -210,7 +210,7 @@ namespace ViExtras
         // way the dog walkers and the fuel nozzle read it: the disabled control's state, or the E key itself.
         private bool ContextJustPressed()
         {
-            bool down = Game.IsKeyPressed(Keys.E) || Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, Context);
+            bool down = KeyBinds.Down("Interact") || (Glyphs.UsingPad && Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, Context));
             bool just = down && !_contextWasDown;
             _contextWasDown = down;
             return just;
@@ -475,7 +475,7 @@ namespace ViExtras
             var sx = new OutputArgument();
             var sy = new OutputArgument();
             if (!Function.Call<bool>(Hash.GET_SCREEN_COORD_FROM_WORLD_COORD, at.X, at.Y, at.Z, sx, sy)) return;
-            float x = sx.GetResult<float>() * Canvas.W;
+            float x = Canvas.FromScreen(sx.GetResult<float>() * Canvas.RealW);
             float y = sy.GetResult<float>() * Canvas.H;
             Art.Entry shared = Glyphs.ForControl(control);
             Art.Entry button = shared != null ? Art.Get("wa_" + System.IO.Path.GetFileNameWithoutExtension(shared.Path)) : null;

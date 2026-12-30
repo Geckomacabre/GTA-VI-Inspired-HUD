@@ -1,0 +1,29 @@
+# Short notes: these messages show as a white line on the right, under the money (GTA VI's side notes:
+# "Engine damaged", "Map updated"), instead of in GTA's feed. GTA6Hud.ini [Notifications] SideNotes (True);
+# ViExtras.ini [Switches] SideNotes for ViExtras' own messages.
+# Same form as quietfeed.txt: the English text, colour codes (~r~ ...) left out:  = the whole message   ^ how it starts   $ how it ends
+# An icon right of the text can follow a '|': wallet, bag, health, engine, fuel (none: text only).
+# A message quietfeed.txt cuts isn't shown at all. Delete a line to send that message to the feed again.
+
+# GTA6Hud
+=Not enough money.|wallet
+=Not enough cash|wallet
+=Payment failed|wallet
+=Payment failed.|wallet
+=Health is full|health
+=Can't use that here
+=Nothing equipped to put in
+=Not enough room in this trunk
+=No bounty to pay|wallet
+=Already registered to you.
+=Reported.
+=The bag is gone.|bag
+^You already have a
+
+# ViExtras
+=Cannot do that here.
+=Someone is using that.
+=They aren't having it.
+=They remember what you did.
+=The witness won't say a word.
+=The witness never made the call.

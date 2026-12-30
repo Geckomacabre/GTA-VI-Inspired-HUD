@@ -1,0 +1,4 @@
+# name  width height  boxX boxY  boxWidth boxHeight   (CSS px at 1080p)  GTA VI overhead markers (15_police_and_enemies)
+ovh_attention 22.00 22.00 0.00 0.00 22.00 22.00
+ovh_enemy 22.00 22.00 0.00 0.00 22.00 22.00
+ovh_law 22.00 22.00 0.00 0.00 22.00 22.00

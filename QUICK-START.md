@@ -2,16 +2,15 @@
 
 🌐 **Read in:** English · [한국어](Guides-Multi-Language/QUICK-START.ko.md) · [Español](Guides-Multi-Language/QUICK-START.es.md) · [Português (Brasil)](Guides-Multi-Language/QUICK-START.pt-BR.md) · [Italiano](Guides-Multi-Language/QUICK-START.it.md)
 
-*The GTA VI-Inspired HUD is made by **FBICat**, with features from the FiveM version. Credits are in the [README](README.md#-credits).*
+*The GTA VI-Inspired HUD is made by **Geckomacabre**, with features from the FiveM version. Credits are in the [README](README.md#-credits).*
 
 Never modded GTA V? Do these 6 steps in order. Each one links to the full guide if you want more detail:
 **[Legacy guide](INSTALL-LEGACY.md)** · **[Enhanced guide](INSTALL-ENHANCED.md)**.
 
 > [!IMPORTANT]
 > ### 💬 Need help? Join our support Discord
-> This version is a **fork of FBICat's VI HUD** with extra features, so it has its own support:
+> Questions or problems? Ask us here:
 > **[discord.gg/geckomacabre](https://discord.gg/geckomacabre)**, or a [GitHub issue](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues).
-> FBICat's Discord is there for his original mod, so please bring questions about this version to ours. Thank you!
 
 > ⚠️ Story Mode only. Never take mods into GTA Online.
 
@@ -65,6 +64,6 @@ Start **Story Mode**. The HUD shows up on its own.
 - **Hold V:** HUD settings
 - **Hold Q in a car:** radio. Press **Down** (or right stick down) for **On Demand**: your own music. Put
   `.mp3` files in `scripts\Hud\Radio\CustomMusic` first.
-- **Hold Left Alt** (controller: **D-pad Down**): characters, GTA VI's row of cards (Jason and Lucia too, if you have their models). **Q / E** (controller: **LB / RB**) picks, letting go switches
+- **Hold Left Alt** (controller: hold **D-pad Right**, then press **RB**): characters, GTA VI's row of cards (Jason and Lucia too, if you have their models). **Q / E** (controller: **LB / RB**) picks, letting go switches
 
 All the controls are in the **[README](README.md#-controls)**.

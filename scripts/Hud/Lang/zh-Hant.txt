@@ -443,3 +443,254 @@ You can't save while wanted. = 遭到通緝時無法儲存。
 # ---- wanted box (ViExtras) ----
 The cops are searching for you = 警察正在搜尋你
 and they have your description = 而且他們掌握了你的體貌特徵
+
+# ---- part 3: what 3.0 added ----
+
+# ---- 3.0: stash bag and pick-ups (ViExtras) ----
+STASH BAG = 
+Stash bag = 
+LOOT = 
+GOODS = 
+GUN = 
+SPARE MASK = 
+CHANGE OF CLOTHES = 
+DROP BAG = 
+EMPTY = 
+PACKED = 
+PACK THESE = 
+STORE BAG = 
+TAKE BAG = 
+TAKE BAG  ${0} = 
+PICK UP BAG = 
+PICK UP {0} = 
+HAT = 
+GLASSES = 
+DUFFEL BAG = 
+BACKPACK = 
+CASE = 
+BEER = 
+BURGER = 
+CHIPS = 
+CHOCOLATE = 
+COFFEE = 
+COLA = 
+ENERGY DRINK = 
+HOT DOG = 
+SANDWICH = 
+SODA = 
+WATER = 
++ {0} = 
+You already have a bag on = 
+Stash bags are off ([Inventory] StashBag) = 
+Stash bag: B to open it = 
+No hat fits this character = 
+No glasses fit this character = 
+Hat on: on the wheel's ITEMS page from now on = 
+Glasses on: on the wheel's ITEMS page from now on = 
+Can't drop the bag now = 
+This car has no plate: its trunk can't keep the bag = 
+Bag stored in the trunk = 
+Bag taken from the trunk = 
+{0} in the bag = 
+A change of clothes in the bag = 
+Not in a vehicle = 
+
+# ---- 3.0: store fridges and vending machines (ViExtras) ----
+BROWSE = 
+BUY GUMBALL (${0}) = 
+Health buffed = 
+Stamina buffed = 
+Focus buffed = 
+ESPRESSO = 
+HERBAL TEA = 
+REGULAR LATTE = 
+ECOLA SODA = 
+MR ENIGMA SODA = 
+SPRUNK SODA = 
+RAINE WATER = 
+FLAMING O'S CHILI CHIPS = 
+METEORITE BAR = 
+QUADS CHIPS = 
+BOCADILLOS CHIPS = 
+CANDYBOX MILK CHOCOLATE = 
+CIGARETTES = 
+JUNK ENERGY DRINK = 
+PISSWASSER BEER = 
+LOGGER BEER = 
+
+# ---- 3.0: heat, skills, gyms, compass (ViExtras) ----
+Appearance heat cleared = 
+Outfit heat cleared = 
+Vehicle heat cleared = 
+Lung capacity = 
+Gym: {0} = 
+COMPASS = 
+
+# ---- 3.0: radio menu and vehicle controls (ViExtras) ----
+VEHICLE = 
+RADIO = 
+ON DEMAND = 
+TURN ON = 
+TURN OFF = 
+NEXT SONG = 
+HEADLIGHTS = 
+TURN ON - LOW = 
+LOW BEAM = 
+TURN ON - HIGH = 
+HIGH BEAM = 
+TURN ON - AUTO = 
+AUTOMATIC = 
+HAZARDS = 
+UNDERGLOW = 
+ENGINE = 
+TRUNK = 
+HOOD = 
+DOORS = 
+ALL DOORS = 
+WINDOWS = 
+ALL WINDOWS = 
+OPEN = 
+CLOSED = 
+ROLL UP = 
+ROLL DOWN = 
+SEAT = 
+NEXT SEAT = 
+CHOOSE SEAT = 
+SEAT {0} = 
+SIT HERE = 
+DRIVER = 
+PASSENGER = 
+FRONT LEFT = 
+FRONT RIGHT = 
+REAR LEFT = 
+REAR RIGHT = 
+LEFT INDICATOR = 
+RIGHT INDICATOR = 
+INTERIOR LIGHT = 
+TOGGLE = 
+CURRENT = 
+FREE = 
+OCCUPIED = 
+
+# ---- 3.0: character switch (ViSwitch) ----
+The game didn't switch to {0}. The HUD switches with {1}: if another mod uses {1}, change that mod's key. Otherwise the story isn't letting you switch to {0} yet. = 
+The game didn't switch to {0}. The story may not be letting you switch to {0} yet. = 
+The game won't switch to {0}: {1}. = 
+The game won't switch to {0} right now. It refuses during missions, and before the story unlocks a character. = 
+you're wanted by the police = 
+a mission is running = 
+a cutscene is playing = 
+you're being arrested = 
+you're knocked down = 
+the phone camera is open = 
+the game has switching turned off right now = 
+
+# ---- 3.0: GTA6Hud's pause menu, map and skills (its text goes through the same files) ----
+QUIT GAME = 
+QUIT GAME? = 
+Quit to the desktop. Unsaved progress will be lost. = 
+CANCEL = 
+RESUME = 
+SCROLL = 
+HELP = 
+Your Social Club friends, and who's online. = 
+CHALLENGES / COLLECTABLES = 
+CRIMINAL PROFILE = 
+GAME PROGRESS {0}% = 
+ON SCREEN = 
+Shows the minimap at the bottom left. = 
+Shows your health, stamina and special ability bars at the top left. = 
+Shows the markers on things you can use in the world. = 
+Shows notifications and texts on screen. = 
+Shows the vehicle's name card and its engine and fuel icons. = 
+Plays chase music while the police are after you. = 
+Slows down and follows the last enemy you take out. = 
+Shows a cinematic camera when you crash hard. = 
+Changes the minimap's colours with the time of day. = 
+Shows the minimap only while you're in a vehicle or wanted. = 
+Shows the police search area on the minimap while you're wanted. = 
+Shows your long guns on your character's back. = 
+Plays an animation when you draw a weapon. = 
+Shows the compass strip at the top of the screen, with your heading, nearby places and your destination. = 
+Graphics, display, audio and controls: GTA's own settings. = 
+DESTINATION = 
+SET DESTINATION = 
+REMOVE DESTINATION = 
+RECENTER = 
+INDEX = 
+Fence: {0} = 
+STAMINA = 
+STRENGTH = 
+HEALTH = 
+LUNG CAPACITY = 
+SHOOTING = 
+STEALTH = 
+DRIVING = 
+FLYING = 
+WHEELIE = 
+Already registered to you. = 
+YOURS = 
+A slim jim opens it quietly: ${0} from a store clerk. = 
+Electronic lock: a slim jim won't open it. Buy a key cloner from a store clerk (${0}). = 
+Electronic lock: a slim jim won't open it. Buy a key cloner from a store clerk (${0}), or sell {1} more cars to a fence. = 
+Electronic lock: a slim jim won't open it. Buy a key cloner from a store clerk (${0}), or sell {1} more car to a fence. = 
+
+# ---- 3.0: GTA6Hud's tips and notices (chain step 36) ----
+The staff here won't provide services right now. = 
+GTA VI HUD: the pause menu's art (the vihudfonts pack) isn't loaded, so GTA's own pause menu is used. See the install guide's troubleshooting. = 
+
+# ---- 3.0: inventory phase 2, the wheel's BAG tab and the trunk's tabs (chain step 39, ViExtras) ----
+OUTFITS = 
+ACCESSORIES = 
+BAGS = 
+OUTFIT = 
+STORED = 
+MASK = 
+YOUR BAG = 
+NO BAGS = 
+{0} sent to your trunk = 
+Outfit stored in the trunk = 
+This car has no plate: its trunk can't keep anything = 
+Can't save the trunk = 
+
+# ---- 3.0: weapon switch flash (ViExtras) ----
+SIDEARM = 
+LONGARM = 
+MELEE = 
+THROWABLE = 
+EQUIPMENT = 
+
+# ---- 3.0: the weapon wheel's stats card (chain step 44) ----
+DAMAGE = 
+ACCURACY = 
+HANDLING = 
+RANGE = 
+IN THE CLIP = 
+CARRIED = 
+CLIP SIZE = 
+MOST CARRIED = 
+
+# ---- 3.0: the pause menu's BRIEF page (chain step 45) ----
+All = 
+Dialogue = 
+Help Text = 
+Objective Text = 
+Help: = 
+Objective: = 
+Nothing here yet. = 
+What is said, the help you get and a mission's objectives are listed here. = 
+Local = 
+Cops = 
+You = 
+
+# ---- 3.0: the vehicle info card's page 2 (chain step 47) ----
+TYPE = 
+SEATS = 
+BODY CONDITION = 
+
+# ---- 3.0: the pause menu's character page (chain step 48) ----
+YOU = 
+PARTNER = 
+SKILLS = 
+RECORD = 
+No record yet. = 

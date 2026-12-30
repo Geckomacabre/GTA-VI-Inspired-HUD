@@ -97,7 +97,7 @@ namespace ViExtras
             Art.Entry scrim = Art.Get("skills_scrim");
             // radial-gradient(120% 100% at 50% 45%, ...) is sized off the box, so
             // the 16:9 picture stretched to any screen is the same gradient.
-            if (scrim != null) Canvas.Image(scrim.Path, 0f, 0f, Canvas.W, Canvas.H, Color.White);
+            if (scrim != null) Canvas.Image(scrim.Path, Canvas.FullLeft, 0f, Canvas.RealW, Canvas.H, Color.White);
 
             // The surface, stretched to this height (it was cut at the full 78cqh).
             Art.Entry plate = Art.Get("skills_plate");

@@ -5,7 +5,7 @@ nitrous" tip, from vice_hud's own page (index.html #pip-nitrous and
 In single player the pip sits in GTA6Hud's own gauge row, next to its engine
 and fuel gauges, so it is drawn the way that row draws a gauge: GTA6Hud's disc
 (vipause hud_gauge_bg) and its fill ring frames, with vice_hud's nitrous mark
-in the middle. The mark is vice_hud's; the ring frames are FBICat's
+in the middle. The mark is vice_hud's; the ring frames are GTA6Hud's
 (scripts/Hud/Gauge), copied into this group's dictionary because Script Hook V
 pictures cannot be made on GTA V Enhanced.
 

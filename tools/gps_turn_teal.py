@@ -1,4 +1,4 @@
-"""FBICat's turn-by-turn box in the waypoint's teal.
+"""GTA6Hud's turn-by-turn box in the waypoint's teal.
 
     python tools/gps_turn_teal.py <hud_gps_bg.dds in> <hud_gps_bg.dds out>
 
@@ -13,7 +13,7 @@ Each pixel of the square moves from the pink towards the teal by how pink it
 is (on red and green, against the panel), so its rounded corners, its
 highlight and its edge against the panel keep their shading; the panel, its
 border included, is left alone. Written as DXT5 with two mip levels,
-like FBICat's (his own blocks kept outside the square), into the vipause.ytd of the vihudfonts pack (the CodeWalker XML
+like GTA6Hud's (its own blocks kept outside the square), into the vipause.ytd of the vihudfonts pack (the CodeWalker XML
 export's folder, then cw_to_binary).
 """
 import os
@@ -30,7 +30,7 @@ TEAL = (71, 171, 167)                          # vice_hud's waypoint #47aba7
 
 
 def splice(orig, teal, w, h, mips):
-    """FBICat's DDS with only the DXT5 blocks that cover the square taken from the
+    """GTA6Hud's DDS with only the DXT5 blocks that cover the square taken from the
     recoloured one: the panel keeps his exact pixels (re-encoding it would move a
     few). The square starts on a block boundary at every level used."""
     assert orig[84:88] == b"DXT5" and teal[84:88] == b"DXT5"

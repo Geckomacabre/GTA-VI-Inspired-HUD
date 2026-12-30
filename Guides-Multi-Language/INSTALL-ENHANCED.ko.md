@@ -13,9 +13,8 @@ GTA 모드가 처음이신가요? 걱정 마세요. 단계를 순서대로 따�
 
 > [!IMPORTANT]
 > ### 💬 도움이 필요하신가요? 지원 Discord에 들어오세요
-> 이 버전은 **FBICat의 VI HUD를 포크한 버전**으로, 기능이 더 들어 있어요. 그래서 지원 창구도 따로 있어요:
+> 질문이나 문제가 있나요? 여기로 물어보세요:
 > **[discord.gg/geckomacabre](https://discord.gg/geckomacabre)**, 또는 [GitHub 이슈](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues).
-> FBICat의 Discord는 그분의 원작 모드를 위한 곳이에요. 이 버전에 대한 질문은 저희 쪽으로 가져와 주세요. 감사합니다!
 
 > ⚠️ **모드는 스토리 모드에서만 쓰세요.** 모드를 설치한 채로 GTA Online에 절대 들어가지 마세요. 밴을 당할 수 있어요.
 > (아래 도구 중 하나인 Script Hook V는 그렇게 하려고 하면 게임을 꺼 버려요.)
@@ -229,7 +228,7 @@ OpenIV는 Enhanced에 모드를 설치하지 못해요. 그래서 대신 **OIV P
 
 ## 선택 사항: VI 로딩 화면
 
-**얻는 것:** Rockstar의 Vice City 사진이 들어간 FBICat의 GTA VI 로딩 화면.
+**얻는 것:** Rockstar의 Vice City 사진이 들어간 GTA VI 로딩 화면.
 **필요한 것:** HUD와 같은 릴리스에 있는 **`GTA-VI-Inspired-HUD-<version>-LoadingScreens-Enhanced.oiv`** 파일.
 HUD는 이것 없이도 잘 돌아가요. 원할 때만 설치하세요.
 
@@ -448,7 +447,8 @@ Lucia 다운로드가 파트 2의 두 가지 형태 중 어느 것도 아닐 때
 4. HUD의 팩을 **`onigiri\dlcpacks`** 폴더에 복사하세요:
    1. 게임 폴더에서 **`mods\update\x64\dlcpacks`** 폴더를 여세요. 설치 프로그램이 HUD의 팩을 여기에 넣어요.
       NVE의 로더는 이 폴더를 읽지 않아요.
-   2. **`vihud`**, **`vihudfonts`**, **`vihudanims`** 폴더를 복사하세요.
+   2. **`vihud`**, **`vihudfonts`**, **`vihudanims`**, **`vihudweapons`**, **`vihudskin_hud`**, **`vihudskin_pause`**,
+      **`vihudskin_switch`** 폴더를 복사하세요.
    3. **`onigiri\dlcpacks`** 폴더에 붙여 넣으세요.
 5. NVE는 자체 **`dlclist.xml`** 파일을 가져오고, 게임은 그 파일을 써요. 거기에 HUD의 팩을 추가하세요:
    1. **`onigiri\common\data\dlclist.xml`** 파일을 여세요(메모장이면 돼요).
@@ -458,6 +458,10 @@ Lucia 다운로드가 파트 2의 두 가지 형태 중 어느 것도 아닐 때
    <Item>dlcpacks:/vihud/</Item>
    <Item>dlcpacks:/vihudfonts/</Item>
    <Item>dlcpacks:/vihudanims/</Item>
+   <Item>dlcpacks:/vihudweapons/</Item>
+   <Item>dlcpacks:/vihudskin_hud/</Item>
+   <Item>dlcpacks:/vihudskin_pause/</Item>
+   <Item>dlcpacks:/vihudskin_switch/</Item>
    ```
    - ⚠️ 맨 위의 `<Paths>` 아래가 아니에요: 게임은 거기 있는 줄을 건너뛰어요.
    - Lucia 모델이 있나요? Lucia 팩의 줄도 추가하세요.
@@ -596,6 +600,10 @@ Los Santos를 실제 자동차와 실제 장소로 채워 줘요.
    <Item>dlcpacks:/vihud/</Item>
    <Item>dlcpacks:/vihudfonts/</Item>
    <Item>dlcpacks:/vihudanims/</Item>
+   <Item>dlcpacks:/vihudweapons/</Item>
+   <Item>dlcpacks:/vihudskin_hud/</Item>
+   <Item>dlcpacks:/vihudskin_pause/</Item>
+   <Item>dlcpacks:/vihudskin_switch/</Item>
    ```
    목록에 Forests of San Andreas, GTA V Remastered, Lucia 모델 같은 다른 팩도 있었나요? 그 줄들도 다시 추가하세요.
 6. **Central Traffic이 `onigiri\common\data`에 넣은 `gameconfig.xml`은 그대로 두세요.**
@@ -769,15 +777,17 @@ Enhanced용 LSPDFR은 아직 초기 프리뷰 단계예요. HUD를 그것과 함
 | 게임이 **로딩 후 20초쯤 지나서 저절로 꺼져요** | 일반 Script Hook V .NET을 쓰고 있어요.<br>1. **SHVDNE**로 3단계를 다시 하세요.<br>2. 게임 폴더에 **`ScriptHookVDotNet-Loader.asi`**와 **`ScriptHookVDotNet.dll`**이 있으면 지우세요(일반 버전의 파일이에요).<br>**어떤 버전인지 확인하려면:** 게임 폴더에서 **`ScriptHookVDotNet.asi`** 파일을 마우스 오른쪽 버튼으로 클릭 → **속성(Properties)** → **자세히(Details)** 탭을 보세요. SHVDNE라면 거기에 **"Script Hook V .Net Enhanced"** 문구가 나와요. 일반 버전은 그렇게 나오지 않아요(버전이 3.6.0.0이에요).<br>**그래도 계속 그런가요?** ReShade 애드온(게임 폴더에 있는 `.addon64`로 끝나는 파일)이 충돌하고 있을 수 있어요. 그 파일들을 다른 곳으로 옮기고 다시 해 보세요. |
 | 게임이 **로딩 중에 튕기는데**, **`mods\update`**를 다른 곳으로 옮기면 괜찮아져요 (대신 HUD가 안 보여요) | **`mods\update\update.rpf`**가 게임 업데이트 전에 만들어진 게임 파일의 옛 사본이에요. 다시 설치해도 바뀌지 않아요: 설치 프로그램이 이미 있는 사본을 계속 써요.<br>1. `mods\update`에서 **`update.rpf`**의 이름을 **`update.rpf.old`**로 바꾸세요.<br>2. HUD 패키지를 다시 설치하세요 (**관리자 권한으로 실행**). 지금 게임에서 새 사본을 만들어요.<br>3. `update.rpf`에 설치된 다른 모드도 다시 설치하세요 (예: 조명이나 날씨 모드). 그 변경 내용은 옛 사본에 있었어요.<br>4. 최신 **OpenRPF**를 받으세요 (4단계).<br>다시 잘 되나요? `update.rpf.old`는 지워도 돼요. |
 | 게임 폴더에 **`MiniMap.asi`** 또는 **`MiniMapHudPresent.asi`** 파일이 있어요(다른 3D 미니맵 모드나 예전 설치에서 남은 것) | 1. 그 파일을 지우세요.<br>2. `scripts\MiniMap.dll` 파일도 있다면 지우세요. (HUD의 파일은 `scripts\ViMinimap.dll`이에요.)<br>3. `ViMinimap.asi`는 `GTA5_Enhanced.exe` 옆에 그대로 두세요.<br>그건 HUD가 `ViMinimap.asi`로 직접 가져오는 미니맵 플러그인의 예전 사본이에요. 두 사본이 동시에 로드되면 서로 방해해요. |
+| **캐릭터 바꾸기가 안 되거나**, 바꿀 때 **다른 모드의 메뉴가 열려요**(예: 트레이너) | HUD는 GTA 자체의 캐릭터 키를 대신 눌러서 캐릭터를 바꿔요: Michael은 **F5**, Franklin은 **F6**, Trevor는 **F7**. 다른 모드가 이 키 중 하나를 쓰면 그 모드도 키 입력을 받아서 메뉴가 열리고, 바꾸기를 막을 수도 있어요. **Rampage Trainer**(F5)와 **Swap Main Rides**(F7)에서 이런 일이 있었어요.<br>그 모드의 설정에서 키를 다른 키로 바꿔서 F5, F6, F7을 비워 두세요. |
 | **AuraV-Lite 메뉴를 열면 게임이 튕겨요** | 게임 폴더에 RenoDX의 ReShade 애드온(`renodx-*.addon64`)이 있어요. NVE에 들어 있는 파일이에요.<br>AuraV를 쓰는 동안에는 그 파일들을 빼 두세요.<br>위의 "선택 사항: AuraV-Lite"나 "선택 사항: AuraV-Lite와 NaturalVision Enhanced"를 보세요. |
 | Microsoft Visual C++의 **"Debug Assertion Failed!"** 창에 **`renodx-dlssfix.addon64`** 파일 이름이 나와요 | 그건 HUD가 아니라 RenoDX의 DLSS 수정 애드온이에요. 그 애드온의 디버그 빌드예요.<br>DLSS 5를 안 쓰나요? 그럼 필요 없어요: 게임 폴더에서 `renodx-dlssfix.addon64`를 지우세요.<br>`renodx-gtav-enhanced.addon64`는 남겨 둬도 돼요.<br>이 문제 때문에 Visual C++를 다시 설치할 필요는 없어요. |
 | **AuraV-Lite**를 **NaturalVision Enhanced**와 같이 쓰는데, 게임이 **시작할 때 튕겨요** | 1. `AuraV\AuraV.ini`의 `[boot]` 아래에서 `skip_legal`, `cut_logos`, `skip_menu`, `story`를 `0`으로 설정하세요.<br>2. 게임을 다시 시작하세요.<br>위의 "선택 사항: AuraV-Lite와 NaturalVision Enhanced"를 보세요. |
-| **NaturalVision Enhanced**를 쓰는데, 게임이 **스토리 모드를 로딩하다가 튕기거나** **HUD가 안 보여요** | 위의 "선택 사항: NaturalVision Enhanced"를 따르세요:<br>• OpenRPF 없음<br>• HUD의 팩을 `onigiri\dlcpacks`에 복사<br>• NVE의 `dlclist.xml`에 그 팩들을 등록<br>NVE는 자체 `dlclist.xml`과 `gameconfig.xml`을 가져와요(`onigiri\common\data`에 있어요). 게임은 HUD 패키지가 설정한 파일 대신 그 파일들을 써요.<br>NVE의 `dlclist.xml`을 여세요. `</Paths>` 바로 위에 이 줄들을 각각 한 줄씩 추가하세요:<br>`<Item>dlcpacks:/vihud/</Item>`<br>`<Item>dlcpacks:/vihudfonts/</Item>`<br>`<Item>dlcpacks:/vihudanims/</Item>`<br>⚠️ NVE의 `gameconfig.xml`은 NVE가 준 그대로 두세요. 풀(pool) 크기를 더 올리면 로딩 중에 게임 메모리가 부족해져요. |
+| **NaturalVision Enhanced**를 쓰는데, 게임이 **스토리 모드를 로딩하다가 튕기거나** **HUD가 안 보여요** | 위의 "선택 사항: NaturalVision Enhanced"를 따르세요:<br>• OpenRPF 없음<br>• HUD의 팩을 `onigiri\dlcpacks`에 복사<br>• NVE의 `dlclist.xml`에 그 팩들을 등록<br>NVE는 자체 `dlclist.xml`과 `gameconfig.xml`을 가져와요(`onigiri\common\data`에 있어요). 게임은 HUD 패키지가 설정한 파일 대신 그 파일들을 써요.<br>NVE의 `dlclist.xml`을 여세요. `</Paths>` 바로 위에 이 줄들을 각각 한 줄씩 추가하세요:<br>`<Item>dlcpacks:/vihud/</Item>`<br>`<Item>dlcpacks:/vihudfonts/</Item>`<br>`<Item>dlcpacks:/vihudanims/</Item>`<br>`<Item>dlcpacks:/vihudweapons/</Item>`<br>`<Item>dlcpacks:/vihudskin_hud/</Item>`<br>`<Item>dlcpacks:/vihudskin_pause/</Item>`<br>`<Item>dlcpacks:/vihudskin_switch/</Item>`<br>⚠️ NVE의 `gameconfig.xml`은 NVE가 준 그대로 두세요. 풀(pool) 크기를 더 올리면 로딩 중에 게임 메모리가 부족해져요. |
 | **NaturalVision Enhanced**를 쓰는데, HUD의 GTA VI 화면 대신 **게임 원래 로딩 화면이 나와요** | 위의 "선택 사항: NaturalVision Enhanced"의 6번을 하세요.<br>NVE의 로더는 `mods` 폴더를 읽지 않아요. 그래서 로딩 화면을 `onigiri\platform\data\cdimages`에 복사해야 해요. |
 | **NaturalVision Enhanced**를 쓰는데, **게임 업데이트 이후로** 게임 메뉴나 로딩 화면이 이상해요 | 1. `onigiri\platform\data\cdimages\scaleform_frontend.rpf`를 지우세요. 업데이트 전 게임 메뉴 화면의 사본이에요.<br>2. HUD를 다시 설치하세요.<br>3. "선택 사항: NaturalVision Enhanced"의 6번을 다시 하세요. |
 | **Lively World Expansion**(LWE)을 설치했더니 **HUD 일부가 사라졌어요** | LWE의 `dlclist.xml`이 NVE의 파일을 바꿔 버렸어요. 그 파일에는 HUD의 팩(그리고 NVE 자체 팩 일부)이 없어요.<br>1. NVE의 `dlclist.xml`을 되돌리세요.<br>2. 거기에 LWE의 줄과 HUD의 줄을 추가하세요.<br>위의 "선택 사항: Lively World Expansion"을 보세요. |
 | **Central Real-Life Traffic**이나 **Environment**를 설치했더니 **HUD 일부가 사라졌어요** | Central의 `dlclist.xml`이 내 파일을 바꿔 버렸어요. 그 파일에는 HUD의 팩이 없어요.<br>거기에 HUD의 줄을 다시 추가하세요: 위의 "선택 사항: Central Real-Life Traffic과 Environment"를 보세요. |
 | **Central Real-Life Traffic**을 넣은 뒤로 게임이 **로딩 화면이 끝나자마자 튕겨요** | 1. **ResourceExtensions**를 설치하세요(Central에 필요해요).<br>2. Central이 `onigiri\common\data`에 넣은 기본 `gameconfig.xml`을 그대로 두세요.<br>ResourceExtensions는 수정된 파일을 지원하지 않아요. NVE의 파일도 마찬가지예요. |
+| **NaturalVision Enhanced 없이** **Central Real-Life Traffic**과 HUD를 함께 쓰면 **스토리 모드를 로딩하다가 튕기고**, 하나씩 쓰면 괜찮음 | 아직은 가장 그럴듯한 추측이니, 도움이 됐는지 Discord에서 알려 주세요. Central에는 **ResourceExtensions**가 필요하고, 이것은 게임 원래의 `gameconfig.xml`을 써야 합니다. HUD 설치 프로그램은 이 파일의 한도 다섯 개를 올립니다(HUD를 지워도 그대로 남습니다). 게임 원래 파일로 되돌리세요:<br>1. 먼저 두 모드를 모두 설치하고, 게임 폴더에 **`ResourceExtensions.asi`**가 있는지 확인하세요.<br>2. 게임을 끄세요. **CodeWalker RPF Explorer**를 관리자 권한으로 열고 **Edit mode**를 켜세요.<br>3. **`update\update.rpf`**(`mods` 안의 것 말고) → `common` → `data`에서 **`gameconfig.xml`**을 바탕 화면에 꺼내세요.<br>4. **`mods\update\update.rpf`** → `common` → `data`에 그 파일을 끌어다 놓으세요.<br>HUD를 업데이트할 때마다 2~4단계를 다시 하세요.<br>⚠️ Lucia 모델이 있나요? 올린 한도가 필요할 수 있습니다. 되돌리려면 HUD를 다시 설치하세요. |
 | **Forests of San Andreas**나 **GTA V Remastered**를 넣었는데 **새 나무가 안 보여요** | 이 팩들은 게임이 팩을 불러오는 곳에 있어야 해요:<br>• **NaturalVision Enhanced를 쓴다면:** `onigiri\dlcpacks`에 넣고, 그 줄을 `onigiri\common\data\dlclist.xml`에 추가.<br>• **안 쓴다면:** `mods\update\x64\dlcpacks`에 넣고, 그 줄을 `mods\update\update.rpf`의 `dlclist.xml`에 추가.<br>위의 "선택 사항: Forests of San Andreas와 GTA V Remastered"를 보세요. |
 | **운전을 시작하고 몇 초 뒤에 게임이 꺼져요**(주로 미션 중). **VStancer**(`VStancer.asi`)를 쓰고 있어요 | VStancer 0.4.0은 Enhanced 1.0.1013용이에요. 1.0.1158에서는 운전하자마자 게임이 꺼질 수 있어요.<br>1. 게임 폴더에서 **`VStancer.asi`**를 다른 곳으로 옮기세요(`VStancer` 폴더는 그대로 둬도 돼요).<br>2. VStancer 업데이트에 내 게임 버전이 나오면 다시 넣으세요(ikt가 gta5-mods.com에 올리고, 가끔 Patreon에 먼저 올려요).<br>💡 HUD 때문이 아니에요. Enhanced에서 HUD는 바퀴나 서스펜션을 바꾸지 않아요. |
 | Script Hook V 메시지에 **"unknown game version"**(알 수 없는 게임 버전)이라고 떠요 | GTA V가 막 업데이트됐는데, Script Hook V가 아직 따라오지 못한 거예요.<br>1. 새 Script Hook V가 나올 때까지 기다리세요. 확인하는 방법은 이 가이드 맨 위의 게임 업데이트 경고에 있어요.<br>2. 2단계를 다시 하세요. |
@@ -792,6 +802,10 @@ Enhanced용 LSPDFR은 아직 초기 프리뷰 단계예요. HUD를 그것과 함
 | **캐릭터를 바꾸면 튕기고**, 게임 언어가 영어가 아니에요 | 플레이어들 말로는 게임이 다른 언어로 설정되어 있을 때만 이런 일이 생긴대요.<br>고쳐질 때까지: 게임 런처의 GTA V 설정에서 GTA V 언어를 **English**(영어)로 바꾸세요. |
 | HUD가 게임이 **폴더에 저장할 수 없다**고 알려 주고, **Windows 확인 창**이 **icacls**의 변경을 허용할지 물어봐요 | 게임이 **Program Files** 안에 있는데, Windows는 그곳의 파일을 관리자만 바꿀 수 있게 해요. 그래서 HUD가 설정을 저장하지 못해요(ReShade도 자기 설정을 저장하지 못해요).<br>1. **예(Yes)** 버튼을 클릭하세요. 내 Windows 사용자 계정이 게임 폴더를 바꿀 수 있게 해 줘요. 폴더의 **속성(Properties)** → **보안(Security)** 탭에서 직접 하는 것과 같아요.<br>2. 게임을 한 번 다시 시작하세요.<br>**아니요(No)를 눌렀나요?** 다음에 게임을 시작할 때 다시 물어봐요.<br>`ViExtras.ini`의 `[GameFolder] FixAccess = False` 설정으로 더 이상 묻지 않게 할 수 있어요. |
 | **현금을 $20,000보다 많이 들고 다니고** 싶을 때 | 1. 게임을 닫습니다.<br>2. **`scripts\GTA6Hud.ini`** 를 메모장으로 엽니다.<br>3. **`[TopRight]`** 아래의 **`WalletCap = 20000`** 을 원하는 금액으로 바꿉니다. 예: `WalletCap = 1000000`.<br>4. 파일을 저장하고 게임을 시작합니다.<br>한도를 넘는 현금은 BuckMe로 들어가고, ATM에서는 한도까지 인출할 수 있습니다.<br>💡 Leonida Customs에서는 이 설정이 필요 없습니다. 현금으로 모자란 금액은 BuckMe에서 빠져나갑니다. |
+| HUD를 설치한 직후 게임이 **ERR_SYS_INVALIDRESOURCE_5**("게임 데이터 손상")로 멈춤 | 다른 에디션용 패키지가 설치됐습니다. 그 파일들은 다른 게임의 형식입니다. `GTA5.exe` = **Legacy**, `GTA5_Enhanced.exe` = **Enhanced**.<br>1. HUD 제거 프로그램을 실행하세요("모드 지우는 방법" 참고).<br>2. 이름이 내 게임과 맞는 패키지를 설치하세요: `..._Legacy.oiv` 또는 `..._Enhanced.oiv`.<br>게임이 아직 켜진다면 HUD가 직접 알려 줍니다(피드와 `scripts\ViExtras.log`: "the Legacy package's packs are installed on GTA V Enhanced" 또는 그 반대). |
+| HUD가 **"the HUD's packs aren't loaded"**라고 하거나, HUD 글꼴만 보이고 그림은 하나도 안 보임 | 게임이 HUD의 팩을 불러오지 않았습니다. 메시지에 이유가 나옵니다:<br>• **설치 안 됨**: HUD를 다시 설치하세요(6단계).<br>• **다른 모드의 `dlclist.xml`**: HUD 다음에 설치한 모드가 팩 목록을 바꿨습니다. 다른 모드들 다음에 HUD를 다시 설치하세요.<br>• **OpenRPF.asi 없음**: **OpenRPF**를 설치하세요(4단계). **NaturalVision Enhanced**를 쓴다면 해당 항목을 보세요.<br>이 확인을 끄려면: `scripts\ViExtras.ini`에서 `[SetupCheck] Packs = False`. |
+| 일시정지 메뉴의 글자가 러시아어, 우크라이나어, 폴란드어, 터키어 등에서 **네모(□□□)**로 보임 | 3.0 베타 6까지는 HUD의 일시정지 화면에 영어와 서유럽 문자만 있었습니다. **3.0 베타 7 이상을 설치하세요.** 이제 키릴 문자와 폴란드어, 터키어, 체코어 등 중부 유럽 문자도 들어 있습니다.<br>그래도 네모가 보이거나 한국어, 중국어, 일본어로 플레이한다면 GTA 자체의 일시정지 화면을 쓰세요:<br>1. **`scripts\ViPacks.ini`**에서 **`PauseMovies = GTA`**로 바꾸세요.<br>2. 게임을 끄세요.<br>3. 게임 폴더의 빈 곳을 오른쪽 클릭 → **터미널에서 열기**를 누르고 `powershell -ExecutionPolicy Bypass -File ViSetup.ps1 -Apply`를 실행하세요.<br>(NaturalVision Enhanced를 쓴다면 그다음 `vihudskin_pause` 폴더를 `onigiri\dlcpacks`에 다시 복사하세요.) |
+| **제거 프로그램이 실패**하거나 HUD가 남음 | HUD와 같은 버전의 제거 프로그램을 쓰세요. 3.0용은 3.0 팩(`vihudskin_hud`, `vihudskin_pause`, `vihudskin_switch`)을 알지만, 이전 것은 모릅니다.<br>그래도 남아 있다면 직접 지우고("모드 지우는 방법" 참고), 그 팩 폴더들과 `dlclist.xml`의 해당 줄도 지우세요. |
 | **그 밖의 문제** | **[지원 Discord](https://discord.gg/geckomacabre)에서** 물어보세요.<br>또는 [이슈를 열고](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues) 게임 폴더에서 다음 파일을 첨부하세요:<br>• `ScriptHookVDotNet.log`<br>• `scripts\GTA6Hud.perf.log`<br>• `scripts\GTA6Hud.error.log` |
 
 ---

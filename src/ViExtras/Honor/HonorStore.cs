@@ -43,7 +43,7 @@ namespace ViExtras
             string lucia = "lucia_s", jason = "jdfinal";
             try
             {
-                ScriptSettings hud = ScriptSettings.Load(System.IO.Path.Combine(Paths.Scripts ?? ".", "GTA6Hud.ini"));
+                ScriptSettings hud = Config.Load(System.IO.Path.Combine(Paths.Scripts ?? ".", "GTA6Hud.ini"));
                 lucia = hud.GetValue("Lucia", "Model", lucia);
                 jason = hud.GetValue("Jason", "Model", jason);
             }

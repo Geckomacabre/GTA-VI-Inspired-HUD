@@ -569,7 +569,7 @@ namespace ViExtras
             float u1 = Math.Min(1f, (clipR - ex) / size);
             float v0 = (top - ey) / size, v1 = (top + headH - ey) / size;
             float dw = size * u1, dy = top, dh = headH;
-            Function.Call(Hash.DRAW_SPRITE_ARX_WITH_UV, "vipause", m.EmblemTex, (ex + dw * 0.5f) / W, (dy + dh * 0.5f) / H, dw / W, dh / H,
+            Function.Call(Hash.DRAW_SPRITE_ARX_WITH_UV, "vipause", m.EmblemTex, (ex + dw * 0.5f + Canvas.X0) / Canvas.RealW, (dy + dh * 0.5f) / H, dw / Canvas.RealW, dh / H,
                 0f, v0, u1, v1, 0f, 255, 255, 255, (int)(.2f * 255), false);
         }
 

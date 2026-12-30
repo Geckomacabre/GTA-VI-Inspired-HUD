@@ -41,11 +41,16 @@ namespace ViExtras
         private static Func<Vehicle, string> _make;
         private static Func<string, string> _brand;
         private static Action<string, float, float, float, float, Color> _tex;
+        private static Action<string, float, float, float, float, Color, float, float, float, float> _texUv;   // optional: the watermark's clip
         private static Action<float, float, float, string, float, float, Color> _gauge;
         private static Func<float, Color> _gaugeColour;
         private static Func<Vehicle, float> _fuel;
         private static MethodInfo _text;
         private static FieldInfo _cardTop, _fullFor, _lastHandle, _assetsReady, _fullSeconds, _idle;
+        private static FieldInfo _lowFrac;
+        private static PropertyInfo _settings;
+        private static int _alwaysAt;
+        private static bool _always, _iconTiming;
         private static int _topFrame = -1;
         private static float _topThisFrame;
         private static object[] _textTail;   // KitText's optional anchor and tracking, at their defaults
@@ -73,6 +78,7 @@ namespace ViExtras
                 _make = HudBridge.Bind<Func<Vehicle, string>>(hud, M("VehicleMake"));
                 _brand = HudBridge.Bind<Func<string, string>>(hud, M("BrandTexture"));
                 _tex = HudBridge.Bind<Action<string, float, float, float, float, Color>>(hud, M("PmTexAt"));
+                _texUv = HudBridge.Bind<Action<string, float, float, float, float, Color, float, float, float, float>>(hud, M("PmTexUvAt"));
                 _text = M("KitText");
                 _gauge = HudBridge.Bind<Action<float, float, float, string, float, float, Color>>(hud, M("DrawKitGauge"));
                 _gaugeColour = HudBridge.Bind<Func<float, Color>>(hud, M("KitGaugeColour"));
@@ -83,6 +89,11 @@ namespace ViExtras
                 _assetsReady = F("_assetsReady");
                 _fullSeconds = asm.GetType("GTA6Hud.Ref")?.GetField("VehCardFullSeconds", Static);
                 _idle = asm.GetType("GTA6Hud.RefColor")?.GetField("VehGaugeIdle", Static);
+                // for the icons' timing (vi hud\compassrow_patch): GTA6Hud's "low" mark and its own settings
+                _lowFrac = asm.GetType("GTA6Hud.Ref")?.GetField("VehGaugeLowFrac", Static);
+                _settings = t.GetProperty("Settings", Own);
+                // only with that patch in GTA6Hud: without it its own card keeps the icons up, and so does this one
+                _iconTiming = t.GetMethod("ViIconsShown", Static) != null;
                 if (_text != null)
                 {
                     ParameterInfo[] p = _text.GetParameters();
@@ -155,7 +166,9 @@ namespace ViExtras
 
                 if (_fullLeft > 0f) _fullLeft -= Game.LastFrameTime;
                 bool full = _fullLeft > 0f;
-                bool gauges = !veh.Model.IsBicycle;
+                // GTA VI's icons come and go with the card: the full view, GTA6Hud's peek, a low engine or tank (or
+                // always, with GTA6Hud.ini [VehicleCard] IconsAlways), as GTA6Hud's own card now does (compassrow_patch)
+                bool gauges = !veh.Model.IsBicycle && (full || !_iconTiming || IconsShown(veh));
                 if ((!full && !gauges) || !_kitReady()) return false;
 
                 float w = _stackWidth();
@@ -182,9 +195,15 @@ namespace ViExtras
                 {
                     Tex("hud_vehinfo_bg", left, top, w, 110f, Color.White);
                     string brand = _brand(make);
-                    if (brand != null) Tex(brand, cx - 60f, top + 36.6f - 60f, 120f, 120f, Color.FromArgb(70, 255, 255, 255));
-                    Text(text, 28f, left, top + 4f, w, Color.White);
-                    if (text2.Length > 0) Text(text2, 27f, left, top + 33f, w, Color.FromArgb(186, 255, 255, 255));
+                    // As GTA6Hud step 41 (GTA VI's card): the make's logo 200 x 200 at 10 %, cut to the card's top 72;
+                    // the make is the dim line and the model the white one.
+                    if (brand != null)
+                    {
+                        if (_texUv != null) _texUv(brand, cx - 100f, top, 200f, 72f, Color.FromArgb(26, 255, 255, 255), 0f, 0.317f, 1f, 0.677f);
+                        else Tex(brand, cx - 60f, top + 36.6f - 60f, 120f, 120f, Color.FromArgb(26, 255, 255, 255));
+                    }
+                    Text(text, 28f, left, top + 4f, w, text2.Length > 0 ? Color.FromArgb(186, 255, 255, 255) : Color.White);
+                    if (text2.Length > 0) Text(text2, 27f, left, top + 33f, w, Color.White);
                 }
                 if (!gauges) return false;
 
@@ -210,7 +229,40 @@ namespace ViExtras
             }
         }
 
-        /// <summary>GTA6Hud PmTexAt: a picture from its vipause dictionary, canvas px.</summary>
+        private static int _keepUntil, _lastVeh;
+        private static float _lastEngine;
+
+        /// <summary>Keeps the vehicle icons up for at least ms more (game time).</summary>
+        public static void KeepUp(int ms)
+        {
+            int t = Game.GameTime + ms;
+            if (t > _keepUntil || _keepUntil - Game.GameTime > 60000) _keepUntil = t;
+        }
+
+        // The vehicle icons without the card: GTA6Hud's peek (INPUT_MULTIPLAYER_INFO, Z / d-pad down, read disabled as
+        // GTA6Hud reads it), or a low engine or tank (its VehGaugeLowFrac), or while a meter is in use (KeepUp); or
+        // always, by [VehicleCard] IconsAlways.
+        private static bool IconsShown(Vehicle veh)
+        {
+            int now = Game.GameTime;
+            float engineNow = veh.EngineHealth;
+            if (_lastVeh == veh.Handle && engineNow < _lastEngine - 5f) KeepUp(4000);
+            _lastVeh = veh.Handle;
+            _lastEngine = engineNow;
+            if (now < _keepUntil && _keepUntil - now <= 60000) return true;
+            if (now >= _alwaysAt || now < _alwaysAt - 5000)
+            {
+                _alwaysAt = now + 2000;
+                try { _always = _settings?.GetValue(_hud) is ScriptSettings s && s.GetValue("VehicleCard", "IconsAlways", false); }
+                catch { _always = false; }
+            }
+            if (_always) return true;
+            if (GTA.Native.Function.Call<bool>(GTA.Native.Hash.IS_DISABLED_CONTROL_PRESSED, 0, 20)) return true;
+            float low = 0.2f;
+            try { if (_lowFrac != null) low = (float)_lowFrac.GetValue(null); } catch { }
+            return veh.EngineHealth / 1000f <= low || _fuel(veh) <= low;
+        }
+
         /// <summary>
         /// GTA6Hud's _vehCardTop as its DrawVehicleCard left it this frame: 0 or
         /// more when it got to its card, -1 when it did not. Read once a frame and

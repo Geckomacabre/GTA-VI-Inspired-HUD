@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>ViExtras</AssemblyName>
     <RootNamespace>ViExtras</RootNamespace>
-    <Version>2.8.2</Version>
+    <Version>3.0.0-beta14</Version>
     <!-- the build time rides along in the log's first line (Paths.Banner), so two builds of one version can be told apart -->
     <InformationalVersion>$(Version)+$([System.DateTime]::UtcNow.ToString("yyyyMMddHHmm"))</InformationalVersion>
     <Nullable>disable</Nullable>
@@ -30,5 +30,6 @@
   <ItemGroup>
     <!-- the player's cash and BuckMe, through GTA6Hud's wallet (the fuel nozzle pays with it) -->
     <Compile Include="..\ViCustoms\Cash.cs" Link="Core\Cash.cs" />
+    <Compile Include="..\Shared\ViUserSettings.cs" Link="Core\ViUserSettings.cs" />
   </ItemGroup>
 </Project>

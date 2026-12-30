@@ -23,31 +23,44 @@ namespace ViExtras
     /// being used (_consumeIndex), the trunk, its settings or its own radio wheel
     /// is open, or the player is dead. Once a press, if it is still shut after
     /// 600 ms: those, and what else had the keys, go to the log.
+    ///
+    /// While the wheel is open the 3D minimap is held hidden (HudBridge.HoldMinimapHidden), as the radio wheel does:
+    /// GTA6Hud only tells the minimap about its own menus, so it stayed up beside the wheel.
+    /// [WeaponWheel] HideMinimap = False keeps it up.
     /// </summary>
     public sealed class WheelWatch : Script
     {
         private const BindingFlags Own = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const int SelectWeapon = 37;
 
-        private readonly bool _overPickups;
+        private readonly bool _overPickups, _hideMap;
         private bool _looked;
         private FieldInfo _open, _consume, _trunk, _settings, _radio, _vehicleControl, _pickupPrompt;
         private PropertyInfo _radioOpen;
         private long _heldSince;
         private bool _logged;
         private bool _promptHeld, _promptWas;
+        private bool _mapHeld;
 
         public WheelWatch()
         {
             Paths.Init(this);
             _overPickups = Config.Get("WeaponWheel", "OverPickups", true);
+            _hideMap = Config.Get("WeaponWheel", "HideMinimap", true);
             Tick += OnTick;
-            Aborted += (s, e) => HoldPrompt(false);
+            Aborted += (s, e) => { HoldPrompt(false); HoldMap(false); };
+        }
+
+        private void HoldMap(bool hold)
+        {
+            if (hold == _mapHeld) return;
+            _mapHeld = hold;
+            HudBridge.HoldMinimapHidden(hold);
         }
 
         private void OnTick(object sender, EventArgs e)
         {
-            if (!GameReady.Now || Game.IsPaused) { _heldSince = 0; HoldPrompt(false); return; }
+            if (!GameReady.Now || Game.IsPaused) { _heldSince = 0; HoldPrompt(false); HoldMap(false); return; }
             object hud = HudBridge.Gta6Hud();
             if (hud == null || !Look(hud)) return;
             try
@@ -58,6 +71,7 @@ namespace ViExtras
                 bool held = Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, control)
                     || (inVehicle && !Glyphs.UsingPad && Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, SelectWeapon));
                 bool open = (bool)_open.GetValue(hud);
+                HoldMap(_hideMap && open);
                 // the prompt only stands in the wheel's way on foot
                 HoldPrompt(_overPickups && !inVehicle && (held || open));
                 if (!held) { _heldSince = 0; _logged = false; return; }
@@ -79,6 +93,7 @@ namespace ViExtras
             {
                 Log.Write("WheelWatch", ex.Message);
                 HoldPrompt(false);
+                HoldMap(false);
                 _open = null;
             }
         }

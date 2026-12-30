@@ -81,7 +81,6 @@ namespace ViExtras
 
         private static bool IsRgb(string v) => CustomsCar.ParseRgb(v) != null;
 
-        /// <summary>The price before the free classes; null = not something the shop sells.</summary>
         public static int? BasePrice(string slot, string value)
         {
             if (slot == "nitrous")
@@ -216,7 +215,6 @@ namespace ViExtras
 
         private static bool HasAccessory(string name) => Array.IndexOf(CustomsData.WheelAccessories, name) >= 0;
 
-        /// <summary>buildSlot: the slot as the menu shows it, or null when the vehicle has nothing for it.</summary>
         private CustomsSlot BuildSlot(string slot)
         {
             var def = new CustomsSlot { Id = slot, Label = SlotLabel(slot) };
@@ -540,6 +538,7 @@ namespace ViExtras
                 else if (kv.Key == "kit") Builds.Set(Plate, kv.Value == "none" ? null : kv.Value);
                 else Apply(kv.Key, Owned);
             }
+            CustomsKeeper.Look.Set(Plate, CustomsKeeper.Pack(Owned));   // the whole build, by plate, for CustomsKeeper
             BuildKits();   // buying a part can lower what a kit containing it costs
         }
 

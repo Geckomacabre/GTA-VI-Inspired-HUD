@@ -187,7 +187,7 @@ namespace ViExtras
             GTA.Native.Function.Call(GTA.Native.Hash.SET_TEXT_SCALE, 0f, GameScale(sizePx, font));
             GTA.Native.Function.Call((GTA.Native.Hash)BeginWidth, "CELL_EMAIL_BCON");
             AddPieces(text);
-            return GTA.Native.Function.Call<float>((GTA.Native.Hash)EndWidth, true) * Canvas.W;
+            return GTA.Native.Function.Call<float>((GTA.Native.Hash)EndWidth, true) * Canvas.RealW;
         }
 
         private static void GameDraw(string text, float sizePx, float x, float y, Color color, TextAlign align, bool outline, float maxWidth, int font = GameFont)
@@ -199,10 +199,10 @@ namespace ViExtras
             GTA.Native.Function.Call(GTA.Native.Hash.SET_TEXT_COLOUR, (int)color.R, (int)color.G, (int)color.B, (int)color.A);
             if (outline) GTA.Native.Function.Call(GTA.Native.Hash.SET_TEXT_OUTLINE);
             GTA.Native.Function.Call(GTA.Native.Hash.SET_TEXT_JUSTIFICATION, align == TextAlign.Center ? 0 : align == TextAlign.Right ? 2 : 1);
-            if (align == TextAlign.Right) GTA.Native.Function.Call(GTA.Native.Hash.SET_TEXT_WRAP, 0f, x / Canvas.W);
+            if (align == TextAlign.Right) GTA.Native.Function.Call(GTA.Native.Hash.SET_TEXT_WRAP, 0f, (x + Canvas.X0) / Canvas.RealW);
             GTA.Native.Function.Call(GTA.Native.Hash.BEGIN_TEXT_COMMAND_DISPLAY_TEXT, "CELL_EMAIL_BCON");
             AddPieces(text);
-            GTA.Native.Function.Call(GTA.Native.Hash.END_TEXT_COMMAND_DISPLAY_TEXT, x / Canvas.W, y / 1080f, 0);
+            GTA.Native.Function.Call(GTA.Native.Hash.END_TEXT_COMMAND_DISPLAY_TEXT, (x + Canvas.X0) / Canvas.RealW, y / 1080f, 0);
         }
 
         /// <summary>

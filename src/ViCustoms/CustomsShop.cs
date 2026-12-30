@@ -26,12 +26,16 @@ namespace ViExtras
     ///
     /// GTA6Hud keeps opening the garage doors and keeping GTA's own shop shut
     /// (its [Customs] settings stay on); only its menu is kept from opening.
+    /// During a mission neither shop opens and GTA's own is left running, as a
+    /// mission may need it.
     /// </summary>
     public sealed class LeonidaCustoms : Script
     {
         private readonly bool _enabled, _chameleon;
         private readonly float _radius;
         private CustomsMenu _menu;
+        /// <summary>True while the shop is open (CustomsKeeper leaves the car alone then).</summary>
+        internal static bool MenuUp;
         private bool _swallowBack;   // the menu just closed: Back / Esc / B stay off until let go
         private bool _armed = true;   // the car has left the garage since the menu last opened
         private FieldInfo _leftSince;
@@ -54,11 +58,13 @@ namespace ViExtras
         private void OnTick(object sender, EventArgs e)
         {
             if (!_enabled) return;
+            MenuUp = _menu != null;
             if (_menu == null && !GameReady.Now) return;
             try
             {
                 if (_menu != null)
                 {
+                    HudBridge.HoldPause(400);   // Esc / Backspace here closes the shop, not the game (GTA6Hud's VI pause menu)
                     if (!_menu.Tick())
                     {
                         _menu = null;
@@ -68,6 +74,12 @@ namespace ViExtras
                 }
                 if (_swallowBack) SwallowBack();
                 KeepGta6HudShopShut();
+
+                if (Game.IsMissionActive)
+                {
+                    _armed = false;
+                    return;
+                }
                 Approach();
             }
             catch (Exception ex)
@@ -86,6 +98,7 @@ namespace ViExtras
             bool held = Game.IsKeyPressed(Keys.Back) || Game.IsKeyPressed(Keys.Escape)
                 || Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 2, 202);
             if (!held) { _swallowBack = false; return; }
+            HudBridge.HoldPause(400);
             foreach (int control in new[] { 199, 200, 202, 177, 80 })
             {
                 Function.Call(Hash.DISABLE_CONTROL_ACTION, 0, control, true);
@@ -370,7 +383,6 @@ namespace ViExtras
             Keys.Back, Keys.Escape, Keys.Tab, Keys.Q, Keys.E, Keys.R,
         };
 
-        // The menu input still held from driving in (a key, or a pad control by number), or null.
         private static string HeldMenuInput()
         {
             foreach (Keys k in MenuKeys) if (Game.IsKeyPressed(k)) return k.ToString();
@@ -884,7 +896,7 @@ namespace ViExtras
             }
         }
 
-        // FBICat's "Turn Left / Turn Right" hint has no switch of its own: its next route scan is put off while the
+        // GTA6Hud's "Turn Left / Turn Right" hint has no switch of its own: its next route scan is put off while the
         // menu is up and the hint taken down at once; on close it scans again straight away.
         private FieldInfo _turnScan;
         private object _turnHud;

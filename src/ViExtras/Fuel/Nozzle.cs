@@ -8,22 +8,7 @@ using GTA.Native;
 
 namespace ViExtras
 {
-    /// <summary>
-    /// The pump's nozzle, as the FiveM version fills up (Discord, ZennoxVI, 2026-11-01: "any1 got the VI fuel system?").
-    /// GTA6Hud already burns fuel and sells it from its SERVICES menu at the pump, all at once, without leaving the car.
-    /// This is the on-foot way, on the same tank:
-    ///
-    ///  * at a pump on foot, E takes its nozzle: it's in his left hand, on a hose back to the pump;
-    ///  * at a car's fuel cap, E puts it in. The tank fills at [Nozzle] SecondsPerTank for a whole tank, and costs what
-    ///    GTA6Hud's menu charges (its [FuelStation] FullTankCost for a whole tank), paid as it goes in;
-    ///  * E at the cap takes it back out (it stops by itself when the tank is full, or the money runs out), and E at the
-    ///    pump hangs it up;
-    ///  * the hose is HoseLength long: walk or drive further than that and it comes off, and the nozzle drops.
-    ///
-    /// Its prompts are GTA6Hud's own world markers (as its SERVICES and FILL CAN), and the tank is GTA6Hud's (its Fuel,
-    /// which the vehicle card's gauge reads). Without GTA6Hud, or with its fuel stations off ([FuelStation] Enabled),
-    /// this stays off. [Switches] FuelNozzle in ViExtras.ini turns it off. GTA6Hud.dll itself is not changed.
-    /// </summary>
+
     public sealed class Nozzle : Script
     {
         private const string NozzleModel = "prop_cs_fuel_nozle";
@@ -193,7 +178,7 @@ namespace ViExtras
         private bool Down(bool ours)
         {
             if (ours && _contextDown != null) return _contextDown();
-            return Game.IsKeyPressed(Keys.E) || Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, 51);
+            return KeyBinds.Down("Interact") || (Glyphs.UsingPad && Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, 51));
         }
 
         // AtPump's prompt is up (or about to be): the pump found last frame is within reach, and GTA6Hud's FILL CAN
@@ -532,7 +517,9 @@ namespace ViExtras
             var p = GTA.UI.Screen.WorldToScreen(at, true);
             if (p.X <= 0f && p.Y <= 0f) return false;
             float x = p.X * 1.5f, y = p.Y * 1.5f;   // GTA6Hud's FromSprite
-            _drawMarker(x, y, label, "square", "E", false, false, enabled);
+            // the pad button ContextDown takes is FrontendAccept (Cross / A), so that is the one shown (GitHub #13: it
+            // showed Square, which is jump on foot)
+            _drawMarker(x, y, label, "cross", "E", false, false, enabled);
             if (rim >= 0f) _drawRim?.Invoke(x, y, 48.07f, Num.Clamp01(rim));
             return true;
         }
@@ -540,7 +527,7 @@ namespace ViExtras
         private void Say(string text)
         {
             if (_notify != null) _notify(text);
-            else GTA.UI.Notification.Show(text);
+            else Feed.Post(text);   // quietfeed, side notes, the sender (Hud\Data\senders.txt)
         }
     }
 }

@@ -61,6 +61,12 @@ namespace ViExtras.NpcMemory
             if (MemCfg.TauntAsYouLeave) Leaving[ped.Handle] = new KeyValuePair<Ped, int>(ped, UM.Now);
         }
 
+        /// <summary>Called by a successful Defuse (DefuseWhenAngry): they've calmed down, no last word as you go.</summary>
+        public static void ForgetLeave(Ped ped)
+        {
+            if (ped != null) Leaving.Remove(ped.Handle);
+        }
+
         /// <summary>Called by Antagonize at stages 2 and 3: someone nearby may step in.</summary>
         public static void Bystander(Ped target, int stage)
         {
@@ -116,7 +122,8 @@ namespace ViExtras.NpcMemory
             // GTA6Hud's police memory here. They've told you; that's it.
             if (UM.IsCop(ped)) return;
             UM.Temperament(ped, out Temper temper, out PedClass cls);
-            if (temper == Temper.Brave || cls == PedClass.Gang)
+            // N24: an on-duty LSPDFR officer isn't squared up to (the people who follow close get scared instead)
+            if ((temper == Temper.Brave || cls == PedClass.Gang) && !(MemCfg.NoFightsOnDuty && Lspdfr.OnDuty))
             {
                 Person r = Mem.Of(ped);
                 r.HostileUntil = UM.Now + 60000;

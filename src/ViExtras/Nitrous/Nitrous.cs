@@ -204,7 +204,7 @@ namespace ViExtras
         private void Drive(Ped ped, long now)
         {
             float dt = Math.Max(Game.LastFrameTime, 0.001f);
-            bool blocked = HudBridge.UiInTheWay || CrashCam.IsPlaying || Binoculars.IsActive;
+            bool blocked = HudBridge.UiInTheWay || ScreenCover.Covered || CrashCam.IsPlaying || Binoculars.IsActive;
             if (blocked || !_veh.IsEngineRunning)
             {
                 SetBoosting(false);
@@ -231,6 +231,9 @@ namespace ViExtras
                 if (_fuel <= 0f) SetBoosting(false);
             }
 
+            // The vehicle icons stay up while the nitro matters (B3): boosting, and a tank low or refilling.
+            if (_boosting) Gta6HudCard.KeepUp(2000);
+            else if (_fuel < _tier.Capacity * 0.25f || _fuel < _tier.Capacity - 0.01f) Gta6HudCard.KeepUp(500);
             // The ring follows the tank over 140 ms (style.css #pip-nitrous .pip-fill).
             _shown += (_fuel - _shown) * Math.Min(1f, dt / 0.14f);
             // On the card drawn from here (Run), the card going up and down with GTA6Hud's own.
@@ -355,8 +358,6 @@ namespace ViExtras
             return _driftRefill * dt;
         }
 
-        // GetNearbyVehicles hands back cars that exist; GET_PED_IN_VEHICLE_SEAT names
-        // only a ped that does (GetPedOnSeat is null for an empty seat).
         private bool IsTraffic(Vehicle other)
         {
             if (other == null || other.Handle == _veh.Handle) return false;
@@ -411,7 +412,7 @@ namespace ViExtras
             Color tone = !_veh.IsEngineRunning ? Idle : _fuel <= 0f ? Unknown : Nitro;
             // GTA6Hud DrawKitGauge: its disc at 32, the fill ring at 28, then the mark.
             if (viaCard) Gta6HudCard.Tex("hud_gauge_bg", x - 16f, cy - 16f, 32f, 32f, Color.White);
-            else Function.Call(Hash.DRAW_SPRITE, "vipause", "hud_gauge_bg", x / Canvas.W, cy / Canvas.H, 32f / Canvas.W, 32f / Canvas.H, 0f, 255, 255, 255, 255, false);
+            else Function.Call(Hash.DRAW_SPRITE, "vipause", "hud_gauge_bg", (x + Canvas.X0) / Canvas.RealW, cy / Canvas.H, 32f / Canvas.RealW, 32f / Canvas.H, 0f, 255, 255, 255, 255, false);
             float level = Num.Clamp01(_shown / _tier.Capacity);
             if (level > 0.001f)
             {
@@ -427,12 +428,15 @@ namespace ViExtras
         // The "Hold [key] to activate nitrous" tip (vice_hud #nitro-hint)
         // =============================================================================
 
-        private const float HintTop = 10.5f * 10.8f;     // top: 10.5cqh
+        // vice_hud put it at 10.5cqh (113 px), where GTA6Hud's status bars are (rows to 138 px at 1080p): 3.0 puts it
+        // under them, at the left column's next slot, and it waits while a help box is up (GTA VI shows one tip at a time)
+        private const float HintTop = 150f;
         private const float HintKeyH = 1.52f * 19.2f;    // #nitro-hint .glyph --g-h: 1.52 --w
 
         private void DrawHint(long now)
         {
-            bool inTheWay = HudBridge.UiInTheWay || CrashCam.IsPlaying || Binoculars.IsActive;
+            bool inTheWay = HudBridge.UiInTheWay || ScreenCover.Covered || CrashCam.IsPlaying || Binoculars.IsActive
+                || Function.Call<bool>(Hash.IS_HELP_MESSAGE_BEING_DISPLAYED);
             // Nobody can read a tip behind a menu or a cutaway, and its clock would
             // run out before they could: it waits, then gets its whole time.
             if (_hintPending && !inTheWay)
@@ -452,6 +456,7 @@ namespace ViExtras
 
             // left: var(--map-left): the minimap's left edge, GTA6Hud's map here.
             HudBridge.VehicleGaugeRow(out _, out _, out float mapLeft);
+            // GTA6Hud's map, in the HUD frame's coordinates like ours (3.0: GTA6Hud lays out in the same frame)
             float x = mapLeft > 0f ? mapLeft : 0.0175f * Canvas.W;
             float y = HintTop;
             Art.Draw(head, x, y, Color.White);

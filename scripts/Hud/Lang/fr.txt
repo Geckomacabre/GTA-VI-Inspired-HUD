@@ -443,3 +443,254 @@ You can't save while wanted. = Impossible de sauvegarder si la police vous reche
 # ---- wanted box (ViExtras) ----
 The cops are searching for you = Les flics vous recherchent
 and they have your description = et ils ont votre signalement
+
+# ---- part 3: what 3.0 added ----
+
+# ---- 3.0: stash bag and pick-ups (ViExtras) ----
+STASH BAG = SAC DE BUTIN
+Stash bag = Sac de butin
+LOOT = BUTIN
+GOODS = MARCHANDISE
+GUN = ARME
+SPARE MASK = MASQUE DE RECHANGE
+CHANGE OF CLOTHES = TENUE DE RECHANGE
+DROP BAG = LÂCHER LE SAC
+EMPTY = VIDE
+PACKED = RANGÉ
+PACK THESE = RANGER CETTE TENUE
+STORE BAG = RANGER LE SAC
+TAKE BAG = PRENDRE LE SAC
+TAKE BAG  ${0} = PRENDRE LE SAC  ${0}
+PICK UP BAG = RAMASSER LE SAC
+PICK UP {0} = RAMASSER {0}
+HAT = CHAPEAU
+GLASSES = LUNETTES
+DUFFEL BAG = SAC DE SPORT
+BACKPACK = SAC À DOS
+CASE = MALLETTE
+BEER = BIÈRE
+BURGER = BURGER
+CHIPS = CHIPS
+CHOCOLATE = CHOCOLAT
+COFFEE = CAFÉ
+COLA = COLA
+ENERGY DRINK = BOISSON ÉNERGISANTE
+HOT DOG = HOT-DOG
+SANDWICH = SANDWICH
+SODA = SODA
+WATER = EAU
++ {0} = + {0}
+You already have a bag on = Vous portez déjà un sac
+Stash bags are off ([Inventory] StashBag) = Les sacs de butin sont désactivés ([Inventory] StashBag)
+Stash bag: B to open it = Sac de butin : B pour l'ouvrir
+No hat fits this character = Aucun chapeau ne va à ce personnage
+No glasses fit this character = Aucunes lunettes ne vont à ce personnage
+Hat on: on the wheel's ITEMS page from now on = Chapeau mis : désormais sur la page ITEMS de la roue
+Glasses on: on the wheel's ITEMS page from now on = Lunettes mises : désormais sur la page ITEMS de la roue
+Can't drop the bag now = Impossible de lâcher le sac maintenant
+This car has no plate: its trunk can't keep the bag = Ce véhicule n'a pas de plaque : son coffre ne peut pas garder le sac
+Bag stored in the trunk = Sac rangé dans le coffre
+Bag taken from the trunk = Sac repris dans le coffre
+{0} in the bag = {0} dans le sac
+A change of clothes in the bag = Une tenue de rechange dans le sac
+Not in a vehicle = Pas dans un véhicule
+
+# ---- 3.0: store fridges and vending machines (ViExtras) ----
+BROWSE = PARCOURIR
+BUY GUMBALL (${0}) = ACHETER UN CHEWING-GUM (${0})
+Health buffed = Santé renforcée
+Stamina buffed = Endurance renforcée
+Focus buffed = Concentration renforcée
+ESPRESSO = EXPRESSO
+HERBAL TEA = TISANE
+REGULAR LATTE = CAFÉ LATTE
+ECOLA SODA = SODA ECOLA
+MR ENIGMA SODA = SODA MR ENIGMA
+SPRUNK SODA = SODA SPRUNK
+RAINE WATER = EAU RAINE
+FLAMING O'S CHILI CHIPS = CHIPS AU PIMENT FLAMING O'S
+METEORITE BAR = BARRE METEORITE
+QUADS CHIPS = CHIPS QUADS
+BOCADILLOS CHIPS = CHIPS BOCADILLOS
+CANDYBOX MILK CHOCOLATE = CHOCOLAT AU LAIT CANDYBOX
+CIGARETTES = CIGARETTES
+JUNK ENERGY DRINK = BOISSON ÉNERGISANTE JUNK
+PISSWASSER BEER = BIÈRE PISSWASSER
+LOGGER BEER = BIÈRE LOGGER
+
+# ---- 3.0: heat, skills, gyms, compass (ViExtras) ----
+Appearance heat cleared = Signalement physique effacé
+Outfit heat cleared = Signalement de la tenue effacé
+Vehicle heat cleared = Signalement du véhicule effacé
+Lung capacity = Capacité pulmonaire
+Gym: {0} = Salle de sport : {0}
+COMPASS = BOUSSOLE
+
+# ---- 3.0: radio menu and vehicle controls (ViExtras) ----
+VEHICLE = VÉHICULE
+RADIO = RADIO
+ON DEMAND = À LA DEMANDE
+TURN ON = ALLUMER
+TURN OFF = ÉTEINDRE
+NEXT SONG = CHANSON SUIVANTE
+HEADLIGHTS = PHARES
+TURN ON - LOW = ALLUMER - CODES
+LOW BEAM = CODES
+TURN ON - HIGH = ALLUMER - PLEINS PHARES
+HIGH BEAM = PLEINS PHARES
+TURN ON - AUTO = ALLUMER - AUTO
+AUTOMATIC = AUTOMATIQUE
+HAZARDS = FEUX DE DÉTRESSE
+UNDERGLOW = NÉONS
+ENGINE = MOTEUR
+TRUNK = COFFRE
+HOOD = CAPOT
+DOORS = PORTIÈRES
+ALL DOORS = TOUTES LES PORTIÈRES
+WINDOWS = VITRES
+ALL WINDOWS = TOUTES LES VITRES
+OPEN = OUVERT
+CLOSED = FERMÉ
+ROLL UP = REMONTER
+ROLL DOWN = BAISSER
+SEAT = SIÈGE
+NEXT SEAT = SIÈGE SUIVANT
+CHOOSE SEAT = CHOISIR UN SIÈGE
+SEAT {0} = SIÈGE {0}
+SIT HERE = S'ASSEOIR ICI
+DRIVER = CONDUCTEUR
+PASSENGER = PASSAGER
+FRONT LEFT = AVANT GAUCHE
+FRONT RIGHT = AVANT DROITE
+REAR LEFT = ARRIÈRE GAUCHE
+REAR RIGHT = ARRIÈRE DROITE
+LEFT INDICATOR = CLIGNOTANT GAUCHE
+RIGHT INDICATOR = CLIGNOTANT DROIT
+INTERIOR LIGHT = PLAFONNIER
+TOGGLE = BASCULER
+CURRENT = ACTUEL
+FREE = 
+OCCUPIED = OCCUPÉ
+
+# ---- 3.0: character switch (ViSwitch) ----
+The game didn't switch to {0}. The HUD switches with {1}: if another mod uses {1}, change that mod's key. Otherwise the story isn't letting you switch to {0} yet. = Le jeu n'est pas passé à {0}. Le HUD change avec {1} : si un autre mod utilise {1}, changez la touche de ce mod. Sinon, l'histoire ne vous laisse pas encore passer à {0}.
+The game didn't switch to {0}. The story may not be letting you switch to {0} yet. = Le jeu n'est pas passé à {0}. L'histoire ne vous laisse peut-être pas encore passer à {0}.
+The game won't switch to {0}: {1}. = Le jeu refuse de passer à {0} : {1}.
+The game won't switch to {0} right now. It refuses during missions, and before the story unlocks a character. = Le jeu refuse de passer à {0} pour l'instant. Il refuse pendant les missions, et avant que l'histoire ne débloque un personnage.
+you're wanted by the police = vous êtes recherché par la police
+a mission is running = une mission est en cours
+a cutscene is playing = une cinématique est en cours
+you're being arrested = vous êtes en train d'être arrêté
+you're knocked down = vous êtes à terre
+the phone camera is open = l'appareil photo du téléphone est ouvert
+the game has switching turned off right now = le jeu a désactivé le changement pour l'instant
+
+# ---- 3.0: GTA6Hud's pause menu, map and skills (its text goes through the same files) ----
+QUIT GAME = QUITTER LE JEU
+QUIT GAME? = QUITTER LE JEU ?
+Quit to the desktop. Unsaved progress will be lost. = Quitter vers le bureau. La progression non sauvegardée sera perdue.
+CANCEL = ANNULER
+RESUME = REPRENDRE
+SCROLL = DÉFILER
+HELP = AIDE
+Your Social Club friends, and who's online. = Vos amis Social Club et qui est en ligne.
+CHALLENGES / COLLECTABLES = DÉFIS / OBJETS À COLLECTIONNER
+CRIMINAL PROFILE = PROFIL CRIMINEL
+GAME PROGRESS {0}% = PROGRESSION DU JEU {0} %
+ON SCREEN = À L'ÉCRAN
+Shows the minimap at the bottom left. = Affiche la mini-carte en bas à gauche.
+Shows your health, stamina and special ability bars at the top left. = Affiche vos barres de santé, d'endurance et de capacité spéciale en haut à gauche.
+Shows the markers on things you can use in the world. = Affiche les marqueurs sur ce que vous pouvez utiliser dans le monde.
+Shows notifications and texts on screen. = Affiche les notifications et les messages à l'écran.
+Shows the vehicle's name card and its engine and fuel icons. = Affiche la fiche du véhicule et ses icônes de moteur et de carburant.
+Plays chase music while the police are after you. = Joue une musique de poursuite quand la police est à vos trousses.
+Slows down and follows the last enemy you take out. = Ralentit et suit le dernier ennemi que vous éliminez.
+Shows a cinematic camera when you crash hard. = Affiche une caméra cinématique lors d'un gros accident.
+Changes the minimap's colours with the time of day. = Change les couleurs de la mini-carte selon l'heure de la journée.
+Shows the minimap only while you're in a vehicle or wanted. = N'affiche la mini-carte que dans un véhicule ou quand vous êtes recherché.
+Shows the police search area on the minimap while you're wanted. = Affiche la zone de recherche de la police sur la mini-carte quand vous êtes recherché.
+Shows your long guns on your character's back. = Affiche vos armes longues dans le dos du personnage.
+Plays an animation when you draw a weapon. = Joue une animation quand vous dégainez une arme.
+Shows the compass strip at the top of the screen, with your heading, nearby places and your destination. = Affiche la boussole en haut de l'écran, avec votre cap, les lieux proches et votre destination.
+Graphics, display, audio and controls: GTA's own settings. = Graphismes, affichage, audio et commandes : les réglages de GTA.
+DESTINATION = DESTINATION
+SET DESTINATION = DÉFINIR LA DESTINATION
+REMOVE DESTINATION = SUPPRIMER LA DESTINATION
+RECENTER = RECENTRER
+INDEX = INDEX
+Fence: {0} = Receleur : {0}
+STAMINA = ENDURANCE
+STRENGTH = FORCE
+HEALTH = SANTÉ
+LUNG CAPACITY = CAPACITÉ PULMONAIRE
+SHOOTING = TIR
+STEALTH = DISCRÉTION
+DRIVING = CONDUITE
+FLYING = PILOTAGE
+WHEELIE = WHEELING
+Already registered to you. = Déjà enregistré à votre nom.
+YOURS = À VOUS
+A slim jim opens it quietly: ${0} from a store clerk. = Un slim jim l'ouvre discrètement : ${0} auprès d'un vendeur de supérette.
+Electronic lock: a slim jim won't open it. Buy a key cloner from a store clerk (${0}). = Serrure électronique : un slim jim ne l'ouvrira pas. Achetez un cloneur de clés auprès d'un vendeur de supérette (${0}).
+Electronic lock: a slim jim won't open it. Buy a key cloner from a store clerk (${0}), or sell {1} more cars to a fence. = Serrure électronique : un slim jim ne l'ouvrira pas. Achetez un cloneur de clés auprès d'un vendeur de supérette (${0}), ou vendez encore {1} véhicules à un receleur.
+Electronic lock: a slim jim won't open it. Buy a key cloner from a store clerk (${0}), or sell {1} more car to a fence. = Serrure électronique : un slim jim ne l'ouvrira pas. Achetez un cloneur de clés auprès d'un vendeur de supérette (${0}), ou vendez encore {1} véhicule à un receleur.
+
+# ---- 3.0: GTA6Hud's tips and notices (chain step 36) ----
+The staff here won't provide services right now. = Le personnel ne vous servira pas pour le moment.
+GTA VI HUD: the pause menu's art (the vihudfonts pack) isn't loaded, so GTA's own pause menu is used. See the install guide's troubleshooting. = GTA VI HUD : les visuels du menu pause (le pack vihudfonts) ne sont pas chargés, le menu pause de GTA est donc utilisé. Voir la section dépannage du guide d'installation.
+
+# ---- 3.0: inventory phase 2, the wheel's BAG tab and the trunk's tabs (chain step 39, ViExtras) ----
+OUTFITS = TENUES
+ACCESSORIES = ACCESSOIRES
+BAGS = SACS
+OUTFIT = TENUE
+STORED = RANGÉ
+MASK = MASQUE
+YOUR BAG = TON SAC
+NO BAGS = AUCUN SAC
+{0} sent to your trunk = {0} envoyé dans ton coffre
+Outfit stored in the trunk = Tenue rangée dans le coffre
+This car has no plate: its trunk can't keep anything = Cette voiture n'a pas de plaque : son coffre ne peut rien garder
+Can't save the trunk = Impossible d'enregistrer le coffre
+
+# ---- 3.0: weapon switch flash (ViExtras) ----
+SIDEARM = ARME DE POING
+LONGARM = ARME D'ÉPAULE
+MELEE = CORPS À CORPS
+THROWABLE = ARME DE JET
+EQUIPMENT = ÉQUIPEMENT
+
+# ---- 3.0: the weapon wheel's stats card (chain step 44) ----
+DAMAGE = DÉGÂTS
+ACCURACY = PRÉCISION
+HANDLING = MANIABILITÉ
+RANGE = PORTÉE
+IN THE CLIP = DANS LE CHARGEUR
+CARRIED = PORTÉES
+CLIP SIZE = TAILLE DU CHARGEUR
+MOST CARRIED = MAXIMUM
+
+# ---- 3.0: the pause menu's BRIEF page (chain step 45) ----
+All = Tout
+Dialogue = Dialogues
+Help Text = Aide
+Objective Text = Objectifs
+Help: = Aide :
+Objective: = Objectif :
+Nothing here yet. = Rien pour l'instant.
+What is said, the help you get and a mission's objectives are listed here. = Ce qui est dit, l'aide reçue et les objectifs des missions s'affichent ici.
+Local = Passant
+Cops = Flics
+You = Toi
+
+# ---- 3.0: the vehicle info card's page 2 (chain step 47) ----
+TYPE = TYPE
+SEATS = PLACES
+BODY CONDITION = ÉTAT DE LA CARROSSERIE
+
+# ---- 3.0: the pause menu's character page (chain step 48) ----
+YOU = VOUS
+PARTNER = PARTENAIRE
+SKILLS = COMPÉTENCES
+RECORD = BILAN
+No record yet. = Pas encore de bilan.

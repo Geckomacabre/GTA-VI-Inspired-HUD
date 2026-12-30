@@ -39,13 +39,58 @@ namespace ViExtras
         private static bool _faceSeen, _camera;
         private static int[] _protagonists;
 
-        /// <summary>A cop can see the player now: what they see (ViceWantedMemory.note).</summary>
+        /// <summary>A cop can see the player now: what they see (ViceWantedMemory.note). The plate at once; the
+        /// outfit and the face only once they've identified you (Identified).</summary>
         public static void Note(Ped ped)
         {
             _noted = true;
-            _outfit = OutfitSig(ped);
-            if (!FaceHidden(ped)) _faceSeen = true;
+            if (Identified)
+            {
+                _outfit = OutfitSig(ped);
+                if (!FaceHidden(ped)) _faceSeen = true;
+            }
             _plate = PlateOf(ped) ?? _plate;
+        }
+
+        /// <summary>A cop can see the player now (WantedStars' sight check): an uncovered face counts at once, so
+        /// the star doesn't start hollow until the tells' next look, and still counts with the tells box off.</summary>
+        public static void SawFace(Ped ped)
+        {
+            if (_faceSeen || FaceHidden(ped) || !Identified) return;
+            _noted = true;
+            _faceSeen = true;
+        }
+
+        // GTA6Hud step 58's identification: GTA6Hud._viIdentified (public static bool, latched until wanted 0) is true
+        // once a cop has looked for [Wanted] IdentifySeconds. The one answer for the white star and the face and outfit
+        // tells. Without the field (an older GTA6Hud) or without GTA6Hud: identified at once, as before.
+        private static System.Reflection.FieldInfo _idField;
+        private static bool _idLooked;
+
+        /// <summary>Whether the police have identified the player (GTA6Hud's _viIdentified; true without it).</summary>
+        public static bool Identified
+        {
+            get
+            {
+                if (!_idLooked)
+                {
+                    object hud = HudBridge.Gta6Hud();
+                    if (hud == null) return true;   // not loaded (yet): as before, looked for again next time
+                    _idLooked = true;
+                    try
+                    {
+                        System.Reflection.FieldInfo f = hud.GetType().GetField("_viIdentified",
+                            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                        if (f != null && f.FieldType == typeof(bool)) _idField = f;
+                        Log.Write("WantedMemory", _idField != null ? "identification: GTA6Hud's _viIdentified"
+                            : "identification: GTA6Hud has no _viIdentified; at first sight, as before");
+                    }
+                    catch (Exception ex) { Log.Write("WantedMemory", "identification: " + ex.Message); }
+                }
+                if (_idField == null) return true;
+                try { return (bool)_idField.GetValue(null); }
+                catch { return true; }
+            }
         }
 
         /// <summary>A camera saw the player while wanted; it holds until the stars are gone.</summary>
@@ -60,6 +105,10 @@ namespace ViExtras
         }
 
         public static bool Camera => _camera;
+
+        /// <summary>A cop has seen the face uncovered this pursuit: they know who it is (GTA VI's In Pursuit
+        /// rather than Suspect Unknown), whatever covers it now.</summary>
+        public static bool FaceSeen => _noted && _faceSeen;
         public static bool Outfit(Ped ped) => _noted && _outfit != null && _outfit == OutfitSig(ped);
         public static bool Face(Ped ped) => _noted && _faceSeen && !FaceHidden(ped);
 

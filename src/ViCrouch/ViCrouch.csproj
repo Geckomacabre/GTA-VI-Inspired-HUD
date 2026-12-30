@@ -21,7 +21,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\ViExtras\Core\Base.cs" Link="Core\Base.cs" />
+    <Compile Include="..\Shared\ViUserSettings.cs" Link="Core\ViUserSettings.cs" />
     <Compile Include="..\ViExtras\Core\HudBridge.cs" Link="Core\HudBridge.cs" />
+    <!-- Base.cs's Feed.Post puts its text through Tr (the HUD's translations) -->
+    <Compile Include="..\ViExtras\Core\Tr.cs" Link="Core\Tr.cs" />
+    <Compile Include="..\ViExtras\Core\Senders.cs" Link="Core\Senders.cs" />
+    <Compile Include="..\ViExtras\Core\SideNotes.cs" Link="Core\SideNotes.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="ScriptHookVDotNet3">

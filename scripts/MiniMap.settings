@@ -15,11 +15,21 @@ SearchStartRadius=180
 SearchMinRadius=60
 SearchShrinkPerSec=4
 ShowWhenWanted=1
-; WantedTint: the minimap coloured while you are wanted (0 turns it off). ChaseFlash: 1 is GTA VI's colours (blue when the police are told, red and blue while they chase you, red while you shoot, none once you've shaken them off), 0 the old red tint.
+; WantedTint: the minimap coloured while you are wanted (0 turns it off). ChaseFlash: 1 is GTA VI's colours (blue while the police are told and on their way, red while they can see you or you shoot, pale grey once they've lost sight of you, and after you've lost them the heat area is washed pale pink, the map outside it darker), 0 the old red tint.
 WantedTint=1
 ChaseFlash=1
-; HiddenBlips: GTA blip numbers left off the minimap (shops, barbers, bars, gas stations). The pause map still shows them. Leave it empty to show them all.
-HiddenBlips=52,71,72,73,75,93,100,110,121,135,361
+; WantedRoads: while you're wanted by day, the roads and buildings stand out on the red or blue map. 0 is the flat map before beta 14.
+WantedRoads=1
+; Limit the initial blue tint to five seconds before following chase or search. 0 restores beta 12.
+LimitBlue=1
+; Restart route sampling when a waypoint moves more than five metres. 0 restores beta 12.
+RefreshWaypoint=1
+; Gta6Size: 1 is GTA VI's size, 302 x 168.5 at 1080p (the vehicle card over it the same width), 0 the old 312 x 172.5.
+Gta6Size=1
+; ShopsAtEdge: 0 keeps shops (stores, clothes, barbers, guns, bars, gas) inside the map only; 1 lines them up along its edge as before. One with a route to it stays on the edge either way.
+ShopsAtEdge=0
+; HiddenBlips: GTA blip numbers left off the minimap (the pause map still shows them). Shops, barbers, clothes shops, bars and gas stations show, as on GTA VI's minimap. Leave it empty to show them all.
+HiddenBlips=72,75,100,110,121,135
 ; StaminaRings: rings going out from your marker while you sprint, as in the FiveM version (0 turns them off).
 StaminaRings=1
 ; HeightCamera: the map is seen from your height, so the city falls away below you on a roof and shrinks under a parachute (aircraft keep their own zoom).
@@ -33,3 +43,22 @@ DuskDawn=1
 WantedFade=1
 ; PictureZoomOut: with a world map mod's pictures (GTA6Hud.ini [MapPictures]), how much further out the map is seen; Z / D-pad down doubles it for a moment.
 PictureZoomOut=2
+; Interiors: inside a building the minimap shows its floor plan (0 turns it off). InteriorZoom: how close that view is, in percent (50 to 500).
+Interiors=1
+InteriorZoom=200
+; CityMap: the minimap as a small 3D city (beta 15): real building shapes, hills, trees' green and water, in GTA VI's slate look. 0 is the flat map before beta 15. It needs the files in scripts\ViMap3D; without them the flat map shows.
+; All the City keys are read again every two seconds, so you can change them while you play.
+CityMap=1
+; CityCamera: 1 sees more of the road ahead of you (your marker sits lower on the map), 0 the camera before beta 15.
+CityCamera=1
+; CityColours: 0 slate, 1 and 2 two other tints. CityHeight: how tall the buildings stand, in percent (0 to 300).
+CityColours=0
+CityHeight=100
+; In percent, 0 to 100: shadows, lines along the roofs, haze toward the horizon, shading of the hills, and how strongly your route shows through buildings in front of it.
+CityShadows=30
+CityOutlines=100
+CityHaze=55
+CityHills=100
+CityRouteBehind=70
+; CityQuality: 1 to 4, how finely the map is drawn. Lower it if the minimap costs you frames.
+CityQuality=3

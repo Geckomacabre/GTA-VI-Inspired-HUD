@@ -13,9 +13,8 @@ Never modded GTA before? No problem. Follow the steps in order. Don't skip any. 
 
 > [!IMPORTANT]
 > ### 💬 Need help? Join our support Discord
-> This version is a **fork of FBICat's VI HUD** with extra features. So it has its own support:
+> Questions or problems? Ask us here:
 > **[discord.gg/geckomacabre](https://discord.gg/geckomacabre)**, or a [GitHub issue](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues).
-> FBICat's Discord is there for his original mod. Please bring questions about this version to ours. Thank you!
 
 > ⚠️ **Mods are for Story Mode only.** Never go into GTA Online with mods installed. You can get banned.
 > (Script Hook V, one of the tools below, closes the game if you try.)
@@ -219,7 +218,7 @@ Load **Story Mode**. The new HUD appears on its own.
 
 | To... | Do this |
 | --- | --- |
-| **Switch character** | Hold **Left Alt** (controller: hold **D-pad down**).<br>Pick with **Q / E** or **Left / Right** (controller: **LB / RB**).<br>Let go.<br>Jason and Lucia need their models (not included, see Step 5). |
+| **Switch character** | Hold **Left Alt** (controller: hold **D-pad Right**, then press **RB**).<br>Pick with **Q / E** or **Left / Right** (controller: **LB / RB**, D-pad Right still held).<br>Let go.<br>Jason and Lucia need their models (not included, see Step 5). |
 | **See the minimap** | Get in a car.<br>It only shows in vehicles, or when you're wanted. |
 | **Open the HUD settings** | Hold **V**. |
 | **Play your own music** | Put `.mp3` files in **`scripts\Hud\Radio\CustomMusic`** in your game folder.<br>In a car, hold the radio button (**Q**).<br>Press **Down** (controller: right stick down) for **On Demand**.<br>A folder in `CustomMusic` is a station of its own.<br>**Left / Right** (right stick) switch stations.<br>The **mouse wheel** (D-pad Right / Up) changes the song. |
@@ -228,7 +227,7 @@ Load **Story Mode**. The new HUD appears on its own.
 
 ## Optional: VI loading screens
 
-**What you get:** FBICat's GTA VI loading screens, with Rockstar's Vice City pictures.
+**What you get:** The GTA VI loading screens, with Rockstar's Vice City pictures.
 **What you need:** **`GTA-VI-Inspired-HUD-<version>-LoadingScreens-Enhanced.oiv`** from the same release as the HUD.
 The HUD works without it: install it only if you want them.
 
@@ -317,7 +316,7 @@ Took them from an **`enhanced`** folder (Part 1)? They're converted already: ski
    <Item>dlcpacks:/jasonped/</Item>
    ```
 8. Press **Ctrl + S** to save, and close it.
-9. Start the game and hold **Left Alt** (controller: hold **D-pad Down**). Jason's card is after Trevor's.
+9. Start the game and hold **Left Alt** (controller: hold **D-pad Right**, then press **RB**). Jason's card is after Trevor's.
 
 ### Not working?
 
@@ -404,7 +403,7 @@ Her download has an **`enhanced`** folder? Those files are converted already: us
    <Item>dlcpacks:/luciaped/</Item>
    ```
 8. Press **Ctrl + S** to save, and close it.
-9. Start the game and hold **Left Alt** (controller: hold **D-pad Down**). Lucia's card is the last one.
+9. Start the game and hold **Left Alt** (controller: hold **D-pad Right**, then press **RB**). Lucia's card is the last one.
 
 ### Not working?
 
@@ -447,7 +446,8 @@ You only need this if your Lucia download isn't one of the two kinds in Part 2.
 4. Copy the HUD's packs into **`onigiri\dlcpacks`**:
    1. In your game folder, open **`mods\update\x64\dlcpacks`**. The installer puts the HUD's packs here.
       NVE's loader doesn't read this folder.
-   2. Copy the **`vihud`**, **`vihudfonts`** and **`vihudanims`** folders.
+   2. Copy the **`vihud`**, **`vihudfonts`**, **`vihudanims`**, **`vihudweapons`**, **`vihudskin_hud`**, **`vihudskin_pause`** and
+      **`vihudskin_switch`** folders.
    3. Paste them into **`onigiri\dlcpacks`**.
 5. NVE brings its own **`dlclist.xml`**, and the game uses that one. Add the HUD's packs to it:
    1. Open **`onigiri\common\data\dlclist.xml`** (Notepad is fine).
@@ -457,6 +457,10 @@ You only need this if your Lucia download isn't one of the two kinds in Part 2.
    <Item>dlcpacks:/vihud/</Item>
    <Item>dlcpacks:/vihudfonts/</Item>
    <Item>dlcpacks:/vihudanims/</Item>
+   <Item>dlcpacks:/vihudweapons/</Item>
+   <Item>dlcpacks:/vihudskin_hud/</Item>
+   <Item>dlcpacks:/vihudskin_pause/</Item>
+   <Item>dlcpacks:/vihudskin_switch/</Item>
    ```
    - ⚠️ Not under `<Paths>` at the top: the game skips lines there.
    - Got a Lucia model? Add her pack's lines too.
@@ -500,7 +504,7 @@ You'll move NVE's files into a folder instead of deleting them. That way you can
 5. Do **Step 4** (install OpenRPF). NVE needed it gone. Without NVE, the HUD loads from the `mods` folder through
    OpenRPF.
 6. Check the HUD is still in the `mods` folder: open **`mods\update\x64\dlcpacks`**. You should see **`vihud`**,
-   **`vihudfonts`** and **`vihudanims`**.
+   **`vihudfonts`**, **`vihudanims`** and **`vihudweapons`**.
    - Not there? Do **Step 6** again (install the HUD).
 7. **Had Lucia or Jason?** Their packs were in `onigiri\dlcpacks`, which you just moved.
    1. Copy **`luciaped`** / **`jasonped`** from **`NVE removed\onigiri\dlcpacks`** into **`mods\update\x64\dlcpacks`**.
@@ -595,6 +599,10 @@ yours, and that list leaves out the HUD's packs. So add those back once Central 
    <Item>dlcpacks:/vihud/</Item>
    <Item>dlcpacks:/vihudfonts/</Item>
    <Item>dlcpacks:/vihudanims/</Item>
+   <Item>dlcpacks:/vihudweapons/</Item>
+   <Item>dlcpacks:/vihudskin_hud/</Item>
+   <Item>dlcpacks:/vihudskin_pause/</Item>
+   <Item>dlcpacks:/vihudskin_switch/</Item>
    ```
    Had other packs in your list, like Forests of San Andreas, GTA V Remastered or a Lucia model? Add their lines back too.
 6. **Keep the `gameconfig.xml` Central Traffic put in `onigiri\common\data`.**
@@ -765,18 +773,20 @@ Find what happens to you in the left column. Do what the right column says.
 
 | What happens | What to do |
 | --- | --- |
+| The game **crashes or shows a black screen while loading**, before any script runs, and it stops when the **`vihudweapons`** pack is taken out | The Slim Jim and Poo Bag weapons add weapon data to the game, so they can clash with other add-on weapon mods. They're a pack of their own so the rest of the HUD doesn't depend on them.<br>1. Close the game.<br>2. Open **`mods\update\update.rpf`** (**`update\update.rpf`** if your game has no `mods` folder), then `common\data\dlclist.xml`, and delete the line **`<Item>dlcpacks:/vihudweapons/</Item>`**. Deleting the **`vihudweapons`** folder in **`x64\dlcpacks`** works too.<br>3. Start the game. The HUD, the animations and the props keep working. The Slim Jim and the Poo Bag stay out of the weapon wheel, and `scripts\ViExtras.log` says so once.<br>If it still crashes, do the same with the `vihudanims` line, then send `ScriptHookVDotNet.log` and the list of your other weapon mods. |
 | The game **closes by itself about 20 seconds after loading** | You have the normal Script Hook V .NET.<br>1. Redo Step 3 with **SHVDNE**.<br>2. Delete **`ScriptHookVDotNet-Loader.asi`** and **`ScriptHookVDotNet.dll`** from your game folder, if they're there (they're the normal one's).<br>**To check which one you have:** in your game folder, right-click **`ScriptHookVDotNet.asi`** → **Properties** → **Details**. SHVDNE says **"Script Hook V .Net Enhanced"** there. The normal one doesn't (its version is 3.6.0.0).<br>**Still happening?** A ReShade add-on (a file ending in `.addon64` in your game folder) may be clashing. Move those files somewhere else and try again. |
 | The game **crashes while loading**, and stops when you move **`mods\update`** out of the way (but then the HUD doesn't show) | Your **`mods\update\update.rpf`** is an old copy of the game's, from before a game update. Installing again doesn't replace it: the installer keeps using the copy that's there.<br>1. In `mods\update`, rename **`update.rpf`** to **`update.rpf.old`**.<br>2. Install the HUD's package again (**Run as administrator**). It makes a fresh copy from your game.<br>3. Install again any other mod that went into `update.rpf` (a lighting or weather mod, for example). Its changes were in the old copy.<br>4. Get the newest **OpenRPF** (Step 4).<br>Working again? You can delete `update.rpf.old`. |
 | Your game folder has **`MiniMap.asi`** or **`MiniMapHudPresent.asi`** (from another 3D minimap mod or an older install) | 1. Delete it.<br>2. Delete `scripts\MiniMap.dll` too, if it's there. (The HUD's is `scripts\ViMinimap.dll`.)<br>3. Keep `ViMinimap.asi` next to `GTA5_Enhanced.exe`.<br>It's an older copy of the minimap plugin the HUD brings itself as `ViMinimap.asi`. Two copies loaded at once get in each other's way. |
 | The game **crashes when you open AuraV-Lite's menu** | You have RenoDX's ReShade add-ons (`renodx-*.addon64`) in your game folder. NVE comes with them.<br>Move them out while you use AuraV.<br>See "Optional: AuraV-Lite" above, or "Optional: AuraV-Lite with NaturalVision Enhanced". |
 | A **"Debug Assertion Failed!"** box from Microsoft Visual C++ names **`renodx-dlssfix.addon64`** | That's RenoDX's DLSS fix add-on, not the HUD. It's a debug build of it.<br>Don't use DLSS 5? Then you don't need it: delete `renodx-dlssfix.addon64` from your game folder.<br>`renodx-gtav-enhanced.addon64` can stay.<br>You don't need to reinstall Visual C++ for this one. |
 | You use **AuraV-Lite** with **NaturalVision Enhanced**, and the game **crashes at start-up** | 1. In `AuraV\AuraV.ini`, under `[boot]`, set `skip_legal`, `cut_logos`, `skip_menu` and `story` to `0`.<br>2. Start the game again.<br>See "Optional: AuraV-Lite with NaturalVision Enhanced" above. |
-| You use **NaturalVision Enhanced**, and the game **crashes while loading Story Mode** or **the HUD doesn't show** | Follow "Optional: NaturalVision Enhanced" above:<br>• no OpenRPF<br>• the HUD's packs copied into `onigiri\dlcpacks`<br>• NVE's `dlclist.xml` listing them<br>NVE brings its own `dlclist.xml` and `gameconfig.xml` (in `onigiri\common\data`). The game uses those instead of the ones the HUD's package set up.<br>Open NVE's `dlclist.xml`. Add these lines just above `</Paths>`, each on its own line:<br>`<Item>dlcpacks:/vihud/</Item>`<br>`<Item>dlcpacks:/vihudfonts/</Item>`<br>`<Item>dlcpacks:/vihudanims/</Item>`<br>⚠️ Leave NVE's `gameconfig.xml` as NVE ships it. Raising its pool sizes any further makes the game run out of memory while loading. |
+| You use **NaturalVision Enhanced**, and the game **crashes while loading Story Mode** or **the HUD doesn't show** | Follow "Optional: NaturalVision Enhanced" above:<br>• no OpenRPF<br>• the HUD's packs copied into `onigiri\dlcpacks`<br>• NVE's `dlclist.xml` listing them<br>NVE brings its own `dlclist.xml` and `gameconfig.xml` (in `onigiri\common\data`). The game uses those instead of the ones the HUD's package set up.<br>Open NVE's `dlclist.xml`. Add these lines just above `</Paths>`, each on its own line:<br>`<Item>dlcpacks:/vihud/</Item>`<br>`<Item>dlcpacks:/vihudfonts/</Item>`<br>`<Item>dlcpacks:/vihudanims/</Item>`<br>`<Item>dlcpacks:/vihudweapons/</Item>`<br>`<Item>dlcpacks:/vihudskin_hud/</Item>`<br>`<Item>dlcpacks:/vihudskin_pause/</Item>`<br>`<Item>dlcpacks:/vihudskin_switch/</Item>`<br>⚠️ Leave NVE's `gameconfig.xml` as NVE ships it. Raising its pool sizes any further makes the game run out of memory while loading. |
 | You use **NaturalVision Enhanced** and the **loading screens are the game's own**, not the HUD's GTA VI ones | Do step 6 of "Optional: NaturalVision Enhanced" above.<br>NVE's loader doesn't read the `mods` folder. So the loading screens have to be copied into `onigiri\platform\data\cdimages`. |
 | You use **NaturalVision Enhanced**, and **since a game update** the game's menus or loading screens look wrong | 1. Delete `onigiri\platform\data\cdimages\scaleform_frontend.rpf`. It's a copy of the game's menu screens from before the update.<br>2. Install the HUD again.<br>3. Do step 6 of "Optional: NaturalVision Enhanced" again. |
 | You installed **Lively World Expansion** (LWE), and now **parts of the HUD are missing** | LWE's `dlclist.xml` replaced NVE's. It doesn't list the HUD's packs (or some of NVE's own).<br>1. Put NVE's `dlclist.xml` back.<br>2. Add LWE's lines and the HUD's lines to it.<br>See "Optional: Lively World Expansion" above. |
 | You installed **Central Real-Life Traffic** or **Environment**, and now **parts of the HUD are missing** | Central's `dlclist.xml` replaced yours. It doesn't list the HUD's packs.<br>Add the HUD's lines back to it: see "Optional: Central Real-Life Traffic and Environment" above. |
 | The game **crashes right after the loading screen** since you added **Central Real-Life Traffic** | 1. Install **ResourceExtensions** (Central needs it).<br>2. Keep the stock `gameconfig.xml` Central put in `onigiri\common\data`.<br>ResourceExtensions doesn't support a modded one, NVE's included. |
+| The game **crashes while loading Story Mode** with **Central Real-Life Traffic** and the HUD **without NaturalVision Enhanced**, and each works alone | Our best guess so far, so please tell us in the Discord if it helps. Central needs **ResourceExtensions**, which wants the game's own `gameconfig.xml`. The HUD's installer raises five limits in that file (removing the HUD leaves them raised). Put the game's own file back:<br>1. Install both mods first, and check that **`ResourceExtensions.asi`** is in your game folder.<br>2. Close the game. Open **CodeWalker RPF Explorer** as administrator and turn on **Edit mode**.<br>3. Go into **`update\update.rpf`** (not the one in `mods`) → `common` → `data`, and extract **`gameconfig.xml`** to your Desktop.<br>4. Go into **`mods\update\update.rpf`** → `common` → `data`, and drag that file in.<br>Do steps 2 to 4 again after each HUD update.<br>⚠️ Have a Lucia model? She may need the raised limits. To get them back, install the HUD again.<br>Still crashing? Try the `vihudweapons` row at the top of this table. |
 | You added **Forests of San Andreas** or **GTA V Remastered**, and **no new trees show** | Their packs need to be where your game loads packs from:<br>• **With NaturalVision Enhanced:** in `onigiri\dlcpacks`, with their lines in `onigiri\common\data\dlclist.xml`.<br>• **Without it:** in `mods\update\x64\dlcpacks`, with their lines in `mods\update\update.rpf`'s `dlclist.xml`.<br>See "Optional: Forests of San Andreas and GTA V Remastered" above. |
 | The game **closes a few seconds after you start driving**, often in a mission, and you have **VStancer** (`VStancer.asi`) | VStancer 0.4.0 is made for Enhanced 1.0.1013. On 1.0.1158 it can close the game as soon as you drive.<br>1. Move **`VStancer.asi`** out of your game folder (the `VStancer` folder can stay).<br>2. Put it back once a VStancer update lists your game version (ikt releases them on gta5-mods.com, sometimes on Patreon first).<br>💡 It isn't the HUD: on Enhanced the HUD doesn't change wheels or suspension. |
 | A Script Hook V message says **"unknown game version"** | GTA V just updated, and Script Hook V hasn't caught up yet.<br>1. Wait for a new Script Hook V. The warning about game updates at the top of this guide shows how to check for it.<br>2. Redo Step 2. |
@@ -790,8 +800,18 @@ Find what happens to you in the left column. Do what the right column says.
 | An error about **.NET** or **Visual C++** | 1. Install [.NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/thank-you/net48-web-installer).<br>2. Install the [Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe).<br>3. Restart your PC. |
 | A message says **Lucia is not registered** | Lucia isn't included with the HUD any more (see Step 5).<br>**Don't have her?** Set `Enabled = False` under `[Lucia]` in `scripts\GTA6Hud.ini`. The message goes away.<br>**Have a Lucia model?** Her pack is missing from `dlclist.xml` (with **NaturalVision Enhanced**, from NVE's). Add its line.<br>If the message mentions a `VIHudSetup.exe`, ignore that part: this mod doesn't use it. |
 | **Switching characters crashes**, and your game isn't in English | Players report this only happens when the game is set to another language.<br>Until it's fixed: set GTA V's language to **English** in your game launcher's settings for GTA V. |
+| **Switching characters doesn't work**, or a switch **opens another mod's menu** (a trainer, for example) | The HUD switches by pressing GTA's own character keys for you: **F5** for Michael, **F6** for Franklin, **F7** for Trevor. Another mod on one of those keys gets the press too: its menu opens, and it can stop the switch. Players have hit this with **Rampage Trainer** on F5 and **Swap Main Rides** on F7.<br>Change that mod's key in its own settings, so F5, F6 and F7 are free. |
 | The HUD says your game **won't save in its folder**, and a **Windows prompt** asks to let **icacls** make changes | Your game is in **Program Files**, where Windows lets only administrators change files. So the HUD can't save its settings (and ReShade can't save its own).<br>1. Click **Yes**. It lets your Windows user change the game folder. That's the same as doing it by hand in the folder's **Properties** → **Security**.<br>2. Restart the game once.<br>**Clicked No?** You're asked again the next time you start the game.<br>`ViExtras.ini` `[GameFolder] FixAccess = False` stops the question. |
 | You want to **carry more than $20,000 in cash** | 1. Close the game.<br>2. Open **`scripts\GTA6Hud.ini`** with Notepad.<br>3. Under **`[TopRight]`**, change **`WalletCap = 20000`** to the amount you want, for example `WalletCap = 1000000`.<br>4. Save the file and start the game.<br>Cash over the limit goes into BuckMe, and ATMs let you withdraw up to the limit.<br>💡 You don't need this for Leonida Customs: what your cash can't cover comes out of BuckMe. |
+| The game **crashes after the loading screen**, and you have **two Script Hook V .NET** installs (for example `ScriptHookVDotNet-Loader.asi` next to `ScriptHookVDotNet.asi`) | Both load on every start and fight over the scripts. Keep only the one for your edition and delete the other's files. From 3.0 the HUD says so in the feed and in `scripts\ViExtras.log` ("two Script Hook V .NET runtimes load"). |
+| The minimap's icons **flicker** or there are **two minimaps** after a manual install | An old minimap mod is still there: `MiniMap.asi` or `MiniMapHudPresent.asi` next to the game's exe, or `scripts\MiniMap.dll`. Delete them: `ViMinimap.asi` replaces them. The HUD names any it finds in `scripts\ViExtras.log`. |
+| **No minimap at all**, and the rest of the HUD works | `ViMinimap.asi` must be next to the game's exe, not in `mods` or `scripts`. The HUD checks this at start (`scripts\ViExtras.log`, "isn't next to the game's exe"). |
+| The game **crashes while loading**, and a crash tool says it was **loading the "vihud" pack** | The packs are in `mods`, but nothing loads the `mods` folder. Install **OpenRPF** (Step 4), or with NaturalVision Enhanced put the packs in `onigiri` (see the NVE section). |
+| The game **won't start**, and you have **XtremeTool** (`XtremeTool.asi`) | Players found it kept Enhanced from starting together with the HUD's minimap. Move `XtremeTool.asi` out of the game folder. |
+| The game stops with **ERR_SYS_INVALIDRESOURCE_5** ("corrupt game data") right after you install the HUD | The package for the other edition went in: its files are in the other game's format. `GTA5.exe` = **Legacy**, `GTA5_Enhanced.exe` = **Enhanced**.<br>1. Run the HUD's uninstaller (see "How to remove the mod").<br>2. Install the package whose name matches your game: `..._Legacy.oiv` or `..._Enhanced.oiv`.<br>If the game still starts, the HUD says so itself (in the feed and `scripts\ViExtras.log`: "the Legacy package's packs are installed on GTA V Enhanced" or the other way round). |
+| The HUD says **"the HUD's packs aren't loaded"**, or only the HUD's fonts show and none of its pictures | The game didn't load the HUD's packs. The message says why:<br>• **not installed**: install the HUD again (Step 6).<br>• **another mod's `dlclist.xml`**: a mod installed after the HUD replaced the list of packs. Install the HUD again, after your other mods.<br>• **OpenRPF.asi missing**: install **OpenRPF** (Step 4); with **NaturalVision Enhanced**, see its section instead.<br>To turn this check off: `[SetupCheck] Packs = False` in `scripts\ViExtras.ini`. |
+| The pause menu's text shows **boxes (□□□)** in Russian, Ukrainian, Polish, Turkish or another language | Up to 3.0 beta 6 the HUD's pause menu screens only had the letters of English and Western Europe. **Install 3.0 beta 7 or newer**: they now have the Cyrillic, Polish, Turkish, Czech and other Central European letters too.<br>Still boxes, or Chinese, Japanese or Korean? Use GTA's own pause screens:<br>1. In **`scripts\ViPacks.ini`**, set **`PauseMovies = GTA`**.<br>2. Close the game.<br>3. In your game folder, right-click an empty spot → **Open in Terminal**, and run `powershell -ExecutionPolicy Bypass -File ViSetup.ps1 -Apply`.<br>(NaturalVision Enhanced: after that, copy the `vihudskin_pause` folder into `onigiri\dlcpacks` again.) |
+| The **uninstaller fails**, or leaves the HUD behind | Use the uninstaller of the same version as your HUD: 3.0's knows the 3.0 packs (`vihudskin_hud`, `vihudskin_pause`, `vihudskin_switch`), older ones don't.<br>Still there? Remove it by hand ("How to remove the mod" → "Or by hand"), and delete those packs' folders and `dlclist.xml` lines too. |
 | **Something else** | Ask in the **[support Discord](https://discord.gg/geckomacabre)**.<br>Or [open an issue](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues) and attach these files from your game folder:<br>• `ScriptHookVDotNet.log`<br>• `scripts\GTA6Hud.perf.log`<br>• `scripts\GTA6Hud.error.log` |
 
 ---
@@ -839,12 +859,15 @@ section.
 2. Drag it onto the **OIV Package Installer** (`CodeWalker.OIVInstaller.exe`), as for the HUD. Game in Program
    Files? Right-click the installer → **Run as administrator** first.
 
-It takes off only the HUD: its scripts, **`ViMinimap.asi`** and **`ViPreload.asi`**, its three packs and their lines in `dlclist.xml`, whichever
+It takes off only the HUD: its scripts, **`ViMinimap.asi`** and **`ViPreload.asi`**, its packs and their lines in `dlclist.xml`, whichever
 version you have. It also puts GTA's own minimap back where it was (the HUD moves it off the screen). Your other mods
 stay as they are.
 
 It leaves:
-- **Your progress**, in `scripts\Hud\Save`, in case you come back. Not coming back? Delete the **`scripts\Hud`** folder.
+- **Your progress** (money, cars, challenges, outfits, skills and the rest). From 3.0.0 beta test 4 it lives in
+  **`Documents\Rockstar Games\GTAV Enhanced\GTA VI HUD`**, outside the game folder, so uninstalling, reinstalling or
+  updating keeps it. The first time each file is used, the HUD copies it there from the game folder, so progress
+  from older versions comes along. Not coming back? Delete that **`GTA VI HUD`** folder.
 - **The HUD's logs:** `scripts\GTA6Hud.perf.log`, `scripts\ViExtras.log` and the like, and `ViMinimap.log` next to
   `GTA5_Enhanced.exe`. You can delete them.
 - **`scripts\LemonUI.SHVDN3.dll`**, because other mods use it too.
@@ -858,9 +881,9 @@ It leaves:
 put the HUD back. Sure you won't need it? Delete the `GTA VI-Inspired HUD ... Uninstaller` folder in there.
 
 **With NaturalVision Enhanced**, the installer can't reach NVE's files, so also:
-1. In **`onigiri\dlcpacks`**, delete the **`vihud`**, **`vihudfonts`** and **`vihudanims`** folders.
-2. Open **`onigiri\common\data\dlclist.xml`** (Notepad is fine) and delete the three lines with `vihud`,
-   `vihudfonts` and `vihudanims`. Save.
+1. In **`onigiri\dlcpacks`**, delete the **`vihud`**, **`vihudfonts`**, **`vihudanims`** and **`vihudweapons`** folders.
+2. Open **`onigiri\common\data\dlclist.xml`** (Notepad is fine) and delete the four lines with `vihud`,
+   `vihudfonts`, `vihudanims` and `vihudweapons`. Save.
 3. Copied the loading screens there? Delete **`onigiri\platform\data\cdimages\scaleform_frontend.rpf`** too.
 
 ### Or with Manage Mods
@@ -880,10 +903,10 @@ put the HUD back. Sure you won't need it? Delete the `GTA VI-Inspired HUD ... Un
    - the **`MiniMap.*`** files, unless you also use the standalone GTA VI MiniMap mod
    - the **`Hud`**, **`ViExtras`**, **`ViWasted`**, **`ViCustoms`** and **`ViCrouch`** folders
 4. In your game folder, open **`mods\update\x64\dlcpacks`** and delete the **`vihud`**, **`vihudfonts`** and
-   **`vihudanims`** folders.
+   **`vihudanims`** and **`vihudweapons`** folders, and (from 3.0) **`vihudskin_hud`**, **`vihudskin_pause`** and **`vihudskin_switch`**.
 5. Open **CodeWalker RPF Explorer** and click **Edit** → **Edit mode**.
 6. Open `mods` → `update` → **`update.rpf`** → `common` → `data` → **`dlclist.xml`**.
-7. Delete the three lines with **`dlcpacks:/vihud/`**, **`dlcpacks:/vihudfonts/`** and **`dlcpacks:/vihudanims/`**.
+7. Delete the lines with **`dlcpacks:/vihud/`**, **`dlcpacks:/vihudfonts/`**, **`dlcpacks:/vihudanims/`** and **`dlcpacks:/vihudweapons/`**, and (from 3.0) the ones with `vihudskin_hud`, `vihudskin_pause` and `vihudskin_switch`.
    Leave every other line as it is, and save.
 8. Put GTA's own minimap back: open `update` → **`update.rpf`** → `common` → `data` → **`ui`** (the game's own, not
    the one under `mods`), right-click **`frontend.xml`** → **Extract**, and save it anywhere.

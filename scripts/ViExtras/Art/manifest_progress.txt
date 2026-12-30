@@ -1,0 +1,6 @@
+# name  width height  boxX boxY  boxWidth boxHeight   (CSS px at 1080p)
+# GTA VI's progress note (ViExtras ProgressNotes): white masks. Our own drawings: tools/render/progress_art.py
+prog_box 390.00 88.00 0.00 0.00 390.00 88.00
+prog_disc 72.00 72.00 0.00 0.00 72.00 72.00
+prog_ring 72.00 72.00 0.00 0.00 72.00 72.00
+prog_seg 72.00 72.00 0.00 0.00 72.00 72.00

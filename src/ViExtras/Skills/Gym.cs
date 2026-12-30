@@ -49,13 +49,6 @@ namespace ViExtras
             public int Model;
         }
 
-        // The exercise a piece of equipment has, where the ped's root goes on it (from its origin, in its own frame: x
-        // right, y forward, z up) and which way he faces from its heading: the game's own scenario point on that
-        // model (its CExtensionDefSpawnPoint in v_sports.ytyp), which Muscle Beach's gym-goers use. Measured in game
-        // too, the same to the millimetre. Started at the origin, or a guessed height, the set played inside the
-        // bench, under the sand, on top of the bench or facing away from the bar (iliuha, 2026-11-01); and only one of
-        // the bench models has a bench press at all (bench_05 is a pull-up station). Equipment with no placement here
-        // isn't offered.
         private readonly Dictionary<int, (string Exercise, Vector3 Offset, float Turn)> _placements = new Dictionary<int, (string, Vector3, float)>();
 
         private void Placements()
@@ -78,13 +71,6 @@ namespace ViExtras
 
         private const int Head = 31086, RightHand = 57005;   // SKEL_Head, SKEL_R_Hand
 
-        /// <summary>
-        /// One rep: the exercise's bone goes down to near the bottom of its range and back up to near the top, the
-        /// range being what it covered in the last few seconds (longer than half the slowest rep, a sit-up's ~5 s; the
-        /// whole set would take in the get-down from standing, whose top no push-up or sit-up comes back to). A pause,
-        /// or the clip holding the bar up, counts nothing. They were counted on a timer (FiveM's `secs`), out of step
-        /// with the presses: he'd come down and up and it wouldn't count (iliuha, 2026-11-02).
-        /// </summary>
         private sealed class RepCounter
         {
             private const float MinRange = 0.08f, Margin = 0.3f;
@@ -161,7 +147,50 @@ namespace ViExtras
             if (!_enabled) return;
             Tick += OnTick;
             KeyDown += OnKeyDown;
-            Aborted += (s, e) => { if (_exercising) Game.Player.Character?.Task.ClearAll(); };
+            Aborted += (s, e) => { if (_exercising) Game.Player.Character?.Task.ClearAll(); GymBlipsOff(); };
+        }
+
+        // ---- the gym icons -------------------------------------------------------
+
+        // GTA VI marks its gyms on the map. The GYM lines of the places file (GTA6Hud.ini [Places] File, default
+        // Hud\World\places.txt, tab separated: GYM x y z heading name) get a short-range blip each; the minimap and the
+        // pause map draw Hud\Minimap\Blips\688.png for it. [Gym] MapIcons = False leaves them off.
+        private const int GymSprite = 688;     // an online-only roulette number: nothing in story mode uses it
+        private readonly List<Blip> _gymBlips = new List<Blip>();
+        private bool _gymBlipsTried;
+
+        private void GymBlipsOn()
+        {
+            if (_gymBlipsTried) return;
+            _gymBlipsTried = true;
+            if (!Config.Get("Gym", "MapIcons", true)) return;
+            foreach (Blip old in World.GetAllBlips((BlipSprite)GymSprite)) if (old.Exists()) old.Delete();   // a reload's leftovers
+            string file = @"Hud\World\places.txt";
+            try { file = Config.Load(System.IO.Path.Combine(Paths.Scripts, "GTA6Hud.ini")).GetValue("Places", "File", file); } catch { }
+            string path = System.IO.Path.IsPathRooted(file) ? file : System.IO.Path.Combine(Paths.Scripts, file);
+            if (!System.IO.File.Exists(path)) { Log.Write("Gym", "no places file " + path); return; }
+            foreach (string raw in System.IO.File.ReadAllLines(path))
+            {
+                string[] f = raw.Trim().Split((char)9);
+                if (f.Length < 6 || !f[0].Trim().Equals("GYM", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!float.TryParse(f[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float x)
+                    || !float.TryParse(f[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float y)
+                    || !float.TryParse(f[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float z)) continue;
+                Blip b = World.CreateBlip(new Vector3(x, y, z));
+                if (b == null) continue;
+                b.Sprite = (BlipSprite)GymSprite;
+                b.Color = BlipColor.White;
+                b.IsShortRange = true;
+                b.Name = Tr.T(f[5].Trim());   // "Gym: {0}" in the language files
+                _gymBlips.Add(b);
+            }
+            Log.Write("Gym", _gymBlips.Count + " gym icons from " + path);
+        }
+
+        private void GymBlipsOff()
+        {
+            foreach (Blip b in _gymBlips) if (b != null && b.Exists()) b.Delete();
+            _gymBlips.Clear();
         }
 
         private static void Models(HashSet<int> into, string list)
@@ -208,7 +237,7 @@ namespace ViExtras
         private void OnTick(object sender, EventArgs e)
         {
             if (!GameReady.Now) return;
-            try { Frame(); }
+            try { GymBlipsOn(); Frame(); }
             catch (Exception ex)
             {
                 Log.Write("Gym", ex.ToString());
@@ -216,7 +245,7 @@ namespace ViExtras
             }
         }
 
-        private bool Quiet => HudBridge.Paused || HudBridge.Busy || HudBridge.HudMenuOpen || SkillsApi.PanelOpen || Binoculars.IsActive || CrashCam.IsPlaying;
+        private bool Quiet => HudBridge.Paused || ScreenCover.Covered || HudBridge.Busy || HudBridge.HudMenuOpen || SkillsApi.PanelOpen || Binoculars.IsActive || CrashCam.IsPlaying;
 
         private void Frame()
         {
@@ -247,7 +276,8 @@ namespace ViExtras
             {
                 new Prompts.Row { Label = Token(at.Label), Glyph = Glyphs.ForControl(_useControl), Off = resting },
             });
-            if (Function.Call<bool>(Hash.IS_CONTROL_JUST_PRESSED, 0, _useControl)) Train(at, _spot);
+            // the disabled read is true either way: GTA6Hud turns INPUT_CONTEXT off for its own prompts
+            if (Function.Call<bool>(Hash.IS_DISABLED_CONTROL_JUST_PRESSED, 0, _useControl) && !HudBridge.Gta6HudPromptUp) Train(at, _spot);
         }
 
         /// <summary>The nearest thing to train on within reach: a station, or a bench or bar.</summary>
@@ -371,9 +401,6 @@ namespace ViExtras
             else
                 Function.Call(Hash.TASK_START_SCENARIO_IN_PLACE, ped, ex.Scenario, 0, true);
 
-            // The scenario can refuse (occupied, no room, a model it has no clip for). Using one counts from its first
-            // step (getting down for push-ups): IS_PED_ACTIVE_IN_SCENARIO stayed false through that, and after 3 s the
-            // set was cleared mid-way down with "Cannot do that here." (iliuha).
             bool started = false;
             for (int i = 0; i < 50; i++)
             {

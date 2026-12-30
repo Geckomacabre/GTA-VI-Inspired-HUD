@@ -25,7 +25,7 @@ namespace ViExtras
         private const int Frames = 9;            // focus_fx_0..8, see tools/render/focus.py
         private const int SpecialAbility = 28, SpecialAbilityPc = 171;
 
-        private readonly bool _enabled, _abilityLook, _replaceAbilityFx, _luciaFocus;
+        private readonly bool _enabled, _abilityLook, _replaceAbilityFx, _luciaFocus, _screenFx;
         private readonly float _drainSeconds, _refillSeconds, _timeScale, _minToActivate;
         private readonly int _regenDelayMs, _rampSteps, _rampStepMs, _accuracyBoost, _pulseMs;
         private readonly float _strength, _pulse;
@@ -56,6 +56,8 @@ namespace ViExtras
             _enabled = Config.Get("Focus", "Enabled", true);
             _abilityLook = Config.Get("Focus", "AbilityLook", true);
             _replaceAbilityFx = Config.Get("Focus", "ReplaceAbilityEffects", true);
+
+            _screenFx = Config.Get("Focus", "ScreenEffect", true);
             _luciaFocus = Config.Get("Focus", "FocusWithoutAbility", true);
             _drainSeconds = Config.Get("Focus", "DrainSeconds", 8f);
             _refillSeconds = Config.Get("Focus", "RefillSeconds", 12f);
@@ -82,8 +84,25 @@ namespace ViExtras
             return h == Michael || h == Franklin || h == Trevor;
         }
 
+        private bool _postFxWanted, _postFxLogged, _postFxEver;
+
+        private void KeepPostFxHonest()
+        {
+            if (!_postFxEver) return;   // only a loop this script started
+            bool running = Function.Call<bool>(Hash.ANIMPOSTFX_IS_RUNNING, "FocusIn");
+            bool paused = HudBridge.Paused || Game.IsPaused;
+            if (running && (!_postFxWanted || paused || !_screenFx))
+            {
+                Function.Call(Hash.ANIMPOSTFX_STOP, "FocusIn");
+                if (!_postFxLogged) { _postFxLogged = true; Log.Write("Focus", "stopped a FocusIn screen effect that was running while " + (paused ? "the game was paused" : "nothing wanted it")); }
+            }
+            else if (!running && _postFxWanted && !paused && _screenFx)
+                Function.Call(Hash.ANIMPOSTFX_PLAY, "FocusIn", 0, true);
+        }
+
         private void OnTick(object sender, EventArgs e)
         {
+            try { KeepPostFxHonest(); } catch (Exception) { }
             if (!GameReady.Now)
             {
                 if (_active) Exit(instant: true);   // no slow motion left running through a switch or loading screen
@@ -125,13 +144,13 @@ namespace ViExtras
             _abilityWasActive = on;
             if (on)
             {
-                Function.Call(Hash.ANIMPOSTFX_PLAY, "FocusIn", 0, true);
+                _postFxWanted = _postFxEver = true; if (_screenFx) Function.Call(Hash.ANIMPOSTFX_PLAY, "FocusIn", 0, true);
                 ShowFx(true);
             }
             else
             {
-                Function.Call(Hash.ANIMPOSTFX_STOP, "FocusIn");
-                Function.Call(Hash.ANIMPOSTFX_PLAY, "FocusOut", 0, false);
+                _postFxWanted = false; Function.Call(Hash.ANIMPOSTFX_STOP, "FocusIn");
+                if (_screenFx) Function.Call(Hash.ANIMPOSTFX_PLAY, "FocusOut", 0, false);
                 ShowFx(false);
             }
         }
@@ -181,7 +200,7 @@ namespace ViExtras
             IsActive = true;
             _accuracyBefore = ped.Accuracy;
             ped.Accuracy = _accuracyBoost;
-            Function.Call(Hash.ANIMPOSTFX_PLAY, "FocusIn", 0, true);
+            _postFxWanted = _postFxEver = true; if (_screenFx) Function.Call(Hash.ANIMPOSTFX_PLAY, "FocusIn", 0, true);
             ShowFx(true);
             Ramp(1f, _timeScale);
         }
@@ -198,14 +217,14 @@ namespace ViExtras
                 Function.Call(Hash.SET_PED_MOVE_RATE_OVERRIDE, ped, 1f);
                 if (_accuracyBefore >= 0) ped.Accuracy = _accuracyBefore;
             }
-            Function.Call(Hash.ANIMPOSTFX_STOP, "FocusIn");
+            _postFxWanted = false; Function.Call(Hash.ANIMPOSTFX_STOP, "FocusIn");
             ShowFx(false);
             if (instant)
             {
                 Game.TimeScale = 1f;
                 return;
             }
-            Function.Call(Hash.ANIMPOSTFX_PLAY, "FocusOut", 0, false);
+            if (_screenFx) Function.Call(Hash.ANIMPOSTFX_PLAY, "FocusOut", 0, false);
             Ramp(_timeScale, 1f);
         }
 
@@ -260,9 +279,9 @@ namespace ViExtras
             int frame = (int)Math.Round(amount * (Frames - 1));
             float scale = 1f + 0.05f * amount;
             string art = Paths.Art("focus_fx_" + frame + ".png");
-            float w = Canvas.W, h = Canvas.H;
+            float w = Canvas.RealW, h = Canvas.H;   // the whole screen, framed or not
             float a = _fxOpacity * Num.Clamp01(_strength);
-            Canvas.Image(art, w * 0.5f, h * 0.5f, w * scale, h * scale, Canvas.Alpha(Color.White, a), centered: true);
+            Canvas.Image(art, Canvas.FullLeft + w * 0.5f, h * 0.5f, w * scale, h * scale, Canvas.Alpha(Color.White, a), centered: true);
         }
     }
 }

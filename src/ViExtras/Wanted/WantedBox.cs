@@ -20,8 +20,8 @@ namespace ViExtras
     /// tells follow what the police have on you.
     ///
     /// The tells are what the police saw this pursuit (WantedMemory, vice_hud's ViceWantedMemory), in
-    /// vice_hud's order: seen on camera, a weapon in hand, the outfit, the face (or, with another
-    /// protagonist close by, the pair), the plate. They're worked out here every 250 ms whether or not
+    /// GTA VI's order (its HUD file's SP_CCTV_And_Heat): seen on camera, the pair (the face with another
+    /// protagonist close by: GTA VI's partner), the outfit, the face, a weapon in hand, the plate. They're worked out here every 250 ms whether or not
     /// the box is on: the row under the stars (WantedTells) shows them too.
     ///
     /// GTA6Hud's own box (DrawPoliceSearchTip) is kept from drawing: it followed the game's
@@ -33,15 +33,29 @@ namespace ViExtras
         private const int HoldMs = 6000 + 1200;   // vice_hud's hold (app.js WANTED_HOLD_MS, then HIDE_HOLD_MS)
         // Where the box sits (vice_hud's #wanted: left 1.5cqw, top 26.7cqh), and inside it, from its top
         // left corner: the star, and the first tell and the step between tells (wanted.py prints them).
-        internal const float Top = 26.7f * 10.8f;
+        internal const float BaseTop = 26.7f * 10.8f;
+        /// <summary>
+        /// The box's top: 26.7 vh, or under GTA6Hud's help box while that is up and reaches lower (3.0: a long help text,
+        /// or a translated one, ran into the box). GTA VI stacks them in the left column, the help on top; GTA's feed
+        /// follows the box down (FeedBesideMap).
+        /// </summary>
+        internal static float Top
+        {
+            get
+            {
+                float help = HudBridge.HelpBottom;
+                return help > 0f ? Math.Max(BaseTop, help + 12f) : BaseTop;
+            }
+        }
         private const float StarX = 377f, StarY = 12f;
         private const float CornerStar = 28f;   // GTA6Hud's corner stars (DrawKitStars) and GTA VI's box star alike
         private const float TellX = 20.0037f, TellY = 74f, TellStep = 34f;
-        private static readonly string[] TellNames = { "camera", "weapon", "hanger", "person", "people", "vehicle" };
+        // GTA VI's order, left to right (top_right.md 3): CCTV, partner, outfit, appearance, weapon, vehicle
+        private static readonly string[] TellNames = { "camera", "people", "hanger", "person", "weapon", "vehicle" };
 
         // HUD OPTIONS (HudMenu) changes this at once; read from ViExtras.ini at start
         internal static bool On;
-        private readonly bool _indoorCameras;
+        private readonly bool _indoorCameras, _cameraIdle;
         private bool _looked, _failed;
         private object _hud;
         private FieldInfo _tipActive, _tipTime;
@@ -65,6 +79,7 @@ namespace ViExtras
             Paths.Init(this);
             On = Config.Get("WantedBox", "Enabled", true);
             _indoorCameras = Config.Get("WantedBox", "IndoorCameras", true);
+            _cameraIdle = Config.Get("WantedBox", "CameraIdle", true);
             Tick += OnTick;
         }
 
@@ -94,20 +109,28 @@ namespace ViExtras
                 if (Function.Call<bool>(Hash.IS_PED_SHOOTING, me)) _lastShot = now;
                 int stars = Game.Player.WantedLevel;
                 string state = WantedStars.State;
-                if (stars <= 0 || state == null)
+                // GTA VI keeps the recognition icons through the heat after a pursuit (WantedStars.Heat): what they
+                // saw holds until the heat is gone, and the icons still go out as you change clothes or mask up
+                bool heat = stars <= 0 && state == "heat";
+                if ((stars <= 0 && !heat) || state == null)
                 {
                     // the police have lost you: every sighting is spent, and the row under the stars goes at once
                     if (stars <= 0) WantedMemory.Clear();
                     WantedTells.Set(null);
                     _nextTells = 0;
+                    // GTA VI's CCTV disc, inactive: indoors, with a weapon out, before anything is caught
+                    WantedTells.CameraIdle = stars <= 0 && _indoorCameras && _cameraIdle
+                        && me.Weapons.Current.Hash != WeaponHash.Unarmed
+                        && Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, me) != 0;
                 }
                 else if (now >= _nextTells)
                 {
+                    WantedTells.CameraIdle = false;
                     _nextTells = now + TellsMs;
                     // What they see while they can see you (wantedState's contact branch)
                     if (state == "contact") WantedMemory.Note(me);
-                    // Wanted inside a building: its cameras have you (FBICat's CCTV rule), until the stars go
-                    if (_indoorCameras && Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, me) != 0) WantedMemory.SeenOnCamera();
+                    // Wanted inside a building: its cameras have you (GTA6Hud's CCTV rule), until the stars go
+                    if (!heat && _indoorCameras && Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, me) != 0) WantedMemory.SeenOnCamera();
                     WantedTells.Set(Tells(state, now, _lastShot));
                 }
 
@@ -129,7 +152,7 @@ namespace ViExtras
                 _lastTells = lit;
                 _lastStars = stars;
                 if (now >= _hideAt) return;
-                if (HudBridge.Paused || HudBridge.Busy || HudBridge.HudMenuOpen || CrashCam.IsPlaying || Binoculars.IsActive) return;
+                if (HudBridge.Paused || ScreenCover.Covered || HudBridge.Busy || HudBridge.HudMenuOpen || CrashCam.IsPlaying || Binoculars.IsActive) return;
                 Draw(tells);
                 Up = true;
             }
@@ -156,13 +179,15 @@ namespace ViExtras
         {
             var tells = new List<string>();
             Ped me = Game.Player.Character;
+            bool face = WantedMemory.Face(me), pair = face && WantedMemory.SuspectNearby(me);
             if (WantedMemory.Camera) tells.Add("camera");
+            // The face they saw, still uncovered, with another protagonist close by: the pair (GTA VI's partner)
+            if (pair) tells.Add("people");
+            if (WantedMemory.Outfit(me)) tells.Add("hanger");
+            if (face && !pair) tells.Add("person");
             // A gun in hand while they can see you, or one fired in the last 12 s
             if (me.Weapons.Current.Hash != WeaponHash.Unarmed && (state == "contact" || now - lastShot < WeaponMemoryMs))
                 tells.Add("weapon");
-            if (WantedMemory.Outfit(me)) tells.Add("hanger");
-            // The face they saw, still uncovered; with another protagonist close by, the pair
-            if (WantedMemory.Face(me)) tells.Add(WantedMemory.SuspectNearby(me) ? "people" : "person");
             if (WantedMemory.Vehicle(me)) tells.Add("vehicle");
             return tells;
         }
@@ -176,11 +201,16 @@ namespace ViExtras
         private const float CopyX = 16.5f, CopyCapTop = 17.5f, CopyCap = 16f, CopyLine = 31f;
         private static readonly Color CopyColour = Color.FromArgb(215, 205, 210);
 
+        /// <summary>The box's left edge on the canvas.</summary>
+        public const float Left = 32f;
+
         private static void Draw(string[] tells)
         {
             Art.Entry box = Art.Get("wanted_box");
             if (box == null) return;
-            float x = 0.015f * Canvas.W;
+            // 32 px in, as GTA VI's HUD sits on every side and as the status bars above it do: a share of the
+            // screen's width drifted away from them on a wider screen (21:9: 52 px; 4:3: 22 px).
+            float x = Left;
             string line1 = Tr.T(Line1), line2 = Tr.T(Line2);
             if (line1 == Line1 && line2 == Line2) Art.Draw(box, x, Top, Color.White);
             else

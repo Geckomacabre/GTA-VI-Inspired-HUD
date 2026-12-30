@@ -17,7 +17,13 @@
   <ItemGroup>
     <!-- the HUD's own words in the game's language (scripts\Hud\Lang), shared with ViExtras -->
     <Compile Include="..\ViExtras\Core\Tr.cs" Link="Core\Tr.cs" />
+    <!-- the 3.0 settings layer, for Tr's GTA6Hud.ini [Language] read (TR_SELF: no Base.cs here) -->
+    <Compile Include="..\Shared\ViUserSettings.cs" Link="Core\ViUserSettings.cs" />
   </ItemGroup>
+
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);TR_SELF</DefineConstants>
+  </PropertyGroup>
 
   <ItemGroup>
     <!-- Built against ScriptHookVDotNet 3.7 (the API GTA6Hud targets); SHVDN Enhanced resolves it too. -->

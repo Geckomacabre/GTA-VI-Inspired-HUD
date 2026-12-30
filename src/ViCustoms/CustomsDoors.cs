@@ -6,17 +6,7 @@ using GTA.Native;
 
 namespace ViExtras
 {
-    /// <summary>
-    /// The Los Santos Customs garage doors, run the way GTA runs them: each is in the game's door system, unlocked
-    /// with an automatic distance of 25 m, so the game rolls it up as you come close and lets it down once you've
-    /// gone (building_controller's door table, cases 54-60). Wanted, it stays shut, as GTA keeps the shop shut then.
-    ///
-    /// GTA6Hud ends GTA's carmod_shop to keep its own shop in charge, and opens the doors itself instead: it forces
-    /// them open every frame near the garage and, as a garage door doesn't swing open that way, hides the door a
-    /// moment later, so it looks always open (the user: "the garage door doesnt open when i get close to it, its just
-    /// always open"). Its door list (CustomsDoors) is pointed far below the map here so it leaves them alone, and any
-    /// door it had hidden is shown again. [Customs] GarageDoors = False leaves the doors to GTA6Hud.
-    /// </summary>
+
     public sealed class CustomsDoors : Script
     {
         private struct Door
@@ -62,6 +52,13 @@ namespace ViExtras
             try
             {
                 if (!_hudDone) KeepGta6HudOff();
+                // During a mission the doors are the game's (GTA's own shop is running then, and a mission may shut
+                // or open them); they're set again once it's over.
+                if (Game.IsMissionActive)
+                {
+                    for (int i = 0; i < _state.Length; i++) _state[i] = -1;
+                    return;
+                }
                 Ped me = Game.Player.Character;
                 if (me == null || !me.Exists()) return;
                 Vector3 p = me.Position;

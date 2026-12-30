@@ -64,6 +64,8 @@ namespace ViExtras.NpcMemory
 
         public static bool IsActive => _w != null;
         public static bool IsWitness(Ped ped) => _w != null && ped != null && _w.Ped == ped;
+        // 3.0.3: the witness on the phone to the police, for OverheadMarkers
+        public static Ped CurrentPed => _w?.Ped;
 
         private static int Delay() => UM.Rng.Next(MemCfg.ReportDelayMinMs, MemCfg.ReportDelayMaxMs + 1);
 
@@ -285,7 +287,7 @@ namespace ViExtras.NpcMemory
         private static readonly HashSet<int> NotHuman = new HashSet<int>();                    // animals, skipped by ScanHits
         private static readonly Dictionary<int, int> Brandished = new Dictionary<int, int>();
 
-        private static int _lastShotAt = int.MinValue / 2, _lastActAt = int.MinValue / 2;
+        private static int _lastShotAt = int.MinValue / 2, _lastActAt = int.MinValue / 2, _lastSwingAt = int.MinValue / 2;
         private static int _playerHp = -1;
         private static Ped _aimTarget;
         private static int _aimSince;
@@ -310,6 +312,22 @@ namespace ViExtras.NpcMemory
             Brandished.Clear();
             Bodies.Clear();
             _aimTarget = null;
+        }
+
+        /// <summary>
+        /// Who the player is pulling out of a car: the person in the driver's seat, or someone near the car GTA says is
+        /// being jacked. Null for an empty car, which is a break-in, not a carjack.
+        /// </summary>
+        internal static Ped JackVictim(Ped player)
+        {
+            Vehicle veh = Entity.FromHandle(Function.Call<int>(Hash.GET_VEHICLE_PED_IS_TRYING_TO_ENTER, player)) as Vehicle;
+            if (veh == null || !veh.Exists()) veh = player.CurrentVehicle;
+            if (veh == null || !veh.Exists()) return null;
+            Ped driver = Entity.FromHandle(Function.Call<int>(Hash.GET_PED_IN_VEHICLE_SEAT, veh, -1, false)) as Ped;
+            if (driver != null && driver != player && UM.IsPerson(driver)) return driver;
+            foreach (UM.Near n in UM.NearbyPeople(veh.Position, 4f))
+                if (n.Ped != null && n.Ped != player && Function.Call<bool>(Hash.IS_PED_BEING_JACKED, n.Ped)) return n.Ped;
+            return null;
         }
 
         private static bool Throttled(string kind, int ms)
@@ -541,8 +559,10 @@ namespace ViExtras.NpcMemory
         public static void Frame(Ped player)
         {
             int now = UM.Now;
-            if (Function.Call<bool>(Hash.IS_PED_SHOOTING, player)) _lastShotAt = _lastActAt = now;
-            if (Function.Call<bool>(Hash.IS_PED_PERFORMING_MELEE_ACTION, player) || Function.Call<bool>(Hash.IS_PED_IN_MELEE_COMBAT, player))
+            if (Function.Call<bool>(Hash.IS_PED_SHOOTING, player)) _lastShotAt = _lastActAt = _lastSwingAt = now;
+            bool swing = Function.Call<bool>(Hash.IS_PED_PERFORMING_MELEE_ACTION, player);
+            if (swing) _lastSwingAt = now;   // an attack itself, not only fists up (AssaultMinDamage)
+            if (swing || Function.Call<bool>(Hash.IS_PED_IN_MELEE_COMBAT, player))
                 _lastActAt = now;
             // a car only acts when it hits something
             if (UM.InVehicle(player) && Function.Call<bool>(Hash.HAS_ENTITY_COLLIDED_WITH_ANYTHING, player.CurrentVehicle))
@@ -622,10 +642,29 @@ namespace ViExtras.NpcMemory
                     continue;
                 }
                 DeadSeen.Remove(h);
+                // N49: someone who turned on you while you were doing nothing (no hit, shot or swing of yours in the
+                // last 1.5 s, never hit by you) is fair game even before they land a blow: fighting back, or shooting
+                // back at one who missed, is self-defence, not an assault or shooting in public. Not the police: a cop
+                // after a wanted player is in combat with them the whole chase.
+                if (MemCfg.TurnedOnUsIsSelfDefence && !acting && !Instigated.Contains(h) && !UM.IsCop(ped) && UM.InCombatWith(ped, player))
+                    Aggressors[h] = now;
                 int cur = ped.Health;
-                if (Health.TryGetValue(h, out int prev) && cur < prev && acting && DamagedBy(ped, player, veh)) OnHit(ped, false);
+                if (Health.TryGetValue(h, out int prev) && cur < prev && acting && DamagedBy(ped, player, veh))
+                {
+                    if (RealAssault(ped, prev - cur, now)) OnHit(ped, false);
+                    else UM.Debug("light touch (" + (prev - cur) + " health, AssaultMinDamage " + MemCfg.AssaultMinDamage + "): no assault");
+                }
                 Health[h] = cur;
             }
+        }
+
+        private static bool RealAssault(Ped ped, int damage, int now)
+        {
+            if (MemCfg.AssaultMinDamage <= 0 || damage >= MemCfg.AssaultMinDamage) return true;
+            // a swing or a shot of yours in the last 1.5 s: a real hit whatever it took (a weak punch is still a punch);
+            // without one (walked into, nudged by the car) only if it put them on the ground
+            if (now - _lastSwingAt <= 1500) return true;
+            return Function.Call<bool>(Hash.IS_PED_RAGDOLL, ped) && damage >= Math.Max(1, MemCfg.AssaultMinDamage / 2);
         }
 
         private static bool RecentlyAttacked()
@@ -674,23 +713,13 @@ namespace ViExtras.NpcMemory
                 if (!animal && MemCfg.ShootingRegions.Contains(region) && !Throttled("shooting", 8000)) Commit("shooting");
             }
 
-            // Dragging someone out of their car.
-            if (Function.Call<bool>(Hash.IS_PED_JACKING, player) && !Throttled("carjack", 8000))
+            // Dragging someone out of their car. Only someone actually pulled out counts: GTA reports a jack too while the
+            // player forces a way into an empty parked car (smashing a window, or their own car when it's locked), and
+            // that was 2 stars and "Crime reported" for getting into Michael's car.
+            if (Function.Call<bool>(Hash.IS_PED_JACKING, player))
             {
-                Vehicle veh = Entity.FromHandle(Function.Call<int>(Hash.GET_VEHICLE_PED_IS_TRYING_TO_ENTER, player)) as Vehicle;
-                if (veh == null || !veh.Exists()) veh = player.CurrentVehicle;
-                Ped victim = null;
-                if (veh != null && veh.Exists())
-                {
-                    Ped driver = Entity.FromHandle(Function.Call<int>(Hash.GET_PED_IN_VEHICLE_SEAT, veh, -1, false)) as Ped;
-                    if (driver != null && driver != player && UM.IsPerson(driver)) victim = driver;
-                    else
-                    {
-                        List<UM.Near> near = UM.NearbyPeople(veh.Position, 4f);
-                        victim = near.Count > 0 ? near[0].Ped : null;
-                    }
-                }
-                Commit("carjack", victim);
+                Ped victim = JackVictim(player);
+                if (victim != null && !Throttled("carjack", 8000)) Commit("carjack", victim);
             }
 
             // Brandishing: a gun held on a civilian long enough for them to know it.

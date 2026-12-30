@@ -24,6 +24,10 @@ Made by **Geckomacabre**. Version 2.6 adds GTA VI's character switcher, heists a
 > In other languages some text can show up as empty boxes, and switching characters has been reported to crash.
 > Please set GTA V's language to **English** in your game launcher's settings for GTA V before you play.
 
+> [!WARNING]
+> **This branch is 3.0, still in beta testing.** It holds the files of beta 15, and its new city minimap and pause map have not been run in the game yet.
+> To play, download **2.8.2** from [Releases](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/releases). What is new in 3.0 is in [CHANGELOG.md](CHANGELOG.md).
+
 > [!TIP]
 > ## 🔄 Updating? Just one file
 > **Already have 2.5.1 or newer?** Install the new HUD package over the old one, the same way as before:
@@ -39,9 +43,9 @@ Made by **Geckomacabre**. Version 2.6 adds GTA VI's character switcher, heists a
 >
 > **No need to reinstall** Script Hook V, Script Hook V .NET, OpenIV or OpenRPF.
 >
-> - **Your progress stays.** Saves are never touched by the package.
+> - **Your progress stays.** From 3.0.0 beta test 4 it lives in `Documents\Rockstar Games\GTA V\GTA VI HUD` (Enhanced: `GTAV Enhanced\GTA VI HUD`), outside the game folder, and the package never touches it.
 > - **Your settings go back to the defaults:** the package brings fresh `.ini` files, so if you changed any settings, note them down first.
-> - **NaturalVision Enhanced users:** after updating, copy the `vihud`, `vihudfonts` and `vihudanims` folders from `mods\update\x64\dlcpacks` into `onigiri\dlcpacks` (replace the old ones). NVE's `onigiri\common\data\dlclist.xml` needs all three lines, `<Item>dlcpacks:/vihud/</Item>`, `<Item>dlcpacks:/vihudfonts/</Item>` and `<Item>dlcpacks:/vihudanims/</Item>`, just above the closing `</Paths>` at the bottom of the file (not under `<Paths>` at the top). [Optional: NaturalVision Enhanced](INSTALL-ENHANCED.md#optional-naturalvision-enhanced) in the Enhanced guide shows each step.
+> - **NaturalVision Enhanced users:** after updating, copy the `vihud`, `vihudfonts`, `vihudanims` and `vihudweapons` folders from `mods\update\x64\dlcpacks` into `onigiri\dlcpacks` (replace the old ones). NVE's `onigiri\common\data\dlclist.xml` needs all four lines, `<Item>dlcpacks:/vihud/</Item>`, `<Item>dlcpacks:/vihudfonts/</Item>`, `<Item>dlcpacks:/vihudanims/</Item>` and `<Item>dlcpacks:/vihudweapons/</Item>`, just above the closing `</Paths>` at the bottom of the file (not under `<Paths>` at the top). [Optional: NaturalVision Enhanced](INSTALL-ENHANCED.md#optional-naturalvision-enhanced) in the Enhanced guide shows each step.
 >
 > Coming from **2.5.0 or older**? Install the HUD package.
 
@@ -157,7 +161,7 @@ Made by **Geckomacabre**. Version 2.6 adds GTA VI's character switcher, heists a
 
 - **Key cloning.** At a locked car's door, **CLONE KEY** (**E**, Square on a controller) is a timing game on the
   ring: press while the dot is in the pink window, three times. It's the quiet way into a car with an immobiliser.
-  Get a key cloner at any store counter for $2,500, or by selling five cars to the fence.
+  You always have a key cloner, as in GTA VI (`GTA6Hud.ini` `[KeyCloner] AlwaysOwned`).
 - **The slim jim plays like the FiveM version.** Press once, then drag (or push the right stick) left all the way
   and the door opens. Right all the way is the trap that sets the alarm off. Your character steps up and works a real
   strip into the window while you do it.
@@ -225,7 +229,7 @@ or **[Enhanced](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/raw/main/ext
 | To do this | Press |
 | :--- | :--- |
 | HUD settings | Hold **V** (controller: hold the camera button). Greet / antagonize, spin-outs and the VI radio wheel switch on and off here too |
-| Switch character | Hold **Left Alt** (controller: **D-pad Down**), pick with **Q / E** or **Left / Right** (controller: **LB / RB**), let go to switch. Jason and Lucia need their models *(not included: see above)* |
+| Switch character | Hold **Left Alt** (controller: hold **D-pad Right**, then press **RB**), pick with **Q / E** or **Left / Right** (controller: **LB / RB**), let go to switch. Jason and Lucia need their models *(not included: see above)* |
 | Minimap | Get in a car (it also shows when you're wanted) |
 | Radio | Hold GTA's radio button in a car (**Q**; controller: **D-pad Left**). **O** mutes it (controller: click the right stick while the wheel is open) |
 | Your own music (On Demand) | In the radio wheel, press **Down** (controller: right stick down). **Left / Right** (right stick) switch between your stations (each folder in `CustomMusic` is one), the **mouse wheel** (D-pad Right / Up) changes the song, **Up** goes back to the radio |
@@ -267,6 +271,8 @@ the radio wheel: each subfolder becomes a station of its own. Chase music goes i
 - **Leonida Customs**: a full mod shop with nitrous
 - **Fuel**: cars burn it, and you fill up at the pump with its nozzle, as in FiveM
 - **Honor**, **skills**, a **gym**, and people who **remember you**
+- **Sell what you steal:** cars at the **scrap and auto yards marked on the map**, and the bag of stolen goods to the
+  **fences marked there** (green icons)
 - **Crouch and crawl**, a **crosshair with kill marks**, **Focus**, and a switch to **carry every weapon**
 
 Everything that changed, version by version: **[changelog](CHANGELOG.md)**.
@@ -291,6 +297,8 @@ Each install guide ends with a **"Something went wrong?"** section. Still stuck?
 **[our support Discord](https://discord.gg/geckomacabre)**, the one for this version, or [open an issue](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/issues) and attach these files
 from your game folder: `ScriptHookVDotNet.log`, `scripts\GTA6Hud.error.log` and `scripts\ViExtras.log`.
 
+**Crash or black screen while loading?** Take the `vihudweapons` line out of `dlclist.xml` (or delete the `vihudweapons` folder in `x64\dlcpacks`): the HUD keeps working, only the Slim Jim and Poo Bag weapons go. The guide's "Something went wrong?" table has the steps.
+
 ---
 
 ## 🙏 Credits
@@ -299,6 +307,8 @@ from your game folder: `ScriptHookVDotNet.log`, `scripts\GTA6Hud.error.log` and 
   Lucia's character switching and wardrobe and the minimap additions.
 - **moddims** (Discord `@moddims`): the original "GTA VI MiniMap (3D Buildings)" mod the minimap is built
   on, including `ViMinimap.asi`.
+- **Project IV6**, a GTA IV version of this HUD: the camera of the city minimap and one of its colour sets
+  (`CityColours`) follow its GPS map, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - **GAVRA** (Discord `@loodygawra`): the "VI map support" and its map pictures, which the minimap and pause
   map's support for world map mods (`[MapPictures]`) is built on.
 - **molot** (Discord `@yourmolmolot`): the minimap icons in `scripts\Hud\Minimap` (shops, barbers, cars, fuel,

@@ -62,10 +62,12 @@ namespace ViExtras
         // what is on screen
         private string _popArt;
         private long _popUntil;
+
+        private readonly bool _popOn = Config.Get("Honor", "CentrePop", false);
         private bool _panelOn;
         private long _panelUntil;          // 0: until something hides it
-        private string _badge;             // "angel", "devil", "broken" or null
-        private Headshot _shot;            // the panel's mugshot, or null
+        private string _badge;
+        private Headshot _shot;
 
         // a toast waiting for its mugshot (client/main.lua's getMugshot runs first)
         private Message _pending;
@@ -78,7 +80,7 @@ namespace ViExtras
             public int Delta;
             public string Severity;
             public bool Broken;
-            public string Emoji;   // the tier face: "angel", "devil" or null
+            public string Emoji;
         }
 
         private sealed class Headshot
@@ -159,8 +161,11 @@ namespace ViExtras
                 bool up = d.Delta != 0 ? d.Delta > 0 : d.Severity == "good";
                 string face = d.Broken || d.Severity == "terrible" ? "terrible" : up ? "good" : "bad";
                 // onHonorPop: broken has no sign (and the crack); otherwise + / -.
-                _popArt = d.Broken ? "honor_pop_broken" : "honor_pop_" + (up ? "up_" : "down_") + face;
-                _popUntil = RealTime.Ms + PopMs;
+                if (_popOn)
+                {
+                    _popArt = d.Broken ? "honor_pop_broken" : "honor_pop_" + (up ? "up_" : "down_") + face;
+                    _popUntil = RealTime.Ms + PopMs;
+                }
             }
 
             if (d.PopOnly)
@@ -312,7 +317,19 @@ namespace ViExtras
             Art.Entry e = Art.Get(_popArt);
             if (e == null) return;
             float x = (Canvas.W - e.BoxW) * 0.5f + PopX, y = (Canvas.H - e.BoxH) * 0.5f + PopOffsetY;
-            Art.Draw(e, x, y, Color.White);
+            string face = ProfileFace();
+            if (face == null) Art.Draw(e, x, y, Color.White);
+            else if (_popArt == "honor_pop_broken")
+            {
+                // the broken pop is the face alone (no sign): the profile face where the old one sat
+                ProfileImage(face, x + 28.7f, y + 21.8f, 54f);
+            }
+            else
+            {
+                // the + / - from the old pop, then the character's criminal profile face where the old face sat
+                Art.Draw(Art.Get(_popArt.StartsWith("honor_pop_up") ? "honor_pop_sign_up" : "honor_pop_sign_down"), x, y, Color.White);
+                ProfileImage(face, x + 63.3f, y + 29.3f, 54f);
+            }
             if (Editing && !EditingPanel) Outline(x, y, e.BoxW, e.BoxH);
         }
 
@@ -325,6 +342,7 @@ namespace ViExtras
             if (panel == null) return;
             float x = Canvas.W - Canvas.W * RightCqw / 100f - panel.BoxW + PanelOffsetX;
             float y = Canvas.H - Bottom - panel.BoxH + PanelOffsetY;
+            if (x + panel.BoxW > Canvas.W * 0.5f) FeedRoom.Claim(y);   // GTA's feed stays above the panel (when it's on the right)
             if (Editing && EditingPanel) Outline(x, y, panel.BoxW, panel.BoxH);
 
             // The mug's padding box: under the hole in the panel picture.
@@ -339,7 +357,7 @@ namespace ViExtras
                 // lies under the mug's border ring, which the picture keeps opaque.
                 float s = Math.Max(pw, ph);
                 Function.Call(Hash.DRAW_SPRITE, _shot.Txd, _shot.Txd,
-                    (px + pw * 0.5f) / Canvas.W, (py + ph * 0.5f) / Canvas.H, s / Canvas.W, s / Canvas.H,
+                    (px + pw * 0.5f + Canvas.X0) / Canvas.RealW, (py + ph * 0.5f) / Canvas.H, s / Canvas.RealW, s / Canvas.H,
                     0f, 255, 255, 255, 255, false, 0);
             }
 
@@ -347,8 +365,33 @@ namespace ViExtras
             if (_badge != null)
             {
                 Art.Entry badge = Art.Get("honor_badge_" + _badge);
-                if (badge != null) Art.Draw(badge, x + BadgeX, y + BadgeY, Color.White);
+                string face = ProfileFace();
+                if (face != null && badge != null)
+                    ProfileImage(face, x + BadgeX + badge.BoxW * 0.5f, y + BadgeY + badge.BoxH * 0.5f, badge.BoxW * 1.2f);
+                else if (badge != null) Art.Draw(badge, x + BadgeX, y + BadgeY, Color.White);
             }
+        }
+
+        // 3.0.3: the honor pop and badge show the character's criminal profile face (the same face as the switch
+        // cards, [Switcher] ProfileFaces), not the old emoji faces. Null (faces off, or the pack not loaded): the old art.
+        private string _faceArt;
+        private long _faceAt;
+        private string ProfileFace()
+        {
+            long now = RealTime.Ms;
+            if (now - _faceAt > 250)
+            {
+                _faceAt = now;
+                try { _faceArt = Switcher.PlayerProfileFace?.Invoke(); } catch { _faceArt = null; }
+            }
+            return _faceArt;
+        }
+
+        // The face's picture is 128 square with the face about 106 across, centred on cx, cy.
+        private static void ProfileImage(string art, float cx, float cy, float size)
+        {
+            Art.Entry f = Art.Get(art);
+            if (f != null) Canvas.Image(f.Path, cx, cy, size, size, Color.White, true);
         }
 
         private static void DrawGradient(float x, float y, float w, float h)
@@ -362,7 +405,7 @@ namespace ViExtras
             int rows = Math.Max(1, (int)Math.Ceiling(h / CellH));
             // A few hundred rects: what is the same for a whole row or column is
             // worked out once, by the same sums as before, so not a pixel moves.
-            float sw = Canvas.W;
+            float sw = Canvas.RealW, x0f = Canvas.X0;
             if (_colX == null || _colX.Length < cols) { _colX = new float[cols]; _colW = new float[cols]; _colMx = new float[cols]; }
             for (int c = 0; c < cols; c++)
             {
@@ -370,7 +413,7 @@ namespace ViExtras
                 _colMx[c] = (x0 + x1) * 0.5f;
                 if (c == 0) x0 -= Bleed;
                 if (c == cols - 1) x1 += Bleed;
-                _colX[c] = (x0 + x1) * 0.5f / sw;
+                _colX[c] = ((x0 + x1) * 0.5f + x0f) / sw;
                 _colW[c] = (x1 - x0) / sw;
             }
             float fromR = GradFrom.R, fromG = GradFrom.G, fromB = GradFrom.B, toR = GradTo.R, toG = GradTo.G, toB = GradTo.B;

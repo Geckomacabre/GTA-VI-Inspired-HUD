@@ -271,12 +271,6 @@ namespace ViSwitch
             _jasonHeld = false;
         }
 
-        // ---- stores ----
-        // GTA keeps its stores locked for anyone but Michael, Franklin and Trevor, and GTA6Hud unlocks the clothes
-        // stores and Ammu-Nation for Lucia only (UpdateLuciaShopDoors), so as Jason every one was shut (the user: "all
-        // the clothes stores are locked i cant walk in them"). The same doors open for him, as GTA6Hud opens them:
-        // within 35 m of a clothes rack or an Ammu-Nation door, the closest door of each of its door models, four times
-        // a second. Its own lists (ShopStands' racks, AmmuCounters' doors, StoreDoorModels, AmmuDoorModels).
         const ulong DOOR_OF_TYPE = 0xF82D8F1926A02C3D;   // SET_STATE_OF_CLOSEST_DOOR_OF_TYPE
         const float StoreReach = 35f;
         Vector3[] _storeRacks, _ammuDoors;
@@ -346,6 +340,37 @@ namespace ViSwitch
                 Log("stores: GTA6Hud's store lists were not found (" + ex.Message + "); stores stay locked for Jason");
             }
             return _storeRacks != null;
+        }
+
+        FieldInfo _fHostSlot;
+        bool _hostSlotLooked, _hostSlotLogged, _hostSlotSet;
+
+        void JasonCash(int player)
+        {
+            if (!_jasonOn || _jasonHost < 0 || player == 0 || Call<int>(ENTITY_MODEL, player) != _jason)
+            {
+                // off Jason: the slot back as GTA6Hud keeps it (its Lucia tick sets it again for her)
+                if (_hostSlotSet && _fHostSlot != null) { try { _fHostSlot.SetValue(null, -1); } catch { } }
+                _hostSlotSet = false;
+                return;
+            }
+            if (!_hostSlotLooked)
+            {
+                _hostSlotLooked = true;
+                try { _fHostSlot = _hud?.GetType().Assembly.GetType("GTA6Hud.PlayerCash")?.GetField("HostSlot", BindingFlags.Public | BindingFlags.Static); } catch { }
+                Log(_fHostSlot != null ? "GTA6Hud's wallet found: Jason's money is his host's" : "GTA6Hud's PlayerCash.HostSlot not found: Jason's money may not count");
+            }
+            if (_fHostSlot == null) return;
+            try
+            {
+                if ((int)_fHostSlot.GetValue(null) != _jasonHost)
+                {
+                    _fHostSlot.SetValue(null, _jasonHost);
+                    _hostSlotSet = true;
+                    if (!_hostSlotLogged) { _hostSlotLogged = true; Log("  Jason's money: " + StoryNames[_jasonHost] + "'s"); }
+                }
+            }
+            catch { _fHostSlot = null; }
         }
 
         // As GTA6Hud does for Lucia: a mission starting while you're Jason takes you back to his host.
