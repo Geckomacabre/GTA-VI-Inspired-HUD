@@ -26,7 +26,7 @@ Made by **Geckomacabre**. Version 2.6 adds GTA VI's character switcher, heists a
 
 > [!NOTE]
 > **3.0 is a beta.** The newest download is **3.0 beta 14**. If something breaks, tell us on the [Discord](https://discord.gg/geckomacabre); the last finished version, [2.8.2](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/releases/tag/v2.8.2), is still there.
-> The files in this repository are already beta 15, which is still being tested. What is new is in the [changelog](CHANGELOG.md).
+> The files in this repository are beta 15, which is up as a [test build](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/releases/tag/v3.0.0-beta15) and has not been played yet. What is new is in the [changelog](CHANGELOG.md).
 
 > [!TIP]
 > ## 🔄 Updating? Just one file

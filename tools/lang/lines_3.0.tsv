@@ -1,0 +1,242 @@
+# The HUD's words new in 3.0, for scripts\Hud\Lang\<code>.txt (see lang_sync.py). Tab separated:
+# English	es	fr	de	it	pt-BR
+# Lines starting with "# ----" become section headings in every file. pl, ru, ko, ja, zh-Hans and zh-Hant get each
+# English line with nothing after " = ", which shows English until someone fills it in.
+# {0}, {1}... stand for a number, a price or a name, as in the files themselves.
+# ---- 3.0: stash bag and pick-ups (ViExtras) ----
+STASH BAG	BOLSA DEL BOTÍN	SAC DE BUTIN	BEUTETASCHE	BORSA DEL BOTTINO	BOLSA DO BOTIM
+Stash bag	Bolsa del botín	Sac de butin	Beutetasche	Borsa del bottino	Bolsa do botim
+LOOT	BOTÍN	BUTIN	BEUTE	BOTTINO	BOTIM
+GOODS	MERCANCÍA	MARCHANDISE	WARE	MERCE	MERCADORIA
+GUN	ARMA	ARME	WAFFE	ARMA	ARMA
+SPARE MASK	MÁSCARA DE REPUESTO	MASQUE DE RECHANGE	ERSATZMASKE	MASCHERA DI RISERVA	MÁSCARA RESERVA
+CHANGE OF CLOTHES	MUDA DE ROPA	TENUE DE RECHANGE	WECHSELKLEIDUNG	CAMBIO D'ABITI	MUDA DE ROUPA
+DROP BAG	SOLTAR BOLSA	LÂCHER LE SAC	TASCHE FALLEN LASSEN	LASCIA LA BORSA	LARGAR BOLSA
+EMPTY	VACÍO	VIDE	LEER	VUOTO	VAZIO
+PACKED	GUARDADO	RANGÉ	VERSTAUT	RIPOSTO	GUARDADO
+PACK THESE	GUARDAR ESTA ROPA	RANGER CETTE TENUE	DIESES OUTFIT EINPACKEN	METTI QUESTI ABITI	GUARDAR ESTA ROUPA
+STORE BAG	GUARDAR BOLSA	RANGER LE SAC	TASCHE VERSTAUEN	METTI LA BORSA	GUARDAR BOLSA
+TAKE BAG	COGER BOLSA	PRENDRE LE SAC	TASCHE NEHMEN	PRENDI LA BORSA	PEGAR BOLSA
+TAKE BAG  ${0}	COGER BOLSA  ${0}	PRENDRE LE SAC  ${0}	TASCHE NEHMEN  ${0}	PRENDI LA BORSA  ${0}	PEGAR BOLSA  ${0}
+PICK UP BAG	RECOGER BOLSA	RAMASSER LE SAC	TASCHE AUFHEBEN	RACCOGLI LA BORSA	PEGAR BOLSA
+PICK UP {0}	RECOGER {0}	RAMASSER {0}	{0} AUFHEBEN	RACCOGLI {0}	PEGAR {0}
+HAT	SOMBRERO	CHAPEAU	HUT	CAPPELLO	CHAPÉU
+GLASSES	GAFAS	LUNETTES	BRILLE	OCCHIALI	ÓCULOS
+DUFFEL BAG	BOLSA DE DEPORTE	SAC DE SPORT	SPORTTASCHE	BORSONE	BOLSA DE VIAGEM
+BACKPACK	MOCHILA	SAC À DOS	RUCKSACK	ZAINO	MOCHILA
+CASE	MALETÍN	MALLETTE	KOFFER	VALIGETTA	MALETA
+BEER	CERVEZA	BIÈRE	BIER	BIRRA	CERVEJA
+BURGER	HAMBURGUESA	BURGER	BURGER	HAMBURGER	HAMBÚRGUER
+CHIPS	PATATAS FRITAS	CHIPS	CHIPS	PATATINE	SALGADINHO
+CHOCOLATE	CHOCOLATE	CHOCOLAT	SCHOKOLADE	CIOCCOLATO	CHOCOLATE
+COFFEE	CAFÉ	CAFÉ	KAFFEE	CAFFÈ	CAFÉ
+COLA	COLA	COLA	COLA	COLA	COLA
+ENERGY DRINK	BEBIDA ENERGÉTICA	BOISSON ÉNERGISANTE	ENERGYDRINK	BEVANDA ENERGETICA	ENERGÉTICO
+HOT DOG	PERRITO CALIENTE	HOT-DOG	HOTDOG	HOT DOG	CACHORRO-QUENTE
+SANDWICH	SÁNDWICH	SANDWICH	SANDWICH	PANINO	SANDUÍCHE
+SODA	REFRESCO	SODA	LIMO	BIBITA	REFRIGERANTE
+WATER	AGUA	EAU	WASSER	ACQUA	ÁGUA
++ {0}	+ {0}	+ {0}	+ {0}	+ {0}	+ {0}
+You already have a bag on	Ya llevas una bolsa	Vous portez déjà un sac	Du trägst schon eine Tasche	Hai già una borsa addosso	Você já está com uma bolsa
+Stash bags are off ([Inventory] StashBag)	Las bolsas del botín están desactivadas ([Inventory] StashBag)	Les sacs de butin sont désactivés ([Inventory] StashBag)	Beutetaschen sind aus ([Inventory] StashBag)	Le borse del bottino sono disattivate ([Inventory] StashBag)	As bolsas do botim estão desativadas ([Inventory] StashBag)
+Stash bag: B to open it	Bolsa del botín: B para abrirla	Sac de butin : B pour l'ouvrir	Beutetasche: B zum Öffnen	Borsa del bottino: B per aprirla	Bolsa do botim: B para abrir
+No hat fits this character	Ningún sombrero le queda bien a este personaje	Aucun chapeau ne va à ce personnage	Diesem Charakter passt kein Hut	Nessun cappello sta bene a questo personaggio	Nenhum chapéu serve neste personagem
+No glasses fit this character	Ningunas gafas le quedan bien a este personaje	Aucunes lunettes ne vont à ce personnage	Diesem Charakter passt keine Brille	Nessun paio di occhiali sta bene a questo personaggio	Nenhum óculos serve neste personagem
+Hat on: on the wheel's ITEMS page from now on	Sombrero puesto: desde ahora, en la página ITEMS de la rueda	Chapeau mis : désormais sur la page ITEMS de la roue	Hut auf: ab jetzt auf der Seite ITEMS im Rad	Cappello indossato: da ora nella pagina ITEMS della ruota	Chapéu colocado: agora na página ITEMS da roda
+Glasses on: on the wheel's ITEMS page from now on	Gafas puestas: desde ahora, en la página ITEMS de la rueda	Lunettes mises : désormais sur la page ITEMS de la roue	Brille auf: ab jetzt auf der Seite ITEMS im Rad	Occhiali indossati: da ora nella pagina ITEMS della ruota	Óculos colocados: agora na página ITEMS da roda
+Can't drop the bag now	Ahora no puedes soltar la bolsa	Impossible de lâcher le sac maintenant	Du kannst die Tasche jetzt nicht fallen lassen	Ora non puoi lasciare la borsa	Não dá para largar a bolsa agora
+This car has no plate: its trunk can't keep the bag	Este coche no tiene matrícula: su maletero no puede guardar la bolsa	Ce véhicule n'a pas de plaque : son coffre ne peut pas garder le sac	Dieses Auto hat kein Kennzeichen: Sein Kofferraum kann die Tasche nicht aufbewahren	Quest'auto non ha la targa: il bagagliaio non può tenere la borsa	Este carro não tem placa: o porta-malas não pode guardar a bolsa
+Bag stored in the trunk	Bolsa guardada en el maletero	Sac rangé dans le coffre	Tasche im Kofferraum verstaut	Borsa messa nel bagagliaio	Bolsa guardada no porta-malas
+Bag taken from the trunk	Bolsa sacada del maletero	Sac repris dans le coffre	Tasche aus dem Kofferraum genommen	Borsa presa dal bagagliaio	Bolsa retirada do porta-malas
+{0} in the bag	{0} en la bolsa	{0} dans le sac	{0} in der Tasche	{0} nella borsa	{0} na bolsa
+A change of clothes in the bag	Una muda de ropa en la bolsa	Une tenue de rechange dans le sac	Wechselkleidung in der Tasche	Un cambio d'abiti nella borsa	Uma muda de roupa na bolsa
+Not in a vehicle	En un vehículo no	Pas dans un véhicule	Nicht im Fahrzeug	Non in un veicolo	Não dentro de um veículo
+# ---- 3.0: store fridges and vending machines (ViExtras) ----
+BROWSE	VER PRODUCTOS	PARCOURIR	ANSEHEN	SFOGLIA	VER PRODUTOS
+BUY GUMBALL (${0})	COMPRAR CHICLE (${0})	ACHETER UN CHEWING-GUM (${0})	KAUGUMMI KAUFEN (${0})	COMPRA UNA GOMMA (${0})	COMPRAR CHICLETE (${0})
+Health buffed	Salud reforzada	Santé renforcée	Gesundheit gestärkt	Salute potenziata	Saúde reforçada
+Stamina buffed	Resistencia reforzada	Endurance renforcée	Ausdauer gestärkt	Resistenza potenziata	Vigor reforçado
+Focus buffed	Concentración reforzada	Concentration renforcée	Fokus gestärkt	Concentrazione potenziata	Foco reforçado
+ESPRESSO	CAFÉ SOLO	EXPRESSO	ESPRESSO	ESPRESSO	EXPRESSO
+HERBAL TEA	INFUSIÓN	TISANE	KRÄUTERTEE	TISANA	CHÁ DE ERVAS
+REGULAR LATTE	CAFÉ CON LECHE	CAFÉ LATTE	LATTE	CAFFELATTE	CAFÉ COM LEITE
+ECOLA SODA	REFRESCO ECOLA	SODA ECOLA	ECOLA LIMO	BIBITA ECOLA	REFRIGERANTE ECOLA
+MR ENIGMA SODA	REFRESCO MR ENIGMA	SODA MR ENIGMA	MR ENIGMA LIMO	BIBITA MR ENIGMA	REFRIGERANTE MR ENIGMA
+SPRUNK SODA	REFRESCO SPRUNK	SODA SPRUNK	SPRUNK LIMO	BIBITA SPRUNK	REFRIGERANTE SPRUNK
+RAINE WATER	AGUA RAINE	EAU RAINE	RAINE WASSER	ACQUA RAINE	ÁGUA RAINE
+FLAMING O'S CHILI CHIPS	PATATAS FLAMING O'S AL CHILE	CHIPS AU PIMENT FLAMING O'S	FLAMING O'S CHILI-CHIPS	PATATINE AL PEPERONCINO FLAMING O'S	SALGADINHO DE PIMENTA FLAMING O'S
+METEORITE BAR	BARRITA METEORITE	BARRE METEORITE	METEORITE-RIEGEL	BARRETTA METEORITE	BARRA METEORITE
+QUADS CHIPS	PATATAS QUADS	CHIPS QUADS	QUADS CHIPS	PATATINE QUADS	SALGADINHO QUADS
+BOCADILLOS CHIPS	PATATAS BOCADILLOS	CHIPS BOCADILLOS	BOCADILLOS CHIPS	PATATINE BOCADILLOS	SALGADINHO BOCADILLOS
+CANDYBOX MILK CHOCOLATE	CHOCOLATE CON LECHE CANDYBOX	CHOCOLAT AU LAIT CANDYBOX	CANDYBOX VOLLMILCHSCHOKOLADE	CIOCCOLATO AL LATTE CANDYBOX	CHOCOLATE AO LEITE CANDYBOX
+CIGARETTES	CIGARRILLOS	CIGARETTES	ZIGARETTEN	SIGARETTE	CIGARROS
+JUNK ENERGY DRINK	BEBIDA ENERGÉTICA JUNK	BOISSON ÉNERGISANTE JUNK	JUNK ENERGYDRINK	BEVANDA ENERGETICA JUNK	ENERGÉTICO JUNK
+PISSWASSER BEER	CERVEZA PISSWASSER	BIÈRE PISSWASSER	PISSWASSER BIER	BIRRA PISSWASSER	CERVEJA PISSWASSER
+LOGGER BEER	CERVEZA LOGGER	BIÈRE LOGGER	LOGGER BIER	BIRRA LOGGER	CERVEJA LOGGER
+# ---- 3.0: heat, skills, gyms, compass (ViExtras) ----
+Appearance heat cleared	Ya no te buscan por tu aspecto	Signalement physique effacé	Fahndung nach Aussehen aufgehoben	Segnalazione dell'aspetto cancellata	Não te procuram mais pela aparência
+Outfit heat cleared	Ya no te buscan por tu ropa	Signalement de la tenue effacé	Fahndung nach Kleidung aufgehoben	Segnalazione dell'abbigliamento cancellata	Não te procuram mais pela roupa
+Vehicle heat cleared	Ya no buscan tu vehículo	Signalement du véhicule effacé	Fahndung nach Fahrzeug aufgehoben	Segnalazione del veicolo cancellata	Não procuram mais o seu veículo
+Lung capacity	Capacidad pulmonar	Capacité pulmonaire	Lungenkapazität	Capacità polmonare	Capacidade pulmonar
+Gym: {0}	Gimnasio: {0}	Salle de sport : {0}	Fitnessstudio: {0}	Palestra: {0}	Academia: {0}
+COMPASS	BRÚJULA	BOUSSOLE	KOMPASS	BUSSOLA	BÚSSOLA
+# ---- 3.0: radio menu and vehicle controls (ViExtras) ----
+VEHICLE	VEHÍCULO	VÉHICULE	FAHRZEUG	VEICOLO	VEÍCULO
+RADIO	RADIO	RADIO	RADIO	RADIO	RÁDIO
+ON DEMAND	A LA CARTA	À LA DEMANDE	AUF ABRUF	ON DEMAND	SOB DEMANDA
+TURN ON	ENCENDER	ALLUMER	EINSCHALTEN	ACCENDI	LIGAR
+TURN OFF	APAGAR	ÉTEINDRE	AUSSCHALTEN	SPEGNI	DESLIGAR
+NEXT SONG	SIGUIENTE CANCIÓN	CHANSON SUIVANTE	NÄCHSTER SONG	BRANO SUCCESSIVO	PRÓXIMA MÚSICA
+HEADLIGHTS	FAROS	PHARES	SCHEINWERFER	FARI	FARÓIS
+TURN ON - LOW	ENCENDER - CORTAS	ALLUMER - CODES	EINSCHALTEN - ABBLENDLICHT	ACCENDI - ANABBAGLIANTI	LIGAR - BAIXO
+LOW BEAM	LUCES CORTAS	CODES	ABBLENDLICHT	ANABBAGLIANTI	FAROL BAIXO
+TURN ON - HIGH	ENCENDER - LARGAS	ALLUMER - PLEINS PHARES	EINSCHALTEN - FERNLICHT	ACCENDI - ABBAGLIANTI	LIGAR - ALTO
+HIGH BEAM	LUCES LARGAS	PLEINS PHARES	FERNLICHT	ABBAGLIANTI	FAROL ALTO
+TURN ON - AUTO	ENCENDER - AUTO	ALLUMER - AUTO	EINSCHALTEN - AUTO	ACCENDI - AUTO	LIGAR - AUTOMÁTICO
+AUTOMATIC	AUTOMÁTICO	AUTOMATIQUE	AUTOMATIK	AUTOMATICO	AUTOMÁTICO
+HAZARDS	LUCES DE EMERGENCIA	FEUX DE DÉTRESSE	WARNBLINKER	QUATTRO FRECCE	PISCA-ALERTA
+UNDERGLOW	NEONES	NÉONS	UNTERBODENBELEUCHTUNG	NEON SOTTOSCOCCA	NEON
+ENGINE	MOTOR	MOTEUR	MOTOR	MOTORE	MOTOR
+TRUNK	MALETERO	COFFRE	KOFFERRAUM	BAGAGLIAIO	PORTA-MALAS
+HOOD	CAPÓ	CAPOT	MOTORHAUBE	COFANO	CAPÔ
+DOORS	PUERTAS	PORTIÈRES	TÜREN	PORTIERE	PORTAS
+ALL DOORS	TODAS LAS PUERTAS	TOUTES LES PORTIÈRES	ALLE TÜREN	TUTTE LE PORTIERE	TODAS AS PORTAS
+WINDOWS	VENTANILLAS	VITRES	FENSTER	FINESTRINI	JANELAS
+ALL WINDOWS	TODAS LAS VENTANILLAS	TOUTES LES VITRES	ALLE FENSTER	TUTTI I FINESTRINI	TODAS AS JANELAS
+OPEN	ABIERTO	OUVERT	OFFEN	APERTO	ABERTO
+CLOSED	CERRADO	FERMÉ	GESCHLOSSEN	CHIUSO	FECHADO
+ROLL UP	SUBIR	REMONTER	HOCHFAHREN	ALZA	SUBIR
+ROLL DOWN	BAJAR	BAISSER	RUNTERFAHREN	ABBASSA	ABAIXAR
+SEAT	ASIENTO	SIÈGE	SITZ	SEDILE	ASSENTO
+NEXT SEAT	SIGUIENTE ASIENTO	SIÈGE SUIVANT	NÄCHSTER SITZ	SEDILE SUCCESSIVO	PRÓXIMO ASSENTO
+CHOOSE SEAT	ELEGIR ASIENTO	CHOISIR UN SIÈGE	SITZ WÄHLEN	SCEGLI IL SEDILE	ESCOLHER ASSENTO
+SEAT {0}	ASIENTO {0}	SIÈGE {0}	SITZ {0}	SEDILE {0}	ASSENTO {0}
+SIT HERE	SENTARSE AQUÍ	S'ASSEOIR ICI	HIER SITZEN	SIEDITI QUI	SENTAR AQUI
+DRIVER	CONDUCTOR	CONDUCTEUR	FAHRER	CONDUCENTE	MOTORISTA
+PASSENGER	PASAJERO	PASSAGER	BEIFAHRER	PASSEGGERO	PASSAGEIRO
+FRONT LEFT	DELANTE IZQUIERDA	AVANT GAUCHE	VORNE LINKS	DAVANTI SINISTRA	FRENTE ESQUERDA
+FRONT RIGHT	DELANTE DERECHA	AVANT DROITE	VORNE RECHTS	DAVANTI DESTRA	FRENTE DIREITA
+REAR LEFT	DETRÁS IZQUIERDA	ARRIÈRE GAUCHE	HINTEN LINKS	DIETRO SINISTRA	TRÁS ESQUERDA
+REAR RIGHT	DETRÁS DERECHA	ARRIÈRE DROITE	HINTEN RECHTS	DIETRO DESTRA	TRÁS DIREITA
+LEFT INDICATOR	INTERMITENTE IZQUIERDO	CLIGNOTANT GAUCHE	BLINKER LINKS	FRECCIA SINISTRA	SETA ESQUERDA
+RIGHT INDICATOR	INTERMITENTE DERECHO	CLIGNOTANT DROIT	BLINKER RECHTS	FRECCIA DESTRA	SETA DIREITA
+INTERIOR LIGHT	LUZ INTERIOR	PLAFONNIER	INNENLICHT	LUCE INTERNA	LUZ INTERNA
+TOGGLE	ALTERNAR	BASCULER	UMSCHALTEN	ATTIVA/DISATTIVA	ALTERNAR
+CURRENT	ACTUAL	ACTUEL	AKTUELL	ATTUALE	ATUAL
+# FREE stays English: the radio menu's free seat and ViCustoms' "FREE" price (gratis) share the key.
+FREE
+OCCUPIED	OCUPADO	OCCUPÉ	BESETZT	OCCUPATO	OCUPADO
+# ---- 3.0: character switch (ViSwitch) ----
+The game didn't switch to {0}. The HUD switches with {1}: if another mod uses {1}, change that mod's key. Otherwise the story isn't letting you switch to {0} yet.	El juego no ha cambiado a {0}. El HUD cambia con {1}: si otro mod usa {1}, cambia la tecla de ese mod. Si no, la historia aún no te deja cambiar a {0}.	Le jeu n'est pas passé à {0}. Le HUD change avec {1} : si un autre mod utilise {1}, changez la touche de ce mod. Sinon, l'histoire ne vous laisse pas encore passer à {0}.	Das Spiel hat nicht zu {0} gewechselt. Das HUD wechselt mit {1}: Wenn ein anderer Mod {1} nutzt, ändere dessen Taste. Sonst lässt dich die Story noch nicht zu {0} wechseln.	Il gioco non è passato a {0}. L'HUD cambia con {1}: se un'altra mod usa {1}, cambia il tasto di quella mod. Altrimenti la storia non ti lascia ancora passare a {0}.	O jogo não trocou para {0}. O HUD troca com {1}: se outro mod usa {1}, mude a tecla desse mod. Senão, a história ainda não deixa você trocar para {0}.
+The game didn't switch to {0}. The story may not be letting you switch to {0} yet.	El juego no ha cambiado a {0}. Puede que la historia aún no te deje cambiar a {0}.	Le jeu n'est pas passé à {0}. L'histoire ne vous laisse peut-être pas encore passer à {0}.	Das Spiel hat nicht zu {0} gewechselt. Vielleicht lässt dich die Story noch nicht zu {0} wechseln.	Il gioco non è passato a {0}. Forse la storia non ti lascia ancora passare a {0}.	O jogo não trocou para {0}. Talvez a história ainda não deixe você trocar para {0}.
+The game won't switch to {0}: {1}.	El juego no cambia a {0}: {1}.	Le jeu refuse de passer à {0} : {1}.	Das Spiel wechselt nicht zu {0}: {1}.	Il gioco non passa a {0}: {1}.	O jogo não troca para {0}: {1}.
+The game won't switch to {0} right now. It refuses during missions, and before the story unlocks a character.	Ahora el juego no cambia a {0}. No lo hace durante las misiones ni antes de que la historia desbloquee al personaje.	Le jeu refuse de passer à {0} pour l'instant. Il refuse pendant les missions, et avant que l'histoire ne débloque un personnage.	Das Spiel wechselt gerade nicht zu {0}. Während Missionen geht es nicht, und auch nicht, bevor die Story einen Charakter freischaltet.	Il gioco ora non passa a {0}. Non lo fa durante le missioni, né prima che la storia sblocchi un personaggio.	O jogo não troca para {0} agora. Ele não troca durante missões, nem antes de a história liberar o personagem.
+you're wanted by the police	te busca la policía	vous êtes recherché par la police	du wirst von der Polizei gesucht	sei ricercato dalla polizia	você é procurado pela polícia
+a mission is running	hay una misión en curso	une mission est en cours	eine Mission läuft	è in corso una missione	há uma missão em andamento
+a cutscene is playing	se está reproduciendo una escena	une cinématique est en cours	eine Zwischensequenz läuft	è in corso una scena d'intermezzo	uma cena está passando
+you're being arrested	te están arrestando	vous êtes en train d'être arrêté	du wirst gerade verhaftet	ti stanno arrestando	você está sendo preso
+you're knocked down	estás en el suelo	vous êtes à terre	du liegst am Boden	sei a terra	você está caído
+the phone camera is open	la cámara del teléfono está abierta	l'appareil photo du téléphone est ouvert	die Handykamera ist offen	la fotocamera del telefono è aperta	a câmera do celular está aberta
+the game has switching turned off right now	el juego tiene el cambio desactivado ahora mismo	le jeu a désactivé le changement pour l'instant	das Spiel hat das Wechseln gerade ausgeschaltet	il gioco ha disattivato il cambio in questo momento	o jogo está com a troca desativada agora
+# ---- 3.0: GTA6Hud's pause menu, map and skills (its text goes through the same files) ----
+QUIT GAME	SALIR DEL JUEGO	QUITTER LE JEU	SPIEL BEENDEN	ESCI DAL GIOCO	SAIR DO JOGO
+QUIT GAME?	¿SALIR DEL JUEGO?	QUITTER LE JEU ?	SPIEL BEENDEN?	USCIRE DAL GIOCO?	SAIR DO JOGO?
+Quit to the desktop. Unsaved progress will be lost.	Salir al escritorio. Se perderá el progreso no guardado.	Quitter vers le bureau. La progression non sauvegardée sera perdue.	Zum Desktop beenden. Nicht gespeicherter Fortschritt geht verloren.	Esci al desktop. I progressi non salvati andranno persi.	Sair para a área de trabalho. O progresso não salvo será perdido.
+CANCEL	CANCELAR	ANNULER	ABBRECHEN	ANNULLA	CANCELAR
+RESUME	REANUDAR	REPRENDRE	FORTSETZEN	RIPRENDI	CONTINUAR
+SCROLL	DESPLAZAR	DÉFILER	SCROLLEN	SCORRI	ROLAR
+HELP	AYUDA	AIDE	HILFE	AIUTO	AJUDA
+Your Social Club friends, and who's online.	Tus amigos de Social Club y quién está conectado.	Vos amis Social Club et qui est en ligne.	Deine Social-Club-Freunde und wer online ist.	I tuoi amici del Social Club e chi è online.	Seus amigos do Social Club e quem está online.
+CHALLENGES / COLLECTABLES	DESAFÍOS / COLECCIONABLES	DÉFIS / OBJETS À COLLECTIONNER	HERAUSFORDERUNGEN / SAMMELOBJEKTE	SFIDE / COLLEZIONABILI	DESAFIOS / COLECIONÁVEIS
+CRIMINAL PROFILE	PERFIL CRIMINAL	PROFIL CRIMINEL	KRIMINELLES PROFIL	PROFILO CRIMINALE	PERFIL CRIMINAL
+GAME PROGRESS {0}%	PROGRESO DEL JUEGO {0}%	PROGRESSION DU JEU {0} %	SPIELFORTSCHRITT {0} %	PROGRESSI DI GIOCO {0}%	PROGRESSO DO JOGO {0}%
+ON SCREEN	EN PANTALLA	À L'ÉCRAN	AUF DEM BILDSCHIRM	SU SCHERMO	NA TELA
+Shows the minimap at the bottom left.	Muestra el minimapa abajo a la izquierda.	Affiche la mini-carte en bas à gauche.	Zeigt die Minikarte unten links.	Mostra la minimappa in basso a sinistra.	Mostra o minimapa no canto inferior esquerdo.
+Shows your health, stamina and special ability bars at the top left.	Muestra tus barras de salud, resistencia y habilidad especial arriba a la izquierda.	Affiche vos barres de santé, d'endurance et de capacité spéciale en haut à gauche.	Zeigt deine Leisten für Gesundheit, Ausdauer und Spezialfähigkeit oben links.	Mostra le barre di salute, resistenza e abilità speciale in alto a sinistra.	Mostra suas barras de saúde, vigor e habilidade especial no canto superior esquerdo.
+Shows the markers on things you can use in the world.	Muestra los marcadores de lo que puedes usar en el mundo.	Affiche les marqueurs sur ce que vous pouvez utiliser dans le monde.	Zeigt Markierungen an Dingen, die du in der Welt benutzen kannst.	Mostra i segnalini sulle cose che puoi usare nel mondo.	Mostra os marcadores nas coisas que você pode usar no mundo.
+Shows notifications and texts on screen.	Muestra notificaciones y mensajes en pantalla.	Affiche les notifications et les messages à l'écran.	Zeigt Benachrichtigungen und Nachrichten auf dem Bildschirm.	Mostra notifiche e messaggi sullo schermo.	Mostra notificações e mensagens na tela.
+Shows the vehicle's name card and its engine and fuel icons.	Muestra la ficha del vehículo y sus iconos de motor y combustible.	Affiche la fiche du véhicule et ses icônes de moteur et de carburant.	Zeigt die Fahrzeugkarte mit Motor- und Tanksymbol.	Mostra la scheda del veicolo e le icone di motore e carburante.	Mostra a ficha do veículo e os ícones de motor e combustível.
+Plays chase music while the police are after you.	Pone música de persecución mientras te persigue la policía.	Joue une musique de poursuite quand la police est à vos trousses.	Spielt Verfolgungsmusik, solange die Polizei hinter dir her ist.	Riproduce musica d'inseguimento quando la polizia ti insegue.	Toca música de perseguição enquanto a polícia está atrás de você.
+Slows down and follows the last enemy you take out.	Ralentiza la acción y sigue al último enemigo que abates.	Ralentit et suit le dernier ennemi que vous éliminez.	Verlangsamt und folgt dem letzten Gegner, den du ausschaltest.	Rallenta e segue l'ultimo nemico che elimini.	Desacelera e acompanha o último inimigo que você derruba.
+Shows a cinematic camera when you crash hard.	Muestra una cámara cinematográfica cuando chocas fuerte.	Affiche une caméra cinématique lors d'un gros accident.	Zeigt bei einem schweren Unfall eine Kinokamera.	Mostra una telecamera cinematografica quando fai un brutto incidente.	Mostra uma câmera cinematográfica quando você bate forte.
+Changes the minimap's colours with the time of day.	Cambia los colores del minimapa según la hora del día.	Change les couleurs de la mini-carte selon l'heure de la journée.	Ändert die Farben der Minikarte mit der Tageszeit.	Cambia i colori della minimappa in base all'ora del giorno.	Muda as cores do minimapa conforme a hora do dia.
+Shows the minimap only while you're in a vehicle or wanted.	Muestra el minimapa solo cuando vas en un vehículo o te busca la policía.	N'affiche la mini-carte que dans un véhicule ou quand vous êtes recherché.	Zeigt die Minikarte nur im Fahrzeug oder bei Fahndung.	Mostra la minimappa solo in un veicolo o quando sei ricercato.	Mostra o minimapa só quando você está num veículo ou é procurado.
+Shows the police search area on the minimap while you're wanted.	Muestra la zona de búsqueda de la policía en el minimapa mientras te buscan.	Affiche la zone de recherche de la police sur la mini-carte quand vous êtes recherché.	Zeigt das Suchgebiet der Polizei auf der Minikarte, solange du gesucht wirst.	Mostra l'area di ricerca della polizia sulla minimappa quando sei ricercato.	Mostra a área de busca da polícia no minimapa enquanto você é procurado.
+Shows your long guns on your character's back.	Muestra tus armas largas a la espalda del personaje.	Affiche vos armes longues dans le dos du personnage.	Zeigt deine Langwaffen auf dem Rücken deines Charakters.	Mostra le armi lunghe sulla schiena del personaggio.	Mostra suas armas longas nas costas do personagem.
+Plays an animation when you draw a weapon.	Reproduce una animación al sacar un arma.	Joue une animation quand vous dégainez une arme.	Spielt eine Animation, wenn du eine Waffe ziehst.	Riproduce un'animazione quando estrai un'arma.	Reproduz uma animação ao sacar uma arma.
+Shows the compass strip at the top of the screen, with your heading, nearby places and your destination.	Muestra la brújula en la parte superior de la pantalla, con tu rumbo, los lugares cercanos y tu destino.	Affiche la boussole en haut de l'écran, avec votre cap, les lieux proches et votre destination.	Zeigt den Kompass oben am Bildschirm, mit deiner Richtung, Orten in der Nähe und deinem Ziel.	Mostra la bussola in alto sullo schermo, con la direzione, i luoghi vicini e la destinazione.	Mostra a bússola no topo da tela, com sua direção, os lugares próximos e seu destino.
+Graphics, display, audio and controls: GTA's own settings.	Gráficos, pantalla, audio y controles: los ajustes del propio GTA.	Graphismes, affichage, audio et commandes : les réglages de GTA.	Grafik, Anzeige, Audio und Steuerung: die Einstellungen von GTA selbst.	Grafica, schermo, audio e comandi: le impostazioni di GTA.	Gráficos, tela, áudio e controles: as configurações do próprio GTA.
+DESTINATION	DESTINO	DESTINATION	ZIEL	DESTINAZIONE	DESTINO
+SET DESTINATION	FIJAR DESTINO	DÉFINIR LA DESTINATION	ZIEL SETZEN	IMPOSTA DESTINAZIONE	DEFINIR DESTINO
+REMOVE DESTINATION	QUITAR DESTINO	SUPPRIMER LA DESTINATION	ZIEL ENTFERNEN	RIMUOVI DESTINAZIONE	REMOVER DESTINO
+RECENTER	CENTRAR	RECENTRER	ZENTRIEREN	CENTRA	CENTRALIZAR
+INDEX	ÍNDICE	INDEX	INDEX	INDICE	ÍNDICE
+Fence: {0}	Perista: {0}	Receleur : {0}	Hehler: {0}	Ricettatore: {0}	Receptador: {0}
+STAMINA	RESISTENCIA	ENDURANCE	AUSDAUER	RESISTENZA	VIGOR
+STRENGTH	FUERZA	FORCE	STÄRKE	FORZA	FORÇA
+HEALTH	SALUD	SANTÉ	GESUNDHEIT	SALUTE	SAÚDE
+LUNG CAPACITY	CAPACIDAD PULMONAR	CAPACITÉ PULMONAIRE	LUNGENKAPAZITÄT	CAPACITÀ POLMONARE	CAPACIDADE PULMONAR
+SHOOTING	PUNTERÍA	TIR	SCHIESSEN	TIRO	TIRO
+STEALTH	SIGILO	DISCRÉTION	TARNUNG	FURTIVITÀ	FURTIVIDADE
+DRIVING	CONDUCCIÓN	CONDUITE	FAHREN	GUIDA	DIREÇÃO
+FLYING	VUELO	PILOTAGE	FLIEGEN	VOLO	PILOTAGEM
+WHEELIE	CABALLITO	WHEELING	WHEELIE	IMPENNATA	EMPINADA
+Already registered to you.	Ya está registrado a tu nombre.	Déjà enregistré à votre nom.	Bereits auf dich zugelassen.	Già registrato a tuo nome.	Já está registrado no seu nome.
+YOURS	TUYO	À VOUS	DEINS	TUO	SEU
+A slim jim opens it quietly: ${0} from a store clerk.	Un slim jim lo abre sin ruido: ${0} en el mostrador de una tienda.	Un slim jim l'ouvre discrètement : ${0} auprès d'un vendeur de supérette.	Ein Slim Jim öffnet es leise: ${0} beim Verkäufer eines Ladens.	Uno slim jim lo apre senza rumore: ${0} dal commesso di un negozio.	Um slim jim abre sem barulho: ${0} com o atendente de uma loja.
+Electronic lock: a slim jim won't open it. Buy a key cloner from a store clerk (${0}).	Cerradura electrónica: un slim jim no la abre. Compra un clonador de llaves en el mostrador de una tienda (${0}).	Serrure électronique : un slim jim ne l'ouvrira pas. Achetez un cloneur de clés auprès d'un vendeur de supérette (${0}).	Elektronisches Schloss: Ein Slim Jim öffnet es nicht. Kauf einen Schlüsselkopierer beim Verkäufer eines Ladens (${0}).	Serratura elettronica: uno slim jim non la apre. Compra un clonatore di chiavi dal commesso di un negozio (${0}).	Fechadura eletrônica: um slim jim não abre. Compre um clonador de chave com o atendente de uma loja (${0}).
+Electronic lock: a slim jim won't open it. Buy a key cloner from a store clerk (${0}), or sell {1} more cars to a fence.	Cerradura electrónica: un slim jim no la abre. Compra un clonador de llaves en el mostrador de una tienda (${0}) o vende {1} coches más a un perista.	Serrure électronique : un slim jim ne l'ouvrira pas. Achetez un cloneur de clés auprès d'un vendeur de supérette (${0}), ou vendez encore {1} véhicules à un receleur.	Elektronisches Schloss: Ein Slim Jim öffnet es nicht. Kauf einen Schlüsselkopierer beim Verkäufer eines Ladens (${0}) oder verkauf noch {1} Autos an einen Hehler.	Serratura elettronica: uno slim jim non la apre. Compra un clonatore di chiavi dal commesso di un negozio (${0}) o vendi altre {1} auto a un ricettatore.	Fechadura eletrônica: um slim jim não abre. Compre um clonador de chave com o atendente de uma loja (${0}) ou venda mais {1} carros a um receptador.
+Electronic lock: a slim jim won't open it. Buy a key cloner from a store clerk (${0}), or sell {1} more car to a fence.	Cerradura electrónica: un slim jim no la abre. Compra un clonador de llaves en el mostrador de una tienda (${0}) o vende {1} coche más a un perista.	Serrure électronique : un slim jim ne l'ouvrira pas. Achetez un cloneur de clés auprès d'un vendeur de supérette (${0}), ou vendez encore {1} véhicule à un receleur.	Elektronisches Schloss: Ein Slim Jim öffnet es nicht. Kauf einen Schlüsselkopierer beim Verkäufer eines Ladens (${0}) oder verkauf noch {1} Auto an einen Hehler.	Serratura elettronica: uno slim jim non la apre. Compra un clonatore di chiavi dal commesso di un negozio (${0}) o vendi ancora {1} auto a un ricettatore.	Fechadura eletrônica: um slim jim não abre. Compre um clonador de chave com o atendente de uma loja (${0}) ou venda mais {1} carro a um receptador.
+# ---- 3.0: GTA6Hud's tips and notices (chain step 36) ----
+The staff here won't provide services right now.	El personal no te atenderá ahora mismo.	Le personnel ne vous servira pas pour le moment.	Das Personal bedient dich gerade nicht.	Il personale non ti servirà in questo momento.	A equipe não vai te atender agora.
+GTA VI HUD: the pause menu's art (the vihudfonts pack) isn't loaded, so GTA's own pause menu is used. See the install guide's troubleshooting.	GTA VI HUD: el arte del menú de pausa (el paquete vihudfonts) no está cargado, así que se usa el menú de pausa de GTA. Consulta la sección de problemas de la guía de instalación.	GTA VI HUD : les visuels du menu pause (le pack vihudfonts) ne sont pas chargés, le menu pause de GTA est donc utilisé. Voir la section dépannage du guide d'installation.	GTA VI HUD: Die Grafiken des Pausenmenüs (das vihudfonts-Paket) sind nicht geladen, daher wird GTAs eigenes Pausenmenü verwendet. Siehe die Fehlerbehebung in der Installationsanleitung.	GTA VI HUD: la grafica del menu di pausa (il pacchetto vihudfonts) non è caricata, quindi viene usato il menu di pausa di GTA. Vedi la sezione risoluzione problemi della guida all'installazione.	GTA VI HUD: a arte do menu de pausa (o pacote vihudfonts) não foi carregada, então o menu de pausa do próprio GTA é usado. Veja a solução de problemas no guia de instalação.
+# ---- 3.0: inventory phase 2, the wheel's BAG tab and the trunk's tabs (chain step 39, ViExtras) ----
+OUTFITS	TRAJES	TENUES	OUTFITS	COMPLETI	ROUPAS
+ACCESSORIES	ACCESORIOS	ACCESSOIRES	ACCESSOIRES	ACCESSORI	ACESSÓRIOS
+BAGS	BOLSAS	SACS	TASCHEN	BORSE	BOLSAS
+OUTFIT	TRAJE	TENUE	OUTFIT	COMPLETO	ROUPA
+STORED	GUARDADO	RANGÉ	VERSTAUT	RIPOSTO	GUARDADO
+MASK	MÁSCARA	MASQUE	MASKE	MASCHERA	MÁSCARA
+YOUR BAG	TU BOLSA	TON SAC	DEINE TASCHE	LA TUA BORSA	SUA BOLSA
+NO BAGS	NINGUNA BOLSA	AUCUN SAC	KEINE TASCHEN	NESSUNA BORSA	NENHUMA BOLSA
+{0} sent to your trunk	{0} enviada a tu maletero	{0} envoyé dans ton coffre	{0} in deinen Kofferraum gelegt	{0} mandata nel tuo bagagliaio	{0} enviada para o seu porta-malas
+Outfit stored in the trunk	Traje guardado en el maletero	Tenue rangée dans le coffre	Outfit im Kofferraum verstaut	Completo messo nel bagagliaio	Roupa guardada no porta-malas
+This car has no plate: its trunk can't keep anything	Este coche no tiene matrícula: su maletero no puede guardar nada	Cette voiture n'a pas de plaque : son coffre ne peut rien garder	Dieses Auto hat kein Kennzeichen: Sein Kofferraum kann nichts aufbewahren	Quest'auto non ha targa: il suo bagagliaio non può tenere nulla	Este carro não tem placa: o porta-malas dele não guarda nada
+Can't save the trunk	No se puede guardar el maletero	Impossible d'enregistrer le coffre	Kofferraum kann nicht gespeichert werden	Impossibile salvare il bagagliaio	Não foi possível salvar o porta-malas
+# ---- 3.0: weapon switch flash (ViExtras) ----
+SIDEARM	ARMA CORTA	ARME DE POING	FAUSTFEUERWAFFE	ARMA CORTA	ARMA CURTA
+LONGARM	ARMA LARGA	ARME D'ÉPAULE	LANGWAFFE	ARMA LUNGA	ARMA LONGA
+MELEE	CUERPO A CUERPO	CORPS À CORPS	NAHKAMPF	CORPO A CORPO	CORPO A CORPO
+THROWABLE	ARROJADIZA	ARME DE JET	WURFWAFFE	DA LANCIO	ARREMESSÁVEL
+EQUIPMENT	EQUIPO	ÉQUIPEMENT	AUSRÜSTUNG	EQUIPAGGIAMENTO	EQUIPAMENTO
+# ---- 3.0: the weapon wheel's stats card (chain step 44) ----
+DAMAGE	DAÑO	DÉGÂTS	SCHADEN	DANNO	DANO
+ACCURACY	PRECISIÓN	PRÉCISION	PRÄZISION	PRECISIONE	PRECISÃO
+HANDLING	MANEJO	MANIABILITÉ	HANDHABUNG	MANEGGEVOLEZZA	MANUSEIO
+RANGE	ALCANCE	PORTÉE	REICHWEITE	GITTATA	ALCANCE
+IN THE CLIP	EN EL CARGADOR	DANS LE CHARGEUR	IM MAGAZIN	NEL CARICATORE	NO PENTE
+CARRIED	LLEVAS	PORTÉES	DABEI	CON TE	CARREGADAS
+CLIP SIZE	CAPACIDAD DEL CARGADOR	TAILLE DU CHARGEUR	MAGAZINGRÖSSE	CAPACITÀ CARICATORE	CAPACIDADE DO PENTE
+MOST CARRIED	MÁXIMO	MAXIMUM	MAXIMUM	MASSIMO	MÁXIMO
+# ---- 3.0: the pause menu's BRIEF page (chain step 45) ----
+All	Todo	Tout	Alle	Tutto	Tudo
+Dialogue	Diálogo	Dialogues	Dialog	Dialoghi	Diálogo
+Help Text	Ayuda	Aide	Hilfetexte	Aiuto	Ajuda
+Objective Text	Objetivos	Objectifs	Ziele	Obiettivi	Objetivos
+Help:	Ayuda:	Aide :	Hilfe:	Aiuto:	Ajuda:
+Objective:	Objetivo:	Objectif :	Ziel:	Obiettivo:	Objetivo:
+Nothing here yet.	Aún no hay nada.	Rien pour l'instant.	Noch nichts hier.	Ancora niente.	Nada aqui ainda.
+What is said, the help you get and a mission's objectives are listed here.	Aquí aparece lo que se dice, la ayuda que recibes y los objetivos de las misiones.	Ce qui est dit, l'aide reçue et les objectifs des missions s'affichent ici.	Hier steht, was gesagt wird, welche Hilfe du bekommst und die Ziele einer Mission.	Qui trovi ciò che viene detto, l'aiuto ricevuto e gli obiettivi delle missioni.	Aqui aparece o que é dito, a ajuda que você recebe e os objetivos das missões.
+Local	Local	Passant	Passant	Passante	Local
+Cops	Policía	Flics	Cops	Polizia	Polícia
+You	Tú	Toi	Du	Tu	Você
+# ---- 3.0: the vehicle info card's page 2 (chain step 47) ----
+TYPE	TIPO	TYPE	TYP	TIPO	TIPO
+SEATS	ASIENTOS	PLACES	SITZE	POSTI	ASSENTOS
+BODY CONDITION	ESTADO DE LA CARROCERÍA	ÉTAT DE LA CARROSSERIE	KAROSSERIEZUSTAND	CONDIZIONI CARROZZERIA	ESTADO DA LATARIA
+# ---- 3.0: the pause menu's character page (chain step 48) ----
+YOU	TÚ	VOUS	DU	TU	VOCÊ
+PARTNER	COMPAÑERO	PARTENAIRE	PARTNER	PARTNER	PARCEIRO
+SKILLS	HABILIDADES	COMPÉTENCES	FÄHIGKEITEN	ABILITÀ	HABILIDADES
+RECORD	HISTORIAL	BILAN	BILANZ	PRECEDENTI	HISTÓRICO
+No record yet.	Aún no hay historial.	Pas encore de bilan.	Noch keine Bilanz.	Ancora nessun precedente.	Ainda sem histórico.

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CDataFileMgr__ContentsOfDataFileXml>
+  <disabledFiles />
+  <includedXmlFiles />
+  <includedDataFiles />
+  <dataFiles>
+    <Item>
+      <filename>dlc_vihudweapons:/%PLATFORM%/models/cdimages/vihudweapons.rpf</filename>
+      <fileType>RPF_FILE</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="true" />
+    </Item>
+    <Item>
+      <filename>dlc_vihudweapons:/common/data/ai/weaponpoobag.meta</filename>
+      <fileType>WEAPONINFO_FILE</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+    </Item>
+    <Item>
+      <filename>dlc_vihudweapons:/common/data/ai/weaponanimations_poobag.meta</filename>
+      <fileType>WEAPON_ANIMATIONS_FILE</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+    </Item>
+    <Item>
+      <filename>dlc_vihudweapons:/common/data/dlctext.meta</filename>
+      <fileType>TEXTFILE_METAFILE</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+    </Item>
+    <Item>
+      <filename>dlc_vihudweapons:/common/data/weaponarchetypes_poobag.meta</filename>
+      <fileType>WEAPON_METADATA_FILE</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+    </Item>
+    <Item>
+      <filename>dlc_vihudweapons:/common/data/ai/weaponslimjim.meta</filename>
+      <fileType>WEAPONINFO_FILE</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+    </Item>
+    <Item>
+      <filename>dlc_vihudweapons:/common/data/ai/weaponanimations_slimjim.meta</filename>
+      <fileType>WEAPON_ANIMATIONS_FILE</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+    </Item>
+    <Item>
+      <filename>dlc_vihudweapons:/common/data/weaponarchetypes_slimjim.meta</filename>
+      <fileType>WEAPON_METADATA_FILE</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+    </Item>
+  </dataFiles>
+  <contentChangeSets>
+    <Item>
+      <changeSetName>VIHUDWEAPONS_STARTUP</changeSetName>
+      <mapChangeSetData />
+      <filesToInvalidate />
+      <filesToDisable />
+      <filesToEnable>
+        <Item>dlc_vihudweapons:/%PLATFORM%/models/cdimages/vihudweapons.rpf</Item>
+        <Item>dlc_vihudweapons:/common/data/ai/weaponpoobag.meta</Item>
+        <Item>dlc_vihudweapons:/common/data/ai/weaponanimations_poobag.meta</Item>
+        <Item>dlc_vihudweapons:/common/data/dlctext.meta</Item>
+        <Item>dlc_vihudweapons:/common/data/weaponarchetypes_poobag.meta</Item>
+        <Item>dlc_vihudweapons:/common/data/ai/weaponslimjim.meta</Item>
+        <Item>dlc_vihudweapons:/common/data/ai/weaponanimations_slimjim.meta</Item>
+        <Item>dlc_vihudweapons:/common/data/weaponarchetypes_slimjim.meta</Item>
+      </filesToEnable>
+      <txdToLoad />
+      <txdToUnload />
+      <residentResources />
+      <unregisterResources />
+    </Item>
+  </contentChangeSets>
+  <patchFiles />
+</CDataFileMgr__ContentsOfDataFileXml>

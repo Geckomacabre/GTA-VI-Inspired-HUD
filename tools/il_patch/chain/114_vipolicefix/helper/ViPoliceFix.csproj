@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiled only to be copied into GTA6Hud.dll by ..\patcher. ..\build\ref\GTA6Hud.dll is the publicized copy. -->
+  <PropertyGroup><TargetFramework>net48</TargetFramework><LangVersion>latest</LangVersion><AssemblyName>ViPoliceFix</AssemblyName><Optimize>true</Optimize></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="GTA6Hud"><HintPath>..\build\ref\GTA6Hud.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ScriptHookVDotNet3"><HintPath>..\build\in\ScriptHookVDotNet3.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="LemonUI.SHVDN3"><HintPath>..\build\in\LemonUI.SHVDN3.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+</Project>

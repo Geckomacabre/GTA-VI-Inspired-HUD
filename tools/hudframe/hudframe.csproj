@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The HUD frame's layout harness (3.0): renders the HUD's layout rects at several screen sizes, before (the frame
+       off) and after (the frame on), from the shipped frame math (src\ViExtras\Core\HudFrame.cs, compiled in here), and
+       checks GTA6Hud's chain step 28 helper and ViMinimap's viminimap_frame stub against it.
+         dotnet build -c Release, then binRelease
+et48hudframe.exe <out folder> [ViHudFrame.dll] [stub ViMinimap.dll] -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\ViExtras\Core\HudFrame.cs" Link="HudFrame.cs" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Bakes Los Santos' building shapes for the GPU minimap from the player's own game files (CodeWalker.Core). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>$(NoWarn);NU1701;CS0168;CS0219</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <CodeWalkerBin Condition="'$(CodeWalkerBin)' == ''">$(USERPROFILE)\.claude\codewalker-mcp\bin</CodeWalkerBin>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="CodeWalker.Core"><HintPath>$(CodeWalkerBin)\CodeWalker.Core.dll</HintPath></Reference>
+    <Reference Include="SharpDX"><HintPath>$(CodeWalkerBin)\SharpDX.dll</HintPath></Reference>
+    <Reference Include="SharpDX.Mathematics"><HintPath>$(CodeWalkerBin)\SharpDX.Mathematics.dll</HintPath></Reference>
+    <None Include="$(CodeWalkerBin)\ShadersGen9Conversion.xml" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(CodeWalkerBin)\strings.txt" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

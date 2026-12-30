@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<CWeaponModelInfo__InitDataList>
+	<InitDatas>
+		<!-- WEAPON_SLIMJIM (the crowbar's, with the slim jim's strip) -->
+		<Item>
+			<modelName>w_me_slimjim</modelName>
+			<txdName>w_me_slimjim</txdName>
+			<ptfxAssetName>null</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>
+	</InitDatas>
+</CWeaponModelInfo__InitDataList>

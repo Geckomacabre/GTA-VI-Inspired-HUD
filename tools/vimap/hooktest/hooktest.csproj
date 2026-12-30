@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline run of the patched ViMinimap.dll: its own Renderer.Render (map, route, marker, badge) with no game.
+       hooktest <ViMinimap.dll> <ViMap3D.dll> <settings folder> <out.png> x y heading unit hour [route.txt] -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup><Reference Include="System.Drawing" /></ItemGroup>
+</Project>

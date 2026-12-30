@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline check of the game-side path: loads ViMap3D.dll the way ViMinimap binds it and saves the picture it draws.
+       bridgetest <ViMap3D.dll> <out.png> [x y headingDegrees [night]] -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup><Reference Include="System.Drawing" /></ItemGroup>
+</Project>

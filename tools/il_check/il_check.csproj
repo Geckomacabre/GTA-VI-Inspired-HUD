@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline checks for an IL-patched DLL (GTA6Hud.dll, ViMinimap.dll), next to the JIT check (which can't see either):
+         il_check access <dll> [ref dirs]             members used from a type that may not use them (FieldAccessException /
+                                                     MethodAccessException at run time: the publicized ref hides these at build)
+         il_check cycles <patched dll> <baseline dll>  call cycles in the patched DLL that the baseline doesn't have (a wrapper
+                                                     calling itself instead of its ...Core: StackOverflowException)
+       Exit code: the number of problems. -->
+  <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup><PackageReference Include="Mono.Cecil" Version="0.11.6" /></ItemGroup>
+</Project>

@@ -12,7 +12,7 @@ read here from vi_radio's config.lua together with Config.Stations, so the
 art follows that file. With On Demand switched off (single player has no
 xsound), hud.odSwitch is false, exactly as client.lua's hudPayload sends it.
 
-The single-player look (SP_STYLE) follows the user's reference shots of the
+The single-player look (SP_STYLE) follows the author's reference shots of the
 wheel rather than vi_radio's own: the logo fills the tile with no frame (the
 box stays behind logos with transparent corners), every tile at opacity 1 and
 scale 1, and the text plain white without the page's shadow, at the shots'
@@ -62,7 +62,7 @@ window.fetch = function (url, opts) {
 };
 """
 
-# The single-player look, measured off the user's reference shots (tile 128 px
+# The single-player look, measured off the author's reference shots (tile 128 px
 # there = 103 here): logo-filled tiles without a frame, plain text, the station
 # name at 25.3 px and the song / artist lines at 20.6 px (Anton's capitals are
 # 0.859 em tall).

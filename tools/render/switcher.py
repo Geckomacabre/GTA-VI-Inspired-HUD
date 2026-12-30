@@ -2,7 +2,7 @@
 
 Michael, Franklin and Trevor, then Jason and Lucia side by side with a heart between them, as GTA VI shows the
 pair; each card has its character's honor face on its bottom edge and the name under it, and the one picked has a
-white border. Measured from the user's GTA VI crop (2026-10-22): square cards 106 px at 1080p, the pair 2 px apart,
+white border. Measured from the author's GTA VI crop (2026-10-22): square cards 106 px at 1080p, the pair 2 px apart,
 the heart 31 px on their seam a little above the middle, the face 29 px centred on the card's bottom edge.
 ViExtras draws them at CARD (Switcher.cs) and everything here scales with it.
 

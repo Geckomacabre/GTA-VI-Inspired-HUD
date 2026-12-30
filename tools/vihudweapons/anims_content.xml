@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CDataFileMgr__ContentsOfDataFileXml>
+  <disabledFiles />
+  <includedXmlFiles />
+  <includedDataFiles />
+  <dataFiles>
+    <Item>
+      <filename>dlc_vihudanims:/%PLATFORM%/anim/ingame/clip_arthur_rdr2.rpf</filename>
+      <fileType>RPF_FILE</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="true" />
+    </Item>
+    <Item>
+      <filename>dlc_vihudanims:/%PLATFORM%/anim/ingame/vi_prop_slimjim.ityp</filename>
+      <fileType>DLC_ITYP_REQUEST</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+      <contents>CONTENTS_PROPS</contents>
+    </Item>
+    <Item>
+      <filename>dlc_vihudanims:/%PLATFORM%/anim/ingame/vi_prop_poopbag.ityp</filename>
+      <fileType>DLC_ITYP_REQUEST</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+      <contents>CONTENTS_PROPS</contents>
+    </Item>
+    <Item>
+      <filename>dlc_vihudanims:/%PLATFORM%/anim/ingame/vi_prop_poop.ityp</filename>
+      <fileType>DLC_ITYP_REQUEST</fileType>
+      <overlay value="false" />
+      <disabled value="true" />
+      <persistent value="false" />
+      <contents>CONTENTS_PROPS</contents>
+    </Item>
+  </dataFiles>
+  <contentChangeSets>
+    <Item>
+      <changeSetName>VIHUDANIMS_STARTUP</changeSetName>
+      <mapChangeSetData />
+      <filesToInvalidate />
+      <filesToDisable />
+      <filesToEnable>
+        <Item>dlc_vihudanims:/%PLATFORM%/anim/ingame/clip_arthur_rdr2.rpf</Item>
+        <Item>dlc_vihudanims:/%PLATFORM%/anim/ingame/vi_prop_slimjim.ityp</Item>
+        <Item>dlc_vihudanims:/%PLATFORM%/anim/ingame/vi_prop_poopbag.ityp</Item>
+        <Item>dlc_vihudanims:/%PLATFORM%/anim/ingame/vi_prop_poop.ityp</Item>
+      </filesToEnable>
+      <txdToLoad />
+      <txdToUnload />
+      <residentResources />
+      <unregisterResources />
+    </Item>
+  </contentChangeSets>
+  <patchFiles />
+</CDataFileMgr__ContentsOfDataFileXml>
