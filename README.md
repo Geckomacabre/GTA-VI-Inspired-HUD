@@ -24,15 +24,15 @@ Made by **Geckomacabre**. Version 2.6 adds GTA VI's character switcher, heists a
 > In other languages some text can show up as empty boxes, and switching characters has been reported to crash.
 > Please set GTA V's language to **English** in your game launcher's settings for GTA V before you play.
 
-> [!WARNING]
-> **This branch is 3.0, still in beta testing.** It holds the files of beta 15, and its new city minimap and pause map have not been run in the game yet.
-> To play, download **2.8.2** from [Releases](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/releases). What is new in 3.0 is in [CHANGELOG.md](CHANGELOG.md).
+> [!NOTE]
+> **3.0 is a beta.** The newest download is **3.0 beta 14**. If something breaks, tell us on the [Discord](https://discord.gg/geckomacabre); the last finished version, [2.8.2](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/releases/tag/v2.8.2), is still there.
+> The files in this repository are already beta 15, which is still being tested. What is new is in the [changelog](CHANGELOG.md).
 
 > [!TIP]
 > ## 🔄 Updating? Just one file
 > **Already have 2.5.1 or newer?** Install the new HUD package over the old one, the same way as before:
-> - **Legacy:** `GTA-VI-Inspired-HUD-2.8.2-Legacy.oiv` with OpenIV, to the **mods folder**.
-> - **Enhanced:** `GTA-VI-Inspired-HUD-2.8.2-Enhanced.oiv` with the OIV Package Installer.
+> - **Legacy:** `GTA-VI-Inspired-HUD-3.0.0-beta14-Legacy.oiv` with OpenIV, to the **mods folder**.
+> - **Enhanced:** `GTA-VI-Inspired-HUD-3.0.0-beta14-Enhanced.oiv` with the OIV Package Installer.
 >
 > **No more RegisterPatch:** the HUD package now switches its own packs on, so there's nothing else to install.
 >
@@ -44,7 +44,7 @@ Made by **Geckomacabre**. Version 2.6 adds GTA VI's character switcher, heists a
 > **No need to reinstall** Script Hook V, Script Hook V .NET, OpenIV or OpenRPF.
 >
 > - **Your progress stays.** From 3.0.0 beta test 4 it lives in `Documents\Rockstar Games\GTA V\GTA VI HUD` (Enhanced: `GTAV Enhanced\GTA VI HUD`), outside the game folder, and the package never touches it.
-> - **Your settings go back to the defaults:** the package brings fresh `.ini` files, so if you changed any settings, note them down first.
+> - **Coming from 2.8.2 or older?** If you changed any settings, note them down first. From 3.0 on they survive updates.
 > - **NaturalVision Enhanced users:** after updating, copy the `vihud`, `vihudfonts`, `vihudanims` and `vihudweapons` folders from `mods\update\x64\dlcpacks` into `onigiri\dlcpacks` (replace the old ones). NVE's `onigiri\common\data\dlclist.xml` needs all four lines, `<Item>dlcpacks:/vihud/</Item>`, `<Item>dlcpacks:/vihudfonts/</Item>`, `<Item>dlcpacks:/vihudanims/</Item>` and `<Item>dlcpacks:/vihudweapons/</Item>`, just above the closing `</Paths>` at the bottom of the file (not under `<Paths>` at the top). [Optional: NaturalVision Enhanced](INSTALL-ENHANCED.md#optional-naturalvision-enhanced) in the Enhanced guide shows each step.
 >
 > Coming from **2.5.0 or older**? Install the HUD package.
@@ -80,6 +80,14 @@ Made by **Geckomacabre**. Version 2.6 adds GTA VI's character switcher, heists a
 <sub>BuckMe (your bank) and your wallet at the top right. An empty one turns grey.</sub>
 
 ---
+
+## 🆕 New in 3.0 (beta)
+
+- **GTA VI's pause menu and pause map,** with a 3D map.
+- **HUD OPTIONS (F9)** has every setting, so each part can be changed or switched off in the game.
+- **Your settings and progress survive updates** from here on.
+- **Many fixes** for notifications, the camera, the phone, shops, the police and the minimap.
+- Everything, beta by beta, is in the [changelog](CHANGELOG.md).
 
 ## 🆕 New in 2.8.2
 

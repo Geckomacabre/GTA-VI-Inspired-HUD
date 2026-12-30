@@ -122,10 +122,10 @@ O OpenIV coloca os mods em uma **pasta `mods`** separada. Os arquivos originais 
 ## Passo 5: Baixe o mod
 
 1. Vá até a [**página de Releases**](https://github.com/Geckomacabre/GTA-VI-Inspired-HUD/releases/latest).
-2. Em **Assets**, baixe o **`GTA-VI-Inspired-HUD-2.8.2-Legacy.oiv`** (o mod, uns 100 MB).
+2. Em **Assets**, baixe o **`GTA-VI-Inspired-HUD-3.0.0-beta14-Legacy.oiv`** (o mod, uns 200 MB).
    Ele também ativa o mod no jogo. Não tem nenhum patch separado para baixar.
 
-❌ Não baixe o `GTA-VI-Inspired-HUD-2.8.2-Enhanced.oiv`. Esse é para a outra versão do jogo.
+❌ Não baixe o `GTA-VI-Inspired-HUD-3.0.0-beta14-Enhanced.oiv`. Esse é para a outra versão do jogo.
 
 **Quer jogar como a Lucia ou o Jason?** Os modelos deles não vêm incluídos.
 
@@ -148,7 +148,7 @@ Então clique com o botão direito no **OpenIV** → **Executar como administrad
 💡 O Windows só deixa administradores alterarem arquivos lá. Sem isso, a instalação pode deixar os arquivos antigos no lugar.
 
 1. No OpenIV, clique em **Tools** → **Package Installer**.
-2. Escolha o **`GTA-VI-Inspired-HUD-2.8.2-Legacy.oiv`**.
+2. Escolha o **`GTA-VI-Inspired-HUD-3.0.0-beta14-Legacy.oiv`**.
 3. Clique em **Install**.
 4. Quando ele perguntar onde instalar, escolha **mods folder** (a pasta mods).
 5. Se ele oferecer para criar a pasta, diga que sim.
@@ -600,7 +600,7 @@ Depois disso, as atualizações entram normalmente.
 Um `.oiv` é só um zip:
 
 1. Feche o jogo.
-2. Copie o **`GTA-VI-Inspired-HUD-2.8.2-Legacy.oiv`** para a sua Área de Trabalho.
+2. Copie o **`GTA-VI-Inspired-HUD-3.0.0-beta14-Legacy.oiv`** para a sua Área de Trabalho.
 3. Renomeie a cópia para **`.zip`**.
 
    💡 Não consegue ver a parte `.oiv` do nome? No Explorador de Arquivos, ligue **Exibir** → **Mostrar** → **Extensões de nomes de arquivos**.
